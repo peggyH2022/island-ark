@@ -726,9 +726,39 @@
         { id: 'eagle', name: '島雕' }
       ];
       const PRED_NAMES = PRED_LIST.map(p => p.name);
+      function getUncollectedEndingsFor(sp, done, coexDone) {
+        const list = [];
+        if (!done.includes(sp.id)) list.push({ kind: 'solo' });
+        if (sp.role === 'small') {
+          SPECIES.filter(o => o.role === 'small' && o.id !== sp.id).forEach(o => {
+            const ck = pairKey(sp.id, o.id);
+            if (COEX_CGS[ck] && !coexDone.includes(ck)) {
+              list.push({ kind: 'coex', partnerId: o.id, coexKey: ck });
+            }
+          });
+        }
+        return list;
+      }
+
       function buildHiddenIsland(heroId) {
+        const heroSp = specOf(heroId);
         const others = SPECIES.filter(s => s.id !== heroId);
-        const neighbor = others[Math.floor(Math.random() * others.length)];
+        const done = loadDone();
+        const coexDone = loadCoexDone();
+        const pending = getUncollectedEndingsFor(heroSp, done, coexDone);
+        let neighbor;
+        if (pending.length > 0 && heroSp.role === 'small') {
+          // Pick an uncollected ending for this small species so every journey guarantees a new CG!
+          const target = pending[Math.floor(Math.random() * pending.length)];
+          if (target.kind === 'coex') {
+            neighbor = specOf(target.partnerId);
+          } else {
+            const larges = SPECIES.filter(s => s.role === 'large');
+            neighbor = larges[Math.floor(Math.random() * larges.length)];
+          }
+        } else {
+          neighbor = others[Math.floor(Math.random() * others.length)];
+        }
         // 60% chance the island silently hosts a predator!
         const hasPred = Math.random() < 0.60;
         const pred = hasPred ? PRED_LIST[Math.floor(Math.random() * PRED_LIST.length)] : null;
@@ -841,9 +871,10 @@
         btnIslandInfo.classList.add('hidden');
         updateAlbumBadge();
         const done = loadDone();
+        const coexDone = loadCoexDone();
         const pool = SPECIES.filter(s => pickMode === 'random' ? true : s.role === pickMode);
         speciesGrid.innerHTML = pool.map(s => `
-          <button type="button" class="sp-pick ${selectedId === s.id ? 'active' : ''} ${done.includes(s.id) ? 'done' : ''}" data-sid="${s.id}">
+          <button type="button" class="sp-pick ${selectedId === s.id ? 'active' : ''} ${getUncollectedEndingsFor(s, done, coexDone).length === 0 ? 'done' : ''}" data-sid="${s.id}">
             <img src="${SPRITES[s.id]}" alt="${s.name}" />
             <span>${s.name}</span>
           </button>
@@ -858,11 +889,15 @@
 
       function pickRandomUncompleted() {
         const done = loadDone();
-        let pool = SPECIES.filter(s => (pickMode === 'random' ? true : s.role === pickMode) && !done.includes(s.id));
+        const coexDone = loadCoexDone();
+        const allPending = SPECIES.filter(s => getUncollectedEndingsFor(s, done, coexDone).length > 0);
+        let pool = allPending.filter(s => pickMode === 'random' ? true : s.role === pickMode);
         if (pool.length === 0) {
-          if (done.length >= SPECIES.length) {
+          if (allPending.length === 0) {
             saveDone([]);
-            showToast('全部 8 張華麗 CG 都收集完囉！重新開啟輪迴～');
+            saveCoexDone([]);
+            updateAlbumBadge();
+            showToast('全部 14 張華麗 CG 都收集完囉！重新開啟輪迴～');
           }
           pool = SPECIES.filter(s => pickMode === 'random' ? true : s.role === pickMode);
         }
@@ -906,6 +941,82 @@
         if (state.logs.length > 24) state.logs.pop();
       }
 
+      function canHideInBush(sp, size) {
+        if (!sp) return true;
+        return sp.role === 'small' || size <= 0.85;
+      }
+
+      function getPredReaction(sp, size, predName, mode = 'bubble') {
+        const pn = predName || '掠食者';
+        if (sp.role === 'large' && size > 0.85) {
+          const bigMap = {
+            elephant: {
+              bubble: `聞到「${pn}」的氣味！我甩甩大耳朵、低頭噴氣警戒，牠暫時不敢靠近。`,
+              first: `等等！遠處竟然有「${pn}」…幸好我個頭還大，壓低耳朵瞪回去保持距離！`,
+              again: `風裡又有「${pn}」的味道，我穩穩站在草坡上噴氣示警，讓牠別靠過來。`,
+              lock: `「${pn}」在附近徘徊，先保持警戒拉開距離`
+            },
+            hippo: {
+              bubble: `聞到「${pn}」的氣味！我退到水窪邊壓低身體，安靜盯著對方的動靜。`,
+              first: `咦！遠處出現了「${pn}」…我往水窪邊退了兩步、大口哼氣威嚇牠！`,
+              again: `「${pn}」又在附近繞圈了，我守在水窪旁冷靜盯著牠。`,
+              lock: `「${pn}」在附近徘徊，先在水窪邊警戒`
+            },
+            buffalo: {
+              bubble: `聞到「${pn}」的氣味！我壓低雙角、穩穩踏住草地拉開距離。`,
+              first: `等等！草坡那頭竟然有「${pn}」…我把頭壓低、原地站穩不敢大意！`,
+              again: `風裡又有「${pn}」的氣味，我沉穩地低頭戒備，牠沒敢再往前。`,
+              lock: `「${pn}」在附近徘徊，先站穩拉開距離`
+            },
+            deer: {
+              bubble: `耳朵馬上豎起來！聞到「${pn}」的味道，前蹄輕敲草地拉開安全距離。`,
+              first: `咦！遠處好像有「${pn}」…我緊張地退後幾步、警覺地盯著風的方向！`,
+              again: `又聞到「${pn}」的氣味了，我放輕腳步慢慢拉開距離。`,
+              lock: `「${pn}」在附近徘徊，先保持安全距離`
+            }
+          };
+          const row = bigMap[sp.id] || bigMap.deer;
+          return { text: row[mode] || row.bubble, lock: row.lock, icon: '👀', hides: false };
+        }
+        if (sp.role === 'large' && size <= 0.85) {
+          const texts = {
+            bubble: `咦…原來我現在已經小到可以藏在花叢後面了！先縮進花叢避開「${pn}」。`,
+            first: `草叢後面竟然有「${pn}」…而且我變小之後，竟然剛剛好能躲進花叢裡耶！`,
+            again: `聞到「${pn}」的味道，熟練地縮進這叢比我高的花叢後面屏住呼吸。`,
+            lock: `迷你身體剛好能躲進花叢，先避開「${pn}」`
+          };
+          return { text: texts[mode] || texts.bubble, lock: texts.lock, icon: '🌼', hides: true };
+        }
+        const smallMap = {
+          rabbit: {
+            bubble: `耳朵緊貼背上，輕輕鑽進花叢深處屏住呼吸，別讓「${pn}」發現！`,
+            first: `等等！遠處竟然有「${pn}」…兔耳朵馬上壓平，嗖地躲進花叢裡！`,
+            again: `風裡又有「${pn}」的味道，我輕手輕腳鑽進花叢深處。`,
+            lock: `「${pn}」在附近徘徊，壓低耳朵躲在花叢裡`
+          },
+          mouse: {
+            bubble: `圓耳朵抖了一下，嗖地溜進花叢底下的小草洞裝安靜！`,
+            first: `哇啊！那邊竟然有「${pn}」…我立刻鑽進花叢底下的陰影裡不敢動！`,
+            again: `又聞到「${pn}」的味道了，趕快縮進熟悉的小草洞屏住氣。`,
+            lock: `「${pn}」在附近徘徊，先縮在草洞裡安靜躲好`
+          },
+          tortoise: {
+            bubble: `把頭跟四隻小短腳縮進硬殼裡，在原地假裝成一顆大石頭！`,
+            first: `嚇一跳！草坡那邊出現了「${pn}」…我立刻縮進龜殼裝成一顆小石頭！`,
+            again: `風裡又有「${pn}」的氣味，慢吞吞把頭縮進殼裡等牠走遠。`,
+            lock: `「${pn}」在附近徘徊，正縮進硬殼裡裝石頭`
+          },
+          lizard: {
+            bubble: `壓低身體緊貼溫熱石面，悄悄滑進花叢陰影的岩縫裡！`,
+            first: `嘶…草坡上竟然有「${pn}」！我立刻貼低身體、溜進花叢旁的岩縫裡！`,
+            again: `又發現「${pn}」的蹤影了，我緊貼石縫靜靜等著影子過去。`,
+            lock: `「${pn}」在附近徘徊，先貼緊岩縫安靜躲好`
+          }
+        };
+        const row = smallMap[sp.id] || smallMap.rabbit;
+        return { text: row[mode] || row.bubble, lock: row.lock, icon: '💦', hides: true };
+      }
+
       function pickInnerThought(sp, prevSize, progressed) {
         if (state.encounter && state.encounter.type === 'kin') {
           return { icon: '💞', text: `好驚喜！原來島上真的有跟我一樣的「${state.encounter.name}」夥伴在附近生活耶！` };
@@ -914,7 +1025,8 @@
           return { icon: '👀', text: `遠方那隻是「${state.encounter.name}」嗎？牠好像也在悄悄適應這座孤島…` };
         }
         if (state.mood === 'nervous') {
-          return { icon: '💦', text: `噓！！剛剛聞到${state.scarePred || '掠食者'}的味道…我趕快縮進花叢裡裝成一顆小石頭！` };
+          const rx = getPredReaction(sp, state.size, state.scarePred || '掠食者', 'bubble');
+          return { icon: rx.icon, text: rx.text };
         }
         if (state.mood === 'sleep') {
           return { icon: '💤', text: `縮小成迷你${sp.name}以後，竟然可以直接在草地上省電打盹…陽光不大也能睡得超香 zZ` };
@@ -1038,7 +1150,7 @@
               state.scarePred = hi.predName;
               state.scareLeftHours = 8;
               state.food = clamp(state.food - 14, 15, 100);
-              addDiary(`等等！草叢後面竟然有「${hi.predName}」！原來這座島不只有我…趕快躲低！`, 'scare');
+              addDiary(getPredReaction(sp, state.size, hi.predName, 'first').text, 'scare');
             } else {
               hi.neighborSeen = true; state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 8 };
               addDiary(`咦！遠遠看到一隻「${hi.neighborName}」路過草坡耶，不知道牠是不是也剛到這裡？`, 'event');
@@ -1057,7 +1169,7 @@
               state.scarePred = hi.predName;
               state.scareLeftHours = 6;
               state.food = clamp(state.food - 10, 15, 100);
-              addDiary(`風裡又有「${hi.predName}」的氣味，還好我現在比較熟地形了，馬上閃進花叢。`, 'scare');
+              addDiary(getPredReaction(sp, state.size, hi.predName, 'again').text, 'scare');
             } else {
               hi.neighborSeen = true; state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 8 };
               addDiary(`又遇見島上的老鄰居「${hi.neighborName}」囉，我們點點頭就各自去啃草了。`, 'event');
@@ -1234,7 +1346,7 @@
         petShadow.style.width = `${Math.round(pxSize * (isLizard ? 0.80 : 0.68))}px`;
         petShadow.style.height = `${Math.max(12, Math.round(pxSize * 0.12))}px`;
         sleepZ.classList.toggle('hidden', state.mood !== 'sleep');
-        const isHidingPred = Boolean(state.encounter && state.encounter.type === 'pred' && !state.evolved);
+        const isHidingPred = Boolean(state.encounter && state.encounter.type === 'pred' && !state.evolved && canHideInBush(sp, state.size));
         const isNearKin = Boolean(state.encounter && state.encounter.type === 'kin');
         petWrap.classList.toggle('hiding', isHidingPred);
         petWrap.classList.toggle('near-kin', isNearKin && !isHidingPred);
@@ -1342,7 +1454,7 @@
           : hi.predExtinct
             ? `<div class="island-res-row"><img src="${SPRITES[hi.predId]}" alt="${hi.predName}" style="opacity:0.4; filter:grayscale(1);"/><div class="island-res-info">${hi.predName}（已離開）<small>因 1/10 法則能量攝取不足而滅絕／退場</small></div></div>`
             : hi.predSeen
-              ? `<div class="island-res-row"><img src="${SPRITES[hi.predId]}" alt="${hi.predName}"/><div class="island-res-info">⚠️ ${hi.predName}<small>正在島上巡邏中，遇到記得躲花叢！</small></div></div>`
+              ? `<div class="island-res-row"><img src="${SPRITES[hi.predId]}" alt="${hi.predName}"/><div class="island-res-info">⚠️ ${hi.predName}<small>${canHideInBush(sp, state.size) ? '正在島上巡邏中，遇到記得躲起來！' : '正在島上巡邏中，保持警戒拉開距離！'}</small></div></div>`
               : `<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">未知的氣息<small>多聽風聲或隨時間經過才會發現</small></div></div>`;
         const modalProg = clamp(state.elapsedHours / Math.max(1, state.targetHours), 0, 1);
         const modalPredAlive = Boolean(hi.predId && !hi.predExtinct && !state.evolved);
@@ -1466,9 +1578,10 @@
               state.food = clamp(state.food - 12, 15, 100);
               state.mood = 'nervous';
               state.weather = 'rain';
+              const rxL = getPredReaction(sp, state.size, hi.predName, 'first');
               lockType = 'pred';
-              lockSummary = `「${hi.predName}」在附近徘徊，先安靜躲好`;
-              msg = `耳朵豎起來嚇一跳！！這座島上真的住著「${hi.predName}」…快躲低別發出聲音！`;
+              lockSummary = rxL.lock;
+              msg = rxL.text;
             } else {
               hi.neighborSeen = true;
               state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 6 };
