@@ -1,7 +1,7 @@
 {
-  "name": "孤島日記 — 演化電子雞",
+  "name": "孤島日記 — 佩姬的孤島手記",
   "short_name": "孤島日記",
-  "description": "療癒系單主角真實時間電子雞：陪伴 3～5 天見證島嶼演化並收藏 8 張專屬華麗 CG。",
+  "description": "療癒系單主角真實時間電子雞：陪伴 3～6 天見證島嶼演化並收藏 14 張專屬 CG。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -14,13 +14,25 @@
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

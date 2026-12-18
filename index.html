@@ -7,6 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="孤島日記" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>孤島日記 — 療癒系演化電子雞</title>
   <style>
     :root {
@@ -345,6 +349,45 @@
     .island-res-info { flex: 1; font-size: 12.5px; font-weight: 800; }
     .island-res-info small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .album-sec-title { text-align: left; font-size: 12.5px; font-weight: 800; margin: 12px 2px 4px; color: var(--ink); }
+    .author-sign {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px auto 2px;
+      padding: 7px 15px 7px 8px;
+      width: fit-content;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(139, 121, 98, 0.16);
+      box-shadow: 0 3px 10px rgba(92, 74, 54, 0.06);
+    }
+    .author-sign img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fffdf8;
+      box-shadow: 0 2px 6px rgba(92, 74, 54, 0.14);
+      flex-shrink: 0;
+    }
+    .author-sign-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.25;
+    }
+    .author-sign-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+    .author-sign-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -381,6 +424,14 @@
       <div class="species-grid" id="speciesGrid"></div>
 
       <button type="button" class="primary-btn" id="btnStart">🌱 開始陪牠生活</button>
+
+      <div class="author-sign" aria-label="佩姬的孤島手記">
+        <img src="data:image/jpeg;base64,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" alt="佩姬的貓咪自畫像" />
+        <div class="author-sign-text">
+          <span class="author-sign-name">佩姬的孤島手記</span>
+          <span class="author-sign-sub">繪本生態觀察筆記</span>
+        </div>
+      </div>
     </section>
 
     <!-- Main Single-Pet Screen -->
@@ -1510,6 +1561,14 @@
         }
       }, 60000);
     })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
