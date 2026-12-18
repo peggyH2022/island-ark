@@ -1,7 +1,7 @@
 {
-  "name": "孤島方舟 — 多樣性演化",
-  "short_name": "孤島方舟",
-  "description": "療癒系生態演化小遊戲：觀察耗散結構、十分之一法則、島嶼法則與生態廊道。",
+  "name": "孤島日記 — 演化電子雞",
+  "short_name": "孤島日記",
+  "description": "療癒系單主角真實時間電子雞：陪伴 3～5 天見證島嶼演化並收藏 8 張專屬華麗 CG。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
