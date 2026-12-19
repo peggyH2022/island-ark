@@ -471,7 +471,7 @@
       <div class="brand">
         <div class="brand-icon">🌿</div>
         <div>
-          <h1>孤島日記</h1>
+          <h1 id="brandTitle" style="cursor:pointer; user-select:none;">孤島日記</h1>
           <small>陪一隻小動物，走過真實生態的演化旅程</small>
         </div>
       </div>
@@ -698,10 +698,9 @@
           </button>
         </div>
 
-        <div class="test-row" style="flex-wrap:wrap; gap:6px;">
-          <button type="button" class="remind-btn" id="btnRemind">📅 到點提醒我</button>
-          <div class="test-btns" style="margin-left:auto;">
-            <span class="test-label" style="margin-right:2px;">🛠️</span>
+        <div class="test-row hidden" id="testRow">
+          <span class="test-label">🛠️ 測試快轉</span>
+          <div class="test-btns">
             <button type="button" class="mini-btn" id="btnSim12">+12 小時</button>
             <button type="button" class="mini-btn" id="btnSimEnd">直達結局</button>
           </div>
@@ -991,7 +990,6 @@
       const msCountText = document.getElementById('msCountText');
       const btnOpenRecap = document.getElementById('btnOpenRecap');
       const btnCgRecap = document.getElementById('btnCgRecap');
-      const btnRemind = document.getElementById('btnRemind');
       const offMsBox = document.getElementById('offMsBox');
       const recapModal = document.getElementById('recapModal');
       const btnCloseRecap = document.getElementById('btnCloseRecap');
@@ -1860,7 +1858,6 @@
         tabDiaryMs.classList.toggle('active', diaryTab === 'milestone');
         diaryList.classList.toggle('hidden', diaryTab !== 'all');
         msPanel.classList.toggle('hidden', diaryTab !== 'milestone');
-        btnRemind.classList.toggle('hidden', Boolean(state.evolved));
         diaryList.innerHTML = state.logs.slice(0, 10).map(l =>
           `<div class="diary-item ${l.type}"><small>${l.h}h</small>${l.text}</div>`
         ).join('');
@@ -2126,12 +2123,28 @@
       btnCloseAlbum.addEventListener('click', () => albumModal.classList.remove('open'));
       albumModal.addEventListener('click', (e) => { if (e.target === albumModal) albumModal.classList.remove('open'); });
       btnCloseOffline.addEventListener('click', () => offlineModal.classList.remove('open'));
+      // Secret dev toggle: tap "孤島日記" title 5 times to show/hide fast-forward buttons
+      const brandTitle = document.getElementById('brandTitle');
+      const testRowEl = document.getElementById('testRow');
+      let devTapCount = 0;
+      let devTapTimer = null;
+      if (brandTitle && testRowEl) {
+        brandTitle.addEventListener('click', () => {
+          devTapCount += 1;
+          clearTimeout(devTapTimer);
+          devTapTimer = setTimeout(() => { devTapCount = 0; }, 2200);
+          if (devTapCount >= 5) {
+            devTapCount = 0;
+            const nowHidden = testRowEl.classList.toggle('hidden');
+            showToast(nowHidden ? '已隱藏測試按鈕' : '🛠️ 已開啟測試快轉模式');
+          }
+        });
+      }
       btnHelp.addEventListener('click', () => helpModal.classList.add('open'));
       btnCloseHelp.addEventListener('click', () => helpModal.classList.remove('open'));
       helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.remove('open'); });
       tabDiaryAll.addEventListener('click', () => { diaryTab = 'all'; renderPet(false); });
       tabDiaryMs.addEventListener('click', () => { diaryTab = 'milestone'; renderPet(false); });
-      btnRemind.addEventListener('click', downloadEvolutionReminder);
       btnOpenRecap.addEventListener('click', openRecapModal);
       btnCgRecap.addEventListener('click', openRecapModal);
       btnCloseRecap.addEventListener('click', () => { stopRecapTimer(); recapModal.classList.remove('open'); });
