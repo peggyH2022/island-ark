@@ -1520,6 +1520,7 @@
           if (state.encounter.hoursLeft === 0) {
             if (state.encounter.type === 'pred') {
               addDiary(`呼…遠方那隻「${state.encounter.name}」已經走遠了，終於可以鬆一口氣！`, 'event');
+              clearPredScare();
             }
             state.encounter = null;
           }
@@ -1527,10 +1528,9 @@
         if (state.scareLeftHours > 0) {
           state.scareLeftHours = Math.max(0, state.scareLeftHours - dh);
         }
-        if (hiNow.predExtinct || !hiNow.predId) {
-          state.scareLeftHours = 0;
-          state.scarePred = '';
-          if (state.encounter && state.encounter.type === 'pred') state.encounter = null;
+        if (hiNow.predExtinct || !hiNow.predId || (state.encounter && state.encounter.type !== 'pred')) {
+          clearPredScare();
+          if ((hiNow.predExtinct || !hiNow.predId) && state.encounter && state.encounter.type === 'pred') state.encounter = null;
         }
         if (!state.encounter && !state.evolved && Math.random() < Math.min(0.65, actualDh * 0.08)) {
           const hi = state.hiddenIsland;
@@ -1538,9 +1538,9 @@
           if (progress < 0.48) {
             // Early: prioritize hidden predator scare or unfamiliar neighbor
             if (hi.predId && !hi.predExtinct && roll < 0.58) {
-              hi.predSeen = true; state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 8 };
+              hi.predSeen = true; state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 3 };
               state.scarePred = hi.predName;
-              state.scareLeftHours = 8;
+              state.scareLeftHours = 3;
               state.food = clamp(state.food - 14, 15, 100);
               {
                 const rx1 = getPredReaction(sp, state.size, hi.predName, 'first');
@@ -1548,13 +1548,15 @@
                 addMilestone('pred_first', `初遇天敵「${hi.predName}」`, rx1.text, { spriteKey: alertSpriteFor(sp), weather: 'rain', mood: 'nervous' });
               }
             } else {
-              hi.neighborSeen = true; state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 8 };
+              hi.neighborSeen = true; clearPredScare();
+              state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 8 };
               addDiary(`咦！遠遠看到一隻「${hi.neighborName}」路過草坡耶，不知道牠是不是也剛到這裡？`, 'event');
               addMilestone('neighbor_first', `發現鄰居「${hi.neighborName}」`, `原來這座孤島上還有另一位住民一起生活。`, { spriteKey: calmSpriteFor(sp, state.size), weather: 'sun', mood: 'calm' });
             }
           } else {
             // Late: higher chance to meet KIN who evolved alongside you!
             if (roll < 0.62) {
+              clearPredScare();
               state.encounter = { type: 'kin', id: sp.id, name: sp.name, hoursLeft: 10 };
               state.food = clamp(state.food + 12, 15, 100);
               const kinLine = sp.role === 'large'
@@ -1563,9 +1565,9 @@
               addDiary(kinLine, 'event');
               addMilestone('kin_first', `遇見同類「${sp.name}」`, `在草坡另一頭遇見夥伴，自在安心度大大提升！`, { spriteKey: calmSpriteFor(sp, state.size), weather: 'dusk', mood: 'calm' });
             } else if (hi.predId && !hi.predExtinct && roll < 0.80) {
-              hi.predSeen = true; state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 6 };
+              hi.predSeen = true; state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 3 };
               state.scarePred = hi.predName;
-              state.scareLeftHours = 6;
+              state.scareLeftHours = 3;
               state.food = clamp(state.food - 10, 15, 100);
               {
                 const rxLate = getPredReaction(sp, state.size, hi.predName, 'again');
@@ -1573,7 +1575,8 @@
                 addMilestone('pred_first', `初遇天敵「${hi.predName}」`, rxLate.text, { spriteKey: alertSpriteFor(sp), weather: 'rain', mood: 'nervous' });
               }
             } else {
-              hi.neighborSeen = true; state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 8 };
+              hi.neighborSeen = true; clearPredScare();
+              state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 8 };
               addDiary(`又遇見島上的老鄰居「${hi.neighborName}」囉，我們點點頭就各自去啃草了。`, 'event');
             }
           }
@@ -1664,11 +1667,26 @@
         }
       }
 
+      function isPredEncounterActive() {
+        if (!state || state.evolved) return false;
+        const hi = state.hiddenIsland || {};
+        if (!hi.predId || hi.predExtinct) return false;
+        return Boolean((state.encounter && state.encounter.type === 'pred') || state.scareLeftHours > 0);
+      }
+
+      function clearPredScare() {
+        if (!state) return;
+        state.scareLeftHours = 0;
+        state.scarePred = '';
+        if (state.mood === 'nervous') state.mood = state.evolved ? 'final' : 'calm';
+        if (state.weather === 'rain') state.weather = state.mood === 'sleep' ? 'dusk' : 'sun';
+      }
+
       function resolveSpriteKey() {
         if (!state) return 'rabbit';
         const sp = specOf(state.id);
         if (sp.role === 'large') {
-          const facingPred = state.mood === 'nervous' || Boolean(state.encounter && state.encounter.type === 'pred' && !state.evolved);
+          const facingPred = isPredEncounterActive();
           if (facingPred && SPRITES[`${sp.id}_alert`]) return `${sp.id}_alert`;
           if (state.mood === 'sleep') return `${sp.id}_sleep`;
           if (state.size <= 0.85) return `${sp.id}_dwarf`;
@@ -1691,6 +1709,10 @@
         btnIslandInfo.classList.remove('hidden');
         updateAlbumBadge();
 
+        // Single-source-of-truth self-heal: if current encounter is neighbor/kin/null or predator is gone, clear stale alert state
+        if ((state.encounter && state.encounter.type !== 'pred') || !(state.hiddenIsland && state.hiddenIsland.predId && !state.hiddenIsland.predExtinct)) {
+          if (state.scareLeftHours > 0 || state.mood === 'nervous') clearPredScare();
+        }
         const dayNum = Math.floor(state.elapsedHours / 24) + 1;
         const progress = clamp(state.elapsedHours / state.targetHours, 0, 1);
         const remainH = Math.max(0, Math.ceil(state.targetHours - state.elapsedHours));
@@ -1976,7 +1998,7 @@
             : `日記本寫著：陪著${sp.name}度過第 ${Math.floor(state.elapsedHours/24)+1} 天，目前體型 ${sizePct}%，靜靜看牠自己適應孤島。`;
           showToast('已記下一筆孤島日記');
         } else if (kind === 'rest') {
-          const predNear = state.scareLeftHours > 0 || Boolean(state.encounter && state.encounter.type === 'pred' && !state.evolved);
+          const predNear = isPredEncounterActive();
           if (predNear) {
             state.mood = 'nervous';
             const pn = state.scarePred || (state.encounter && state.encounter.name) || '掠食者';
@@ -2013,17 +2035,19 @@
             let lockType = 'other';
             let lockSummary = '';
             if (prog >= 0.48 && r < 0.55) {
+              clearPredScare();
               state.encounter = { type: 'kin', id: sp.id, name: sp.name, hoursLeft: 8 };
               state.food = clamp(state.food + 10, 15, 100);
               state.mood = 'calm';
+              state.weather = 'sun';
               lockType = 'kin';
               lockSummary = `附近是同類「${sp.name}」`;
               msg = `仔細一聽…草坡另一頭傳來好熟悉的腳步聲！原來是同類「${sp.name}」夥伴耶！`;
             } else if (hi.predId && !hi.predExtinct && r < 0.72) {
               hi.predSeen = true;
-              state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 6 };
+              state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 3 };
               state.scarePred = hi.predName;
-              state.scareLeftHours = 6;
+              state.scareLeftHours = 3;
               state.food = clamp(state.food - 12, 15, 100);
               state.mood = 'nervous';
               state.weather = 'rain';
@@ -2032,9 +2056,11 @@
               lockSummary = rxL.lock;
               msg = rxL.text;
             } else {
+              clearPredScare();
               hi.neighborSeen = true;
               state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 6 };
               state.mood = 'calm';
+              state.weather = 'sun';
               lockType = 'other';
               lockSummary = `遠處只有「${hi.neighborName}」安靜活動`;
               msg = `撥開草葉偷看了一下，遠處好像有一隻「${hi.neighborName}」也在安靜生活呢。`;
