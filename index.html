@@ -349,6 +349,81 @@
     .island-res-info { flex: 1; font-size: 12.5px; font-weight: 800; }
     .island-res-info small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .album-sec-title { text-align: left; font-size: 12.5px; font-weight: 800; margin: 12px 2px 4px; color: var(--ink); }
+    .diary-tabs { display: inline-flex; gap: 4px; background: #f2ece0; padding: 3px; border-radius: 999px; }
+    .diary-tab {
+      border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .diary-tab.active { background: #fffdf8; color: var(--ink); box-shadow: 0 1px 4px rgba(74,63,56,0.12); }
+    .ms-list { display: flex; flex-direction: column; gap: 8px; max-height: 195px; overflow-y: auto; padding-left: 2px; }
+    .ms-item {
+      display: flex; align-items: center; gap: 10px; background: #fbf7ef;
+      border: 1px solid #ece3d2; border-left: 3.5px solid #d4964c; border-radius: 10px; padding: 7px 10px;
+    }
+    .ms-item img { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; background: #fffdf8; border-radius: 8px; padding: 2px; }
+    .ms-body { flex: 1; min-width: 0; }
+    .ms-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 800; color: var(--ink); }
+    .ms-meta { font-size: 10.5px; font-weight: 700; color: #9c7a49; white-space: nowrap; }
+    .ms-note { font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .ms-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .recap-btn-inline {
+      border: 1px solid #d9cbb3; background: #fffaf0; color: #6c5740; font-size: 11px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .recap-btn-inline:active { transform: scale(0.96); }
+    .remind-btn {
+      border: 1px solid #c9dccb; background: #f2f9f3; color: #4d7857; font-size: 11px; font-weight: 800;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    }
+    .remind-btn:active { transform: scale(0.96); }
+    .recap-dots { display: flex; justify-content: center; gap: 6px; margin: 4px 0 10px; flex-wrap: wrap; }
+    .recap-dot {
+      width: 18px; height: 5px; border-radius: 999px; background: #e5dccb; border: 0; padding: 0; cursor: pointer;
+      transition: background 0.25s ease, width 0.25s ease;
+    }
+    .recap-dot.active { background: #6c9a76; width: 28px; }
+    .recap-stage {
+      position: relative; width: 100%; height: 210px; border-radius: 16px; overflow: hidden;
+      border: 1px solid #e5dccb; background: linear-gradient(180deg, #dff0f5 0%, #f5f2e4 62%, #cfe0b9 62%, #b8d39f 100%);
+      transition: background 0.6s ease;
+    }
+    .recap-stage.rain { background: linear-gradient(180deg, #cfd8df 0%, #e7eaec 62%, #b7cab0 62%, #a2ba9a 100%); }
+    .recap-stage.dusk { background: linear-gradient(180deg, #f3d7c3 0%, #f7e6cf 62%, #c9cfa7 62%, #b1bb91 100%); }
+    .recap-stage.final { background: linear-gradient(180deg, #f9e6d8 0%, #f7f4dc 62%, #c9e3ad 62%, #add08e 100%); }
+    .recap-bush { position: absolute; left: 6px; bottom: 16px; width: 88px; height: 58px; pointer-events: none; z-index: 3; }
+    .recap-puddle { position: absolute; right: 16px; bottom: 18px; width: 72px; height: 22px; pointer-events: none; z-index: 1; }
+    .recap-pet {
+      position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+      object-fit: contain; pointer-events: none; z-index: 2;
+      transition: width 0.75s cubic-bezier(.22,1,.36,1), height 0.75s cubic-bezier(.22,1,.36,1), left 0.6s ease;
+      filter: drop-shadow(0 6px 8px rgba(74,63,56,0.16));
+    }
+    .recap-pet.hiding { left: 24%; z-index: 2; }
+    .recap-badge-top {
+      position: absolute; top: 9px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center;
+      z-index: 4; pointer-events: none;
+    }
+    .recap-pill {
+      font-size: 11px; font-weight: 800; color: #54463b; background: rgba(255,253,248,0.88);
+      border: 1px solid rgba(139,121,98,0.2); padding: 3px 9px; border-radius: 999px;
+    }
+    .recap-caption {
+      margin: 10px 0 8px; padding: 9px 12px; border-radius: 12px; background: #fbf6ec; border: 1px solid #e9dfce;
+      text-align: left;
+    }
+    .recap-cap-title { font-size: 13.5px; font-weight: 900; color: var(--ink); }
+    .recap-cap-note { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
+    .recap-controls { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+    .recap-controls button {
+      flex: 1; border: 1px solid #dfd5c4; background: #fffdf8; color: var(--ink); border-radius: 10px;
+      padding: 8px 6px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .recap-controls button:active { transform: scale(0.97); }
+    .recap-controls button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .off-ms-box {
+      margin: 8px 0 4px; padding: 8px 10px; background: #faf5e8; border-radius: 10px;
+      border-left: 3px solid #d4964c; text-align: left; font-size: 12px; line-height: 1.45; color: var(--ink);
+    }
     .author-sign {
       display: flex;
       align-items: center;
@@ -622,9 +697,10 @@
           </button>
         </div>
 
-        <div class="test-row">
-          <span class="test-label">🛠️ 測試快轉（不用真的等 3 天）</span>
-          <div class="test-btns">
+        <div class="test-row" style="flex-wrap:wrap; gap:6px;">
+          <button type="button" class="remind-btn" id="btnRemind">📅 到點提醒我</button>
+          <div class="test-btns" style="margin-left:auto;">
+            <span class="test-label" style="margin-right:2px;">🛠️</span>
             <button type="button" class="mini-btn" id="btnSim12">+12 小時</button>
             <button type="button" class="mini-btn" id="btnSimEnd">直達結局</button>
           </div>
@@ -635,9 +711,19 @@
       <section class="card" style="padding:13px 14px;">
         <div class="diary-title">
           <span>📖 牠的心情日記</span>
-          <small style="color:var(--muted); font-weight:600;">真實時間自動更新</small>
+          <div class="diary-tabs">
+            <button type="button" class="diary-tab active" id="tabDiaryAll">全部</button>
+            <button type="button" class="diary-tab" id="tabDiaryMs">⭐ 大事紀</button>
+          </div>
         </div>
         <div class="diary-list" id="diaryList"></div>
+        <div id="msPanel" class="hidden">
+          <div class="ms-toolbar">
+            <small style="color:var(--muted); font-weight:600;" id="msCountText">已記錄 1 個轉折點</small>
+            <button type="button" class="recap-btn-inline" id="btnOpenRecap">🎬 演化回顧動畫</button>
+          </div>
+          <div class="ms-list" id="msList"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -650,6 +736,7 @@
       <h3 id="cgTitle"></h3>
       <p id="cgDesc"></p>
       <div class="stats-row" id="cgStats"></div>
+      <button type="button" class="sec-btn" id="btnCgRecap" style="width:100%; margin-bottom:8px;">🎬 播放這趟旅程的演化回顧</button>
       <div class="modal-actions">
         <button type="button" class="sec-btn" id="btnCgKeep">💾 收藏這張 CG</button>
         <button type="button" class="primary-btn" id="btnCgNext" style="font-size:13.5px; padding:12px 10px;">🌊 登上新島旅程</button>
@@ -691,7 +778,48 @@
       <div class="badge-gold">📬 離線小日記</div>
       <h3 id="offTitle" style="margin-top:8px;">你離開的這段時間…</h3>
       <p id="offBody"></p>
+      <div id="offMsBox" class="off-ms-box hidden"></div>
       <button type="button" class="primary-btn" id="btnCloseOffline">回草地看看牠</button>
+    </div>
+  </div>
+
+  <!-- Evolution Time-Lapse Recap Modal -->
+  <div class="modal-bg" id="recapModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <span class="badge-gold" style="margin:0;">🎬 演化縮時回顧</span>
+        <button type="button" class="mini-btn" id="btnCloseRecap">關閉</button>
+      </div>
+      <div class="recap-dots" id="recapDots"></div>
+      <div class="recap-stage" id="recapStage">
+        <div class="recap-badge-top">
+          <span class="recap-pill" id="recapDayPill">第 1 天</span>
+          <span class="recap-pill" id="recapSizePill">體型 100%</span>
+        </div>
+        <svg class="recap-puddle" viewBox="0 0 110 34" aria-hidden="true">
+          <ellipse cx="55" cy="18" rx="46" ry="12" fill="#9bd0e4" opacity="0.82"/>
+          <ellipse cx="48" cy="16" rx="30" ry="6" fill="#d8f0f9" opacity="0.72"/>
+        </svg>
+        <img id="recapPet" class="recap-pet" alt="回顧主角" src="" />
+        <svg class="recap-bush" viewBox="0 0 146 96" aria-hidden="true">
+          <circle cx="32" cy="64" r="28" fill="#8fb884"/>
+          <circle cx="68" cy="48" r="34" fill="#9ec693"/>
+          <circle cx="106" cy="62" r="28" fill="#8ab37f"/>
+          <circle cx="52" cy="70" r="26" fill="#add3a3"/>
+          <circle cx="88" cy="68" r="24" fill="#b7dcad"/>
+          <circle cx="42" cy="54" r="6" fill="#fff4c4"/>
+          <circle cx="96" cy="50" r="5" fill="#ffd9df"/>
+        </svg>
+      </div>
+      <div class="recap-caption">
+        <div class="recap-cap-title" id="recapCapTitle"></div>
+        <div class="recap-cap-note" id="recapCapNote"></div>
+      </div>
+      <div class="recap-controls">
+        <button type="button" id="btnRecapPrev">◀ 上一幕</button>
+        <button type="button" class="primary" id="btnRecapPlay">⏸ 暫停</button>
+        <button type="button" id="btnRecapNext">下一幕 ▶</button>
+      </div>
     </div>
   </div>
 
@@ -825,6 +953,31 @@
       const offBody = document.getElementById('offBody');
       const btnCloseOffline = document.getElementById('btnCloseOffline');
       const toastEl = document.getElementById('toast');
+      const tabDiaryAll = document.getElementById('tabDiaryAll');
+      const tabDiaryMs = document.getElementById('tabDiaryMs');
+      const msPanel = document.getElementById('msPanel');
+      const msList = document.getElementById('msList');
+      const msCountText = document.getElementById('msCountText');
+      const btnOpenRecap = document.getElementById('btnOpenRecap');
+      const btnCgRecap = document.getElementById('btnCgRecap');
+      const btnRemind = document.getElementById('btnRemind');
+      const offMsBox = document.getElementById('offMsBox');
+      const recapModal = document.getElementById('recapModal');
+      const btnCloseRecap = document.getElementById('btnCloseRecap');
+      const recapDots = document.getElementById('recapDots');
+      const recapStage = document.getElementById('recapStage');
+      const recapDayPill = document.getElementById('recapDayPill');
+      const recapSizePill = document.getElementById('recapSizePill');
+      const recapPet = document.getElementById('recapPet');
+      const recapCapTitle = document.getElementById('recapCapTitle');
+      const recapCapNote = document.getElementById('recapCapNote');
+      const btnRecapPrev = document.getElementById('btnRecapPrev');
+      const btnRecapPlay = document.getElementById('btnRecapPlay');
+      const btnRecapNext = document.getElementById('btnRecapNext');
+      let diaryTab = 'all';
+      let recapIdx = 0;
+      let recapPlaying = true;
+      let recapTimer = null;
 
       function loadDone() {
         try { const a = JSON.parse(localStorage.getItem(DONE_KEY) || '[]'); return Array.isArray(a) ? a : []; }
@@ -929,7 +1082,8 @@
           listenLock: null, // { slot, summary } locked per 3-hour window
           evolved: false,
           bubble: { icon: '🌿', text: sp.startMsg },
-          logs: [{ h: 0, type: 'normal', text: `第 1 天・${sp.name}踏上孤島：${sp.startMsg}` }]
+          logs: [{ h: 0, type: 'normal', text: `第 1 天・${sp.name}踏上孤島：${sp.startMsg}` }],
+          milestones: [{ h: 0, day: 1, kind: 'born', title: `踏上孤島`, note: sp.startMsg, size: 1.0, spriteKey: sp.id, weather: 'sun', mood: 'calm' }]
         };
         saveState();
         renderPet(true);
@@ -939,6 +1093,162 @@
         const h = Math.floor(state.elapsedHours);
         state.logs.unshift({ h, type, text });
         if (state.logs.length > 24) state.logs.pop();
+      }
+
+      function ensureMilestones() {
+        if (!state) return [];
+        const sp = specOf(state.id);
+        if (!Array.isArray(state.milestones)) state.milestones = [];
+        if (!state.milestones.some(m => m.kind === 'born')) {
+          state.milestones.unshift({
+            h: 0, day: 1, kind: 'born', title: '踏上孤島',
+            note: sp.startMsg, size: 1.0, spriteKey: sp.id, weather: 'sun', mood: 'calm'
+          });
+        }
+        const hi = state.hiddenIsland || {};
+        if (hi.predSeen && hi.predName && !state.milestones.some(m => m.kind === 'pred_first')) {
+          const ph = Math.min(state.elapsedHours, Math.max(1, state.elapsedHours * 0.4));
+          state.milestones.push({
+            h: Number(ph.toFixed(1)), day: Math.max(1, Math.floor(ph / 24) + 1),
+            kind: 'pred_first', title: `初遇天敵「${hi.predName}」`,
+            note: getPredReaction(sp, Math.min(state.size, 1.08), hi.predName, 'first').text,
+            size: Math.min(state.size, 1.12),
+            spriteKey: sp.role === 'small' && SPRITES[`${sp.id}_nervous`] ? `${sp.id}_nervous` : sp.id,
+            weather: 'rain', mood: 'nervous'
+          });
+        }
+        if (hi.predExtinct && hi.predName && !state.milestones.some(m => m.kind === 'pred_extinct')) {
+          const eh = Number(hi.predExtinctAt || state.elapsedHours * 0.6);
+          state.milestones.push({
+            h: Number(eh.toFixed(1)), day: Math.max(1, Math.floor(eh / 24) + 1),
+            kind: 'pred_extinct', title: `1/10 法則：${hi.predName}退場`,
+            note: `因能量攝取不足離開孤島，島上壓力終於解除了。`,
+            size: Number(hi.sizeAtExtinct || 1.12), spriteKey: sp.id, weather: 'sun', mood: 'calm'
+          });
+        }
+        state.milestones.sort((a, b) => a.h - b.h);
+        return state.milestones;
+      }
+
+      function addMilestone(kind, title, note, opts = {}) {
+        if (!state) return false;
+        ensureMilestones();
+        if (state.milestones.some(m => m.kind === kind)) return false;
+        const h = Number((opts.h != null ? opts.h : state.elapsedHours).toFixed(1));
+        const day = Math.floor(h / 24) + 1;
+        state.milestones.push({
+          h, day, kind, title, note,
+          size: Number((opts.size != null ? opts.size : state.size).toFixed(2)),
+          spriteKey: opts.spriteKey || resolveSpriteKey(),
+          weather: opts.weather || state.weather || 'sun',
+          mood: opts.mood || state.mood || 'calm'
+        });
+        state.milestones.sort((a, b) => a.h - b.h);
+        return true;
+      }
+
+      function formatIcsDate(ms) {
+        const d = new Date(ms);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+      }
+
+      function downloadEvolutionReminder() {
+        if (!state) return;
+        const sp = specOf(state.id);
+        if (state.evolved) { showToast('牠已經完成演化囉！'); return; }
+        const remainH = Math.max(1, state.targetHours - state.elapsedHours);
+        const targetMs = Date.now() + remainH * 3600000;
+        const endMs = targetMs + 15 * 60000;
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Peggy Island Diary//ZH-HANT',
+          'BEGIN:VEVENT',
+          `UID:island-pet-${state.bornAt || Date.now()}@peggy`,
+          `DTSTAMP:${formatIcsDate(Date.now())}`,
+          `DTSTART:${formatIcsDate(targetMs)}`,
+          `DTEND:${formatIcsDate(endMs)}`,
+          `SUMMARY:🌿 孤島日記：回來看看${sp.name}的演化結局！`,
+          `DESCRIPTION:${sp.name}在孤島上的旅程即將迎來結局，打開「孤島日記」看看牠的變化與專屬 CG 吧！`,
+          'BEGIN:VALARM',
+          'TRIGGER:-PT5M',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${sp.name}的演化結局快完成囉！`,
+          'END:VALARM',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `island-diary-${sp.id}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('已產生行事曆提醒檔（.ics）');
+      }
+
+      function renderRecapFrame() {
+        if (!state) return;
+        const sp = specOf(state.id);
+        const list = ensureMilestones();
+        if (!list.length) return;
+        recapIdx = clamp(recapIdx, 0, list.length - 1);
+        const m = list[recapIdx];
+        recapDayPill.textContent = `第 ${m.day} 天・${Math.round(m.h)}h`;
+        recapSizePill.textContent = `體型 ${Math.round(m.size * 100)}%`;
+        recapCapTitle.textContent = m.title;
+        recapCapNote.textContent = m.note;
+        recapStage.className = 'recap-stage ' + (m.kind === 'evolved' ? 'final' : (m.weather === 'rain' ? 'rain' : (m.weather === 'dusk' ? 'dusk' : '')));
+        recapPet.src = SPRITES[m.spriteKey] || SPRITES[sp.id];
+        const basePx = sp.role === 'large' ? 116 : 58;
+        const px = Math.round(clamp(basePx * m.size, 52, 138));
+        recapPet.style.width = `${px}px`;
+        recapPet.style.height = `${px}px`;
+        recapPet.classList.toggle('hiding', m.kind === 'pred_first' && canHideInBush(sp, m.size));
+        recapDots.innerHTML = list.map((_, i) =>
+          `<button type="button" class="recap-dot ${i === recapIdx ? 'active' : ''}" data-ri="${i}" aria-label="第 ${i+1} 幕"></button>`
+        ).join('');
+        recapDots.querySelectorAll('.recap-dot').forEach(btn => {
+          btn.addEventListener('click', () => {
+            recapIdx = Number(btn.dataset.ri);
+            renderRecapFrame();
+          });
+        });
+        btnRecapPlay.textContent = recapPlaying ? '⏸ 暫停' : '▶ 播放';
+      }
+
+      function stopRecapTimer() {
+        if (recapTimer) { clearInterval(recapTimer); recapTimer = null; }
+      }
+
+      function startRecapTimer() {
+        stopRecapTimer();
+        recapTimer = setInterval(() => {
+          if (!recapPlaying || !state) return;
+          const list = ensureMilestones();
+          if (recapIdx < list.length - 1) {
+            recapIdx += 1;
+            renderRecapFrame();
+          } else {
+            recapPlaying = false;
+            stopRecapTimer();
+            btnRecapPlay.textContent = '↻ 重播';
+          }
+        }, 2300);
+      }
+
+      function openRecapModal() {
+        if (!state) return;
+        ensureMilestones();
+        recapIdx = 0;
+        recapPlaying = true;
+        recapModal.classList.add('open');
+        renderRecapFrame();
+        startRecapTimer();
       }
 
       function canHideInBush(sp, size) {
@@ -1066,6 +1376,7 @@
         const sp = specOf(state.id);
         const prevSize = state.size;
         const prevElapsed = state.elapsedHours;
+        const prevMsCount = ensureMilestones().length;
 
         state.elapsedHours = Math.min(state.targetHours, state.elapsedHours + dh);
         const actualDh = state.elapsedHours - prevElapsed;
@@ -1097,6 +1408,7 @@
           state.scarePred = '';
           addDiary(`咦…好幾天沒聞到「${hiNow.predName}」的味道了，牠是不是因為找不到足夠的食物，已經離開這座島了？`, 'event');
           addDiary(`📖 生態註記：因為 1/10 法則的能量傳遞損耗，高階掠食者「${hiNow.predName}」因能量攝取不足而滅絕／退出這座孤島。`, 'eco');
+          addMilestone('pred_extinct', `1/10 法則：${hiNow.predName}退場`, `掠食者因能量攝取不足離開孤島，島上壓力終於解除了。`, { size: hiNow.sizeAtExtinct || state.size, spriteKey: sp.id, weather: 'sun', mood: 'calm' });
           if (sp.role === 'small') {
             addDiary(`沒有天敵盯著之後，${sp.name}好像終於可以安心吃東西、身體也開始悄悄變大了…`, 'event');
           }
@@ -1122,6 +1434,13 @@
           state.size = Number((1.0 + progress * 0.22).toFixed(2));
         } else {
           state.size = Number((1.0 + progress * 0.56).toFixed(2));
+        }
+
+        if (sp.role === 'large' && state.size <= 0.85 && prevSize > 0.85) {
+          addMilestone('dwarf_start', '變小了！解鎖躲花叢', `體型縮小至 ${Math.round(state.size*100)}%，已經能藏進固定大小的花叢後面了。`, { spriteKey: `${sp.id}_dwarf`, weather: 'sun', mood: 'calm' });
+        }
+        if (sp.role === 'small' && state.size >= 1.25 && prevSize < 1.25) {
+          addMilestone('giant_start', '開始明顯長大囉', `體型來到 ${Math.round(state.size*100)}%，花叢對牠來說越來越矮了。`, { spriteKey: `${sp.id}_giant`, weather: 'sun', mood: 'calm' });
         }
 
         // Hidden-ecosystem encounter engine:
@@ -1150,10 +1469,15 @@
               state.scarePred = hi.predName;
               state.scareLeftHours = 8;
               state.food = clamp(state.food - 14, 15, 100);
-              addDiary(getPredReaction(sp, state.size, hi.predName, 'first').text, 'scare');
+              {
+                const rx1 = getPredReaction(sp, state.size, hi.predName, 'first');
+                addDiary(rx1.text, 'scare');
+                addMilestone('pred_first', `初遇天敵「${hi.predName}」`, rx1.text, { spriteKey: sp.role === 'small' && SPRITES[`${sp.id}_nervous`] ? `${sp.id}_nervous` : sp.id, weather: 'rain', mood: 'nervous' });
+              }
             } else {
               hi.neighborSeen = true; state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 8 };
               addDiary(`咦！遠遠看到一隻「${hi.neighborName}」路過草坡耶，不知道牠是不是也剛到這裡？`, 'event');
+              addMilestone('neighbor_first', `發現鄰居「${hi.neighborName}」`, `原來這座孤島上還有另一位住民一起生活。`, { weather: 'sun', mood: 'calm' });
             }
           } else {
             // Late: higher chance to meet KIN who evolved alongside you!
@@ -1164,6 +1488,7 @@
                 ? `哇！！竟然遇見另一隻「${sp.name}」夥伴了！我們兩隻都縮成一樣可愛的迷你體型耶！`
                 : `好開心！終於遇見同類「${sp.name}」了，大家一起在草地上曬太陽，一點都不孤單～`;
               addDiary(kinLine, 'event');
+              addMilestone('kin_first', `遇見同類「${sp.name}」`, `在草坡另一頭遇見夥伴，自在安心度大大提升！`, { weather: 'dusk', mood: 'calm' });
             } else if (hi.predId && roll < 0.80) {
               hi.predSeen = true; state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 6 };
               state.scarePred = hi.predName;
@@ -1216,6 +1541,7 @@
             hiEnd.neighborSeen = true;
             markCoexDone(coexKey);
             addDiary(`🤝 和平共存結局！因與「${nEnd.name}」共享資源，雙方都沒有長到最大，解鎖專屬雙人 CG「${COEX_META[coexKey].title}」！`, 'event');
+            addMilestone('evolved', `和平共存結局：${COEX_META[coexKey].title}`, `與「${nEnd.name}」分享資源，體型停在約 ${Math.round(state.size*100)}%。`, { spriteKey: sp.id, weather: 'final', mood: 'final' });
             saveState();
             renderPet(true);
             openCoexCgModal(coexKey, true);
@@ -1232,9 +1558,17 @@
         saveState();
         if (fromOffline && actualDh >= 2) {
           const hrs = Math.round(actualDh);
+          const allMs = ensureMilestones();
+          const newMs = allMs.slice(prevMsCount);
           offTitle.textContent = `你離開了約 ${hrs} 小時`;
           offBody.textContent = `${sp.name}在孤島上自己過得還不錯！體型從 ${Math.round(prevSize * 100)}% 變成了 ${Math.round(state.size * 100)}%。\n\n牠想跟你說：「${thought.text}」`;
           offBody.style.whiteSpace = 'pre-line';
+          if (newMs.length > 0) {
+            offMsBox.classList.remove('hidden');
+            offMsBox.innerHTML = `<strong>⭐ 期間達成 ${newMs.length} 個大事紀：</strong><br/>` + newMs.map(m => `・${m.title}`).join('<br/>');
+          } else {
+            offMsBox.classList.add('hidden');
+          }
           offlineModal.classList.add('open');
         }
       }
@@ -1407,10 +1741,26 @@
         evoElapsed.textContent = `已陪伴 ${Math.floor(state.elapsedHours)} 小時`;
         evoRemain.textContent = state.evolved ? '點上方 CG 相簿可隨時回顧' : `約剩 ${remainH} 小時`;
 
-        // Diary list
+        // Diary list & Milestones tab
+        const msArr = ensureMilestones();
+        tabDiaryAll.classList.toggle('active', diaryTab === 'all');
+        tabDiaryMs.classList.toggle('active', diaryTab === 'milestone');
+        diaryList.classList.toggle('hidden', diaryTab !== 'all');
+        msPanel.classList.toggle('hidden', diaryTab !== 'milestone');
+        btnRemind.classList.toggle('hidden', Boolean(state.evolved));
         diaryList.innerHTML = state.logs.slice(0, 10).map(l =>
           `<div class="diary-item ${l.type}"><small>${l.h}h</small>${l.text}</div>`
         ).join('');
+        msCountText.textContent = `已記錄 ${msArr.length} 個轉折點`;
+        msList.innerHTML = msArr.map(m => `
+          <div class="ms-item">
+            <img src="${SPRITES[m.spriteKey] || SPRITES[sp.id]}" alt="${m.title}" />
+            <div class="ms-body">
+              <div class="ms-head"><span>${m.title}</span><span class="ms-meta">第${m.day}天・${Math.round(m.size*100)}%</span></div>
+              <div class="ms-note">${m.note}</div>
+            </div>
+          </div>
+        `).join('');
       }
 
       function openCgModal(sp, isEnding = true) {
@@ -1591,6 +1941,9 @@
               msg = `撥開草葉偷看了一下，遠處好像有一隻「${hi.neighborName}」也在安靜生活呢。`;
             }
             state.listenLock = { slot: curSlot, type: lockType, summary: lockSummary };
+            if (lockType === 'pred') addMilestone('pred_first', `初遇天敵「${hi.predName}」`, msg, { spriteKey: sp.role === 'small' && SPRITES[`${sp.id}_nervous`] ? `${sp.id}_nervous` : sp.id, weather: 'rain', mood: 'nervous' });
+            else if (lockType === 'other') addMilestone('neighbor_first', `發現鄰居「${hi.neighborName}」`, msg, { weather: 'sun', mood: 'calm' });
+            else if (lockType === 'kin') addMilestone('kin_first', `遇見同類「${sp.name}」`, msg, { weather: 'dusk', mood: 'calm' });
           }
         }
         state.bubble = { icon: kind === 'sun' ? '👀' : kind === 'feed' ? '📔' : kind === 'rest' ? '💤' : '👂', text: msg };
@@ -1648,6 +2001,31 @@
       btnCloseAlbum.addEventListener('click', () => albumModal.classList.remove('open'));
       albumModal.addEventListener('click', (e) => { if (e.target === albumModal) albumModal.classList.remove('open'); });
       btnCloseOffline.addEventListener('click', () => offlineModal.classList.remove('open'));
+      tabDiaryAll.addEventListener('click', () => { diaryTab = 'all'; renderPet(false); });
+      tabDiaryMs.addEventListener('click', () => { diaryTab = 'milestone'; renderPet(false); });
+      btnRemind.addEventListener('click', downloadEvolutionReminder);
+      btnOpenRecap.addEventListener('click', openRecapModal);
+      btnCgRecap.addEventListener('click', openRecapModal);
+      btnCloseRecap.addEventListener('click', () => { stopRecapTimer(); recapModal.classList.remove('open'); });
+      recapModal.addEventListener('click', (e) => { if (e.target === recapModal) { stopRecapTimer(); recapModal.classList.remove('open'); } });
+      btnRecapPrev.addEventListener('click', () => {
+        recapPlaying = false; stopRecapTimer();
+        recapIdx = Math.max(0, recapIdx - 1);
+        renderRecapFrame();
+      });
+      btnRecapNext.addEventListener('click', () => {
+        const list = ensureMilestones();
+        recapPlaying = false; stopRecapTimer();
+        recapIdx = Math.min(list.length - 1, recapIdx + 1);
+        renderRecapFrame();
+      });
+      btnRecapPlay.addEventListener('click', () => {
+        const list = ensureMilestones();
+        if (!recapPlaying && recapIdx >= list.length - 1) recapIdx = 0;
+        recapPlaying = !recapPlaying;
+        renderRecapFrame();
+        if (recapPlaying) startRecapTimer(); else stopRecapTimer();
+      });
       btnCgKeep.addEventListener('click', () => {
         cgModal.classList.remove('open');
         showToast('已收藏到右上角 CG 相簿囉！');
