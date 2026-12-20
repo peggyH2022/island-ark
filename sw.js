@@ -1,4 +1,4 @@
-const CACHE_NAME = 'island-pet-pwa-v25';
+const CACHE_NAME = 'island-pet-pwa-v27';
 const ASSETS = [
   './',
   './index.html',
