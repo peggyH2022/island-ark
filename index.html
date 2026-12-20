@@ -513,9 +513,12 @@
     <!-- Main Single-Pet Screen -->
     <main id="petScreen" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
       <section class="card stage-card">
-        <div class="stage-top">
+        <div class="stage-top" style="flex-wrap:wrap; gap:6px;">
           <span class="pill" id="stagePill">第 1 天・剛醒來</span>
-          <span class="pill gold" id="statePill">適應孤島中</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="pill" id="traitPill" style="background:#f7f2fa; color:#6b4e7d; border:1px solid #e4d8ee;">✨ 好奇</span>
+            <span class="pill gold" id="statePill">適應孤島中</span>
+          </div>
         </div>
 
         <div class="stage-scene" id="stageScene" title="點牠聽內心話">
@@ -942,6 +945,7 @@
       const coexAlbumGrid = document.getElementById('coexAlbumGrid');
       const stagePill = document.getElementById('stagePill');
       const statePill = document.getElementById('statePill');
+      const traitPill = document.getElementById('traitPill');
       const stageScene = document.getElementById('stageScene');
       const rainLayer = document.getElementById('rainLayer');
       const petImg = document.getElementById('petImg');
@@ -1106,6 +1110,8 @@
           hiddenIsland,
           encounter: null, // { type: 'pred'|'other'|'kin', id, name, hoursLeft }
           listenLock: null, // { slot, summary } locked per 3-hour window
+          trait: TRAIT_KEYS[Math.floor(Math.random() * TRAIT_KEYS.length)],
+          mode: 'fairy', // reserved for upcoming 'real' mode!
           restLockSlot: -1,
           foodSum: 72,
           foodSamples: 1,
@@ -1115,6 +1121,8 @@
           logs: [{ h: 0, type: 'normal', text: `第 1 天・${sp.name}踏上孤島：${sp.startMsg}` }],
           milestones: [{ h: 0, day: 1, kind: 'born', title: `踏上孤島`, note: sp.startMsg, size: 1.0, spriteKey: sp.id, weather: 'sun', mood: 'calm' }]
         };
+        const bornTr = ensureTrait();
+        showToast(`這隻「${bornTr.icon} ${bornTr.name}」的${sp.name}踏上孤島囉！`);
         saveState();
         renderPet(true);
       }
@@ -1397,6 +1405,124 @@
         return { text: row[mode] || row.bubble, lock: row.lock, icon: '💦', hides: true };
       }
 
+      const TRAITS = {
+        brave: {
+          id: 'brave', name: '勇猛', icon: '🔥', bg: '#fdf0ec', fg: '#9c4c39', bd: '#f0d2c9',
+          scareDelta: -2, calmBonus: 0,
+          tail: ['哼，我才不會退縮！', '一點小風浪不算什麼。', '我會守住這片草坡的！']
+        },
+        gentle: {
+          id: 'gentle', name: '溫馴', icon: '🌿', bg: '#eef6ef', fg: '#486f50', bd: '#cfe3d2',
+          scareDelta: 0, calmBonus: 0.35,
+          tail: ['慢慢來也沒關係呀～', '今天也是溫柔的一天呢。', '能安靜待在這裡真好。']
+        },
+        shy: {
+          id: 'shy', name: '膽小', icon: '🫧', bg: '#eef3f9', fg: '#49637d', bd: '#d1dfee',
+          scareDelta: 2, calmBonus: 0,
+          tail: ['還是小心一點比較安心…', '呼…還好沒有發生什麼事。', '有你在旁邊陪我真好。']
+        },
+        curious: {
+          id: 'curious', name: '好奇', icon: '✨', bg: '#f7f2fa', fg: '#6b4e7d', bd: '#e4d8ee',
+          scareDelta: 0, calmBonus: 0.1,
+          tail: ['不知道另一邊還有什麼？', '總覺得風裡藏著小秘密！', '真想再去偷看遠方一眼！']
+        }
+      };
+      const TRAIT_KEYS = Object.keys(TRAITS);
+
+      function ensureTrait() {
+        if (!state) return TRAITS.gentle;
+        if (!state.trait || !TRAITS[state.trait]) {
+          state.trait = TRAIT_KEYS[Math.floor(Math.random() * TRAIT_KEYS.length)];
+        }
+        return TRAITS[state.trait];
+      }
+
+      const COMMON_LINES = {
+        large: {
+          low: [
+            { icon: '🍃', text: '今天心裡毛毛的，連啃草都要一邊左右張望。' },
+            { icon: '🌬️', text: '這座島好像比想像中緊張…希望風趕快安靜下來。' }
+          ],
+          mid: [
+            { icon: '🌿', text: '吹著海風慢慢散步，感覺身體好像悄悄輕了一點。' },
+            { icon: '☁️', text: '草坡的陽光剛剛好，不急不躁，就這樣過完一天吧。' }
+          ],
+          high: [
+            { icon: '☀️', text: '變迷你好像也不壞耶，整片草地都變成我的軟墊了！' },
+            { icon: '🌸', text: '今天超級安心，連影子看起來都懶洋洋的。' }
+          ]
+        },
+        small: {
+          low: [
+            { icon: '💦', text: '心臟跳得好快…先貼緊地面屏住呼吸，別被發現。' },
+            { icon: '🌾', text: '草葉每動一下都讓我抖一下，今天一定要特別小心。' }
+          ],
+          mid: [
+            { icon: '🍀', text: '今天也平安地出來覓食了，記下一個安靜的小日子。' },
+            { icon: '🌬️', text: '風裡有淡淡的青草味，比昨天更習慣這座孤島囉。' }
+          ],
+          high: [
+            { icon: '✨', text: '感覺身體越來越有力量了，這座花叢現在好矮呀！' },
+            { icon: '☀️', text: '陽光暖呼呼的，今天一點都不怕風吹草動了～' }
+          ]
+        }
+      };
+
+      const HABIT_LINES = {
+        elephant: {
+          low: '我把長鼻子緊緊捲起來，大耳朵豎高聽著每一道風聲。',
+          mid: '用長鼻子捲起一朵小花聞一聞，嗯，甜甜的。',
+          high: '甩甩大耳朵扇風乘涼，水窪邊的水花濺到腳腳了！'
+        },
+        deer: {
+          low: '前蹄緊緊繃住草地，隨時準備拉開距離保持警覺。',
+          mid: '輕輕嚼著嫩芽，耳尖跟著海風轉了個方向。',
+          high: '踩過軟軟的草地，開心到用前蹄輕輕踏了一下地面。'
+        },
+        hippo: {
+          low: '守在水窪邊不敢走遠，小眼睛盯著草坡另一頭的動靜。',
+          mid: '把下巴靠在水窪旁邊放空，忍不住打了個大呵欠。',
+          high: '耳朵抖掉兩顆水珠，今天的天氣好適合曬肚皮發呆～'
+        },
+        buffalo: {
+          low: '頭壓得低低的、四蹄站穩，今天要特別留心周圍的風向。',
+          mid: '慢吞吞地反芻發呆，頭頂不小心沾了一根小草屑。',
+          high: '穩穩踏著四隻蹄子繞了一圈，涼涼的海風吹起來超舒服。'
+        },
+        rabbit: {
+          low: '長耳朵貼平在背上不敢動，聽到細微聲響就趕快縮低。',
+          mid: '輕輕踏了一下後腳，確認周圍很安靜才敢出來啃草。',
+          high: '抱著一朵蒲公英啃了幾口，腮幫子鼓鼓的超滿足！'
+        },
+        mouse: {
+          low: '小鬍鬚一直抖，趕快把剛找到的種子先藏進草洞裡。',
+          mid: '兩邊臉頰偷偷塞滿了小種子，走起路來圓滾滾。',
+          high: '在石頭縫裡找到一顆亮晶晶的小莓果，開心地抱緊緊！'
+        },
+        tortoise: {
+          low: '把頭縮得只露出一雙眼睛，今天決定先當一顆安靜的石頭。',
+          mid: '慢吞吞地把龜殼轉向太陽那邊，暖得快要融化了。',
+          high: '伸長脖子聞了聞路邊的小花，走了三步決定再曬一下太陽。'
+        },
+        lizard: {
+          low: '緊貼著石頭縫的陰影，安靜等天空的影子完全消失。',
+          mid: '偶爾吐一下小舌頭試探空氣，感覺今天的風很溫柔。',
+          high: '趴在曬得暖呼呼的石頭上，連尾巴尖都放鬆地伸直了！'
+        }
+      };
+
+      function pickBand(food) {
+        if (food < 30) return 'low';
+        if (food <= 70) return 'mid';
+        return 'high';
+      }
+
+      function decorateWithTrait(text, tr) {
+        if (!tr || Math.random() > 0.55) return text;
+        const suffix = tr.tail[Math.floor(Math.random() * tr.tail.length)];
+        return `${text} ${suffix}`;
+      }
+
       function pickInnerThought(sp, prevSize, progressed) {
         if (state.encounter && state.encounter.type === 'kin') {
           return { icon: '💞', text: `好驚喜！原來島上真的有跟我一樣的「${state.encounter.name}」夥伴在附近生活耶！` };
@@ -1411,21 +1537,18 @@
         if (state.mood === 'sleep') {
           return { icon: '💤', text: `縮小成迷你${sp.name}以後，竟然可以直接在草地上省電打盹…陽光不大也能睡得超香 zZ` };
         }
-        if (state.food >= 80 && Math.random() < 0.45) {
-          const happyLines = [
-            '在暖暖的草坡上打了個小滾，覺得這座島好溫柔～',
-            '聽著海浪輕輕拍打岸邊，感覺今天什麼煩惱都沒有！',
-            '陽光灑在背上剛剛好，慢慢呼吸都覺得超舒服。'
-          ];
-          return { icon: '☀️', text: happyLines[Math.floor(Math.random() * happyLines.length)] };
+        const tr = ensureTrait();
+        const band = pickBand(state.food);
+        // 55% chance species-specific habit line, 45% chance shared common line (both scaled by 3-tier comfort band + trait!)
+        if (HABIT_LINES[sp.id] && HABIT_LINES[sp.id][band] && Math.random() < 0.55) {
+          const hIcon = band === 'low' ? '🍃' : band === 'high' ? '☀️' : '🌿';
+          return { icon: hIcon, text: decorateWithTrait(HABIT_LINES[sp.id][band], tr) };
         }
-        if (state.food < 40 && Math.random() < 0.55) {
-          const timidLines = [
-            '今天風好像有點大…希望等一下能更安心一點。',
-            '貼著草地深呼吸，慢慢找回平靜的節奏…',
-            '耳朵還是會不小心抖一下，有你陪著感覺好多了。'
-          ];
-          return { icon: '🍃', text: timidLines[Math.floor(Math.random() * timidLines.length)] };
+        const cRole = COMMON_LINES[sp.role] || COMMON_LINES.small;
+        const cList = cRole[band] || cRole.mid;
+        const picked = cList[Math.floor(Math.random() * cList.length)];
+        if (picked) {
+          return { icon: picked.icon, text: decorateWithTrait(picked.text, tr) };
         }
         if (sp.role === 'large') {
           if (state.size <= 0.85 && prevSize > 0.85) {
@@ -1476,7 +1599,7 @@
         } else if (state.mood === 'sleep') {
           state.food = clamp(Math.round(state.food + Math.max(2, actualDh * 1.2)), 15, 100);
         } else {
-          state.food = clamp(Math.round(state.food + Math.max(1, actualDh * 0.9)), 15, 100);
+          state.food = clamp(Math.round(state.food + Math.max(1, actualDh * (0.9 + (ensureTrait().calmBonus || 0)))), 15, 100);
         }
         state.foodSum = (state.foodSum || state.food) + state.food;
         state.foodSamples = (state.foodSamples || 1) + 1;
@@ -1561,7 +1684,7 @@
               hi.predSeen = true; state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 3 };
               state.scarePred = hi.predName;
               state.scareLeftHours = 3;
-              state.food = clamp(state.food - 14, 15, 100);
+              state.food = clamp(state.food - Math.max(6, 14 + (ensureTrait().scareDelta || 0)), 15, 100);
               state.scareCount = (state.scareCount || 0) + 1;
               {
                 const rx1 = getPredReaction(sp, state.size, hi.predName, 'first');
@@ -1734,6 +1857,13 @@
         // Single-source-of-truth self-heal: if current encounter is neighbor/kin/null or predator is gone, clear stale alert state
         if ((state.encounter && state.encounter.type !== 'pred') || !(state.hiddenIsland && state.hiddenIsland.predId && !state.hiddenIsland.predExtinct)) {
           if (state.scareLeftHours > 0 || state.mood === 'nervous') clearPredScare();
+        }
+        const curTr = ensureTrait();
+        if (traitPill) {
+          traitPill.textContent = `${curTr.icon} ${curTr.name}`;
+          traitPill.style.background = curTr.bg;
+          traitPill.style.color = curTr.fg;
+          traitPill.style.borderColor = curTr.bd;
         }
         const dayNum = Math.floor(state.elapsedHours / 24) + 1;
         const progress = clamp(state.elapsedHours / state.targetHours, 0, 1);
@@ -1914,7 +2044,7 @@
         const hrs = state && state.id === sp.id ? Math.round(state.elapsedHours) : '—';
         const sPct = state && state.id === sp.id ? Math.round(state.size * 100) + '%' : '—';
         cgStats.innerHTML = isEnding
-          ? `<span class="stat-pill">陪伴 ${hrs} 小時</span><span class="stat-pill">最終體型 ${sPct}</span><span class="stat-pill">${computeJourneyStamp(false)}</span><span class="stat-pill">成就 ${loadDone().length}/8</span>`
+          ? `<span class="stat-pill">陪伴 ${hrs} 小時</span><span class="stat-pill">最終體型 ${sPct}</span><span class="stat-pill">${ensureTrait().icon} ${ensureTrait().name}</span><span class="stat-pill">${computeJourneyStamp(false)}</span><span class="stat-pill">成就 ${loadDone().length}/8</span>`
           : `<span class="stat-pill">專屬華麗版 CG</span>`;
         btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
         btnCgNext.classList.toggle('hidden', !isEnding);
@@ -1931,7 +2061,7 @@
         const hrs = state ? Math.round(state.elapsedHours) : '—';
         const sPct = state ? Math.round(state.size * 100) + '%' : '—';
         cgStats.innerHTML = isEnding
-          ? `<span class="stat-pill">共存 ${hrs} 小時</span><span class="stat-pill">${computeJourneyStamp(true)}</span><span class="stat-pill">體型 ${sPct}（溫和分享）</span><span class="stat-pill">總 CG ${loadDone().length + loadCoexDone().length}/14</span>`
+          ? `<span class="stat-pill">共存 ${hrs} 小時</span><span class="stat-pill">${ensureTrait().icon} ${ensureTrait().name}</span><span class="stat-pill">${computeJourneyStamp(true)}</span><span class="stat-pill">體型 ${sPct}（溫和分享）</span><span class="stat-pill">總 CG ${loadDone().length + loadCoexDone().length}/14</span>`
           : `<span class="stat-pill">專屬雙人共存 CG</span>`;
         btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
         btnCgNext.classList.toggle('hidden', !isEnding);
@@ -2088,7 +2218,7 @@
               state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 3 };
               state.scarePred = hi.predName;
               state.scareLeftHours = 3;
-              state.food = clamp(state.food - 12, 15, 100);
+              state.food = clamp(state.food - Math.max(5, 12 + (ensureTrait().scareDelta || 0)), 15, 100);
               state.scareCount = (state.scareCount || 0) + 1;
               state.mood = 'nervous';
               state.weather = 'rain';
