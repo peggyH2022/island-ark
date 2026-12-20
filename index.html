@@ -1106,6 +1106,10 @@
           hiddenIsland,
           encounter: null, // { type: 'pred'|'other'|'kin', id, name, hoursLeft }
           listenLock: null, // { slot, summary } locked per 3-hour window
+          restLockSlot: -1,
+          foodSum: 72,
+          foodSamples: 1,
+          scareCount: 0,
           evolved: false,
           bubble: { icon: '🌿', text: sp.startMsg },
           logs: [{ h: 0, type: 'normal', text: `第 1 天・${sp.name}踏上孤島：${sp.startMsg}` }],
@@ -1407,6 +1411,22 @@
         if (state.mood === 'sleep') {
           return { icon: '💤', text: `縮小成迷你${sp.name}以後，竟然可以直接在草地上省電打盹…陽光不大也能睡得超香 zZ` };
         }
+        if (state.food >= 80 && Math.random() < 0.45) {
+          const happyLines = [
+            '在暖暖的草坡上打了個小滾，覺得這座島好溫柔～',
+            '聽著海浪輕輕拍打岸邊，感覺今天什麼煩惱都沒有！',
+            '陽光灑在背上剛剛好，慢慢呼吸都覺得超舒服。'
+          ];
+          return { icon: '☀️', text: happyLines[Math.floor(Math.random() * happyLines.length)] };
+        }
+        if (state.food < 40 && Math.random() < 0.55) {
+          const timidLines = [
+            '今天風好像有點大…希望等一下能更安心一點。',
+            '貼著草地深呼吸，慢慢找回平靜的節奏…',
+            '耳朵還是會不小心抖一下，有你陪著感覺好多了。'
+          ];
+          return { icon: '🍃', text: timidLines[Math.floor(Math.random() * timidLines.length)] };
+        }
         if (sp.role === 'large') {
           if (state.size <= 0.85 && prevSize > 0.85) {
             return { icon: '✨', text: `咦…我的腿好像變短了一圈，可是好奇怪，肚子竟然沒以前那麼容易餓了！` };
@@ -1458,6 +1478,8 @@
         } else {
           state.food = clamp(Math.round(state.food + Math.max(1, actualDh * 0.9)), 15, 100);
         }
+        state.foodSum = (state.foodSum || state.food) + state.food;
+        state.foodSamples = (state.foodSamples || 1) + 1;
 
         const hiNow = state.hiddenIsland || {};
         const nSpecNow = hiNow.neighborId ? specOf(hiNow.neighborId) : null;
@@ -1540,6 +1562,7 @@
               state.scarePred = hi.predName;
               state.scareLeftHours = 3;
               state.food = clamp(state.food - 14, 15, 100);
+              state.scareCount = (state.scareCount || 0) + 1;
               {
                 const rx1 = getPredReaction(sp, state.size, hi.predName, 'first');
                 addDiary(rx1.text, 'scare');
@@ -1567,6 +1590,7 @@
               state.scarePred = hi.predName;
               state.scareLeftHours = 3;
               state.food = clamp(state.food - 10, 15, 100);
+              state.scareCount = (state.scareCount || 0) + 1;
               {
                 const rxLate = getPredReaction(sp, state.size, hi.predName, 'again');
                 addDiary(rxLate.text, 'scare');
@@ -1873,6 +1897,15 @@
         `).join('');
       }
 
+      function computeJourneyStamp(isCoex = false) {
+        if (isCoex) return '🌈 溫柔共存';
+        const avg = (state && state.foodSamples) ? (state.foodSum / state.foodSamples) : 72;
+        const scares = (state && state.scareCount) ? state.scareCount : 0;
+        if (scares >= 2 || avg < 62) return '🌧️ 勇敢小冒險家';
+        if (avg >= 78) return '☀️ 悠哉島主';
+        return '🌿 靜謐旅人';
+      }
+
       function openCgModal(sp, isEnding = true) {
         cgBadge.textContent = isEnding ? '🏆 演化成就達成' : '🖼️ 珍藏演化 CG';
         cgImg.src = CGS[sp.id];
@@ -1881,7 +1914,7 @@
         const hrs = state && state.id === sp.id ? Math.round(state.elapsedHours) : '—';
         const sPct = state && state.id === sp.id ? Math.round(state.size * 100) + '%' : '—';
         cgStats.innerHTML = isEnding
-          ? `<span class="stat-pill">陪伴 ${hrs} 小時</span><span class="stat-pill">最終體型 ${sPct}</span><span class="stat-pill">成就 ${loadDone().length}/8</span>`
+          ? `<span class="stat-pill">陪伴 ${hrs} 小時</span><span class="stat-pill">最終體型 ${sPct}</span><span class="stat-pill">${computeJourneyStamp(false)}</span><span class="stat-pill">成就 ${loadDone().length}/8</span>`
           : `<span class="stat-pill">專屬華麗版 CG</span>`;
         btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
         btnCgNext.classList.toggle('hidden', !isEnding);
@@ -1898,7 +1931,7 @@
         const hrs = state ? Math.round(state.elapsedHours) : '—';
         const sPct = state ? Math.round(state.size * 100) + '%' : '—';
         cgStats.innerHTML = isEnding
-          ? `<span class="stat-pill">共存 ${hrs} 小時</span><span class="stat-pill">體型 ${sPct}（溫和分享）</span><span class="stat-pill">總 CG ${loadDone().length + loadCoexDone().length}/14</span>`
+          ? `<span class="stat-pill">共存 ${hrs} 小時</span><span class="stat-pill">${computeJourneyStamp(true)}</span><span class="stat-pill">體型 ${sPct}（溫和分享）</span><span class="stat-pill">總 CG ${loadDone().length + loadCoexDone().length}/14</span>`
           : `<span class="stat-pill">專屬雙人共存 CG</span>`;
         btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
         btnCgNext.classList.toggle('hidden', !isEnding);
@@ -2002,10 +2035,20 @@
             msg = `外面還有「${pn}」在附近巡邏，現在神經緊繃睡不著啦…等安全一點再打盹吧！`;
             showToast('天敵在附近，暫時沒辦法睡覺喔');
           } else {
+            const slotSizeH = 3;
+            const curSlot = Math.floor(state.elapsedHours / slotSizeH);
             state.mood = 'sleep';
             state.weather = 'dusk';
-            state.food = clamp(state.food + 5, 15, 100);
-            msg = '輕輕打個哈欠、把身體蜷起來…陪牠一起安靜打個盹吧 zZ';
+            if (state.restLockSlot === curSlot) {
+              const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
+              const remainStr = remainH >= 1 ? `${Math.ceil(remainH)} 小時` : `${Math.max(1, Math.round(remainH * 60))} 分鐘`;
+              msg = `牠正蜷著睡得香甜 zZ，先別吵醒牠囉（約 ${remainStr} 後再來安撫）`;
+              showToast(`本時段已打盹過，約 ${remainStr} 後可再 +5%`);
+            } else {
+              state.restLockSlot = curSlot;
+              state.food = clamp(state.food + 5, 15, 100);
+              msg = '輕輕打個哈欠、把身體蜷起來…陪牠一起安靜打個盹吧 zZ（自在安心度 +5%）';
+            }
           }
         } else if (kind === 'listen') {
           if (state.evolved) {
@@ -2046,6 +2089,7 @@
               state.scarePred = hi.predName;
               state.scareLeftHours = 3;
               state.food = clamp(state.food - 12, 15, 100);
+              state.scareCount = (state.scareCount || 0) + 1;
               state.mood = 'nervous';
               state.weather = 'rain';
               const rxL = getPredReaction(sp, state.size, hi.predName, 'first');
