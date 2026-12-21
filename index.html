@@ -515,6 +515,12 @@
     .stage-scene.night {
       background: linear-gradient(180deg, #6f7f9e 0%, #9fa9c2 58%, #9aa89b 58%, #829688 100%);
     }
+    .stage-scene.night-rain {
+      background: linear-gradient(180deg, #56647d 0%, #7f8ca3 58%, #7d8980 58%, #69786d 100%);
+    }
+    .stage-scene.night-rain .pill:not(.crisis) {
+      background: rgba(255, 253, 248, 0.86);
+    }
     .stage-scene.night .pill:not(.crisis) {
       background: rgba(255, 253, 248, 0.86);
     }
@@ -2242,7 +2248,7 @@
             modePill.textContent = `⚠️ ${state.crisis.label}`;
           } else if (state.mode === 'real') {
             modePill.className = 'pill real-badge';
-            modePill.textContent = state.pityActive ? '🍃 保底・真實生態' : '🦴 真實生態';
+            modePill.textContent = state.pityActive ? '🌾 豐年・真實生態' : '🦴 真實生態';
           } else {
             modePill.className = 'pill hidden';
           }
@@ -2282,11 +2288,14 @@
         else if (hrNow >= 18.5 || hrNow < 5) clockSky = 'night';
 
         const isBeOrSilentEnd = Boolean(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent'));
+        const isRainEvent = Boolean(state.mood === 'nervous' || state.weather === 'rain' || state.crisis);
+        const isAbundant = Boolean(state.pityActive && !state.crisis && !isBeOrSilentEnd);
+        const isFamine = Boolean(state.crisis && !isBeOrSilentEnd);
         let bgMode = clockSky;
         if (isBeOrSilentEnd) bgMode = 'dusk';
         else if (state.evolved || state.mood === 'final') bgMode = 'final';
-        else if (state.mood === 'nervous' || state.weather === 'rain' || Boolean(state.crisis)) bgMode = 'rain';
-        else if (hasKin) bgMode = 'kin';
+        else if (isRainEvent) bgMode = (clockSky === 'night') ? 'night-rain' : 'rain';
+        else if (hasKin && clockSky === 'sun') bgMode = 'kin';
         else if (state.mood === 'sleep' && clockSky === 'sun') bgMode = 'dusk';
 
         stageScene.className = 'stage-scene' + (bgMode === 'sun' ? '' : ` ${bgMode}`);
@@ -2299,20 +2308,38 @@
         const hill1 = document.getElementById('hill1');
         const hill2 = document.getElementById('hill2');
         const puddleFill = document.getElementById('puddleFill');
+        const bushFlowers = document.getElementById('bushFlowers');
 
-        const isDarkSky = (bgMode === 'dusk' || bgMode === 'night');
+        const isDarkSky = (bgMode === 'dusk' || bgMode === 'night' || bgMode === 'night-rain');
+        const showRain = (bgMode === 'rain' || bgMode === 'night-rain');
         if (sunLayer) sunLayer.setAttribute('opacity', isDarkSky ? '0' : bgMode === 'rain' ? '0.32' : bgMode === 'dawn' ? '0.78' : '1');
-        if (moonLayer) moonLayer.setAttribute('opacity', bgMode === 'night' ? '1' : bgMode === 'dusk' ? '0.88' : '0');
+        if (moonLayer) moonLayer.setAttribute('opacity', (bgMode === 'night' || bgMode === 'night-rain') ? '0.92' : bgMode === 'dusk' ? '0.88' : '0');
         if (rainbowLayer) rainbowLayer.setAttribute('opacity', bgMode === 'final' ? '1' : '0');
-        if (butterflyLayer) butterflyLayer.setAttribute('opacity', (bgMode === 'rain' || isDarkSky) ? '0' : '0.95');
+        if (butterflyLayer) butterflyLayer.setAttribute('opacity', (showRain || isDarkSky || isFamine) ? '0' : isAbundant ? '1' : '0.92');
         if (kinHearts) kinHearts.setAttribute('opacity', hasKin ? '1' : '0');
-        if (cloudLayer) cloudLayer.setAttribute('opacity', bgMode === 'rain' ? '0.95' : bgMode === 'night' ? '0.32' : bgMode === 'dusk' ? '0.45' : '0.85');
-        if (hill1) hill1.setAttribute('fill', bgMode === 'night' ? '#8e9e90' : bgMode === 'dusk' ? '#c5cbb1' : bgMode === 'rain' ? '#b9ccba' : '#cde0c5');
-        if (hill2) hill2.setAttribute('fill', bgMode === 'night' ? '#a4b3a2' : bgMode === 'dusk' ? '#d8d5bd' : bgMode === 'rain' ? '#ccd9c6' : '#e1ebd4');
-        if (puddleFill) puddleFill.setAttribute('fill', bgMode === 'night' ? '#8fa7c2' : bgMode === 'dusk' ? '#e7d5c2' : bgMode === 'dawn' ? '#e9d8d3' : bgMode === 'rain' ? '#9fc5d6' : '#b7dceb');
+        if (cloudLayer) cloudLayer.setAttribute('opacity', showRain ? '0.90' : bgMode === 'night' ? '0.32' : bgMode === 'dusk' ? '0.45' : '0.85');
+        if (bushFlowers) bushFlowers.setAttribute('opacity', isFamine ? '0.22' : isAbundant ? '1' : '0.82');
 
-        rainLayer.setAttribute('opacity', bgMode === 'rain' ? '0.62' : '0');
-        if (bgMode === 'rain' && !rainLayer.innerHTML) {
+        let h1Color = '#cde0c5', h2Color = '#e1ebd4';
+        if (bgMode === 'night' || bgMode === 'night-rain') {
+          h1Color = isFamine ? '#8d8b7b' : isAbundant ? '#849f88' : '#8e9e90';
+          h2Color = isFamine ? '#a3a08f' : isAbundant ? '#9bb49c' : '#a4b3a2';
+        } else if (bgMode === 'dusk') {
+          h1Color = isFamine ? '#cfc5a7' : '#c5cbb1';
+          h2Color = isFamine ? '#ded5ba' : '#d8d5bd';
+        } else if (bgMode === 'rain') {
+          h1Color = isFamine ? '#ccc5ab' : '#b9ccba';
+          h2Color = isFamine ? '#dbd4bc' : '#ccd9c6';
+        } else {
+          h1Color = isFamine ? '#d7ceb0' : isAbundant ? '#bddcb3' : '#cde0c5';
+          h2Color = isFamine ? '#e4dcc2' : isAbundant ? '#d4eacc' : '#e1ebd4';
+        }
+        if (hill1) hill1.setAttribute('fill', h1Color);
+        if (hill2) hill2.setAttribute('fill', h2Color);
+        if (puddleFill) puddleFill.setAttribute('fill', (bgMode === 'night' || bgMode === 'night-rain') ? '#8fa7c2' : bgMode === 'dusk' ? '#e7d5c2' : bgMode === 'dawn' ? '#e9d8d3' : bgMode === 'rain' ? '#9fc5d6' : '#b7dceb');
+
+        rainLayer.setAttribute('opacity', showRain ? '0.62' : '0');
+        if (showRain && !rainLayer.innerHTML) {
           rainLayer.innerHTML = [52, 114, 178, 244, 310, 374, 430].map((x, i) =>
             `<line x1="${x}" y1="${68 + (i%3)*26}" x2="${x-8}" y2="${98 + (i%3)*26}" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>`
           ).join('');
