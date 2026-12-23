@@ -391,6 +391,18 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.09, 1.06); }
     }
+    .mg-bush-btn.free-pos.clue-hunt.big-breathe svg {
+      animation: mgBushBreatheBig 1.25s ease-in-out infinite;
+    }
+    @keyframes mgBushBreatheBig {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.17, 1.12); }
+    }
+    .mg-trait-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 8px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; line-height: 1.3;
+    }
     .mg-bush-eye {
       position: absolute; top: -4px; right: 8px; font-size: 16px;
       pointer-events: none; filter: drop-shadow(0 2px 3px rgba(74,63,56,0.22));
@@ -3364,7 +3376,49 @@
         return positions;
       }
 
-      function settleMinigameOutcome(mgType, won) {
+      function getTraitMgPerks(trait, mgType) {
+        const tid = (trait && trait.id) || 'gentle';
+        const isHuntType = (mgType === 'hunt' || mgType === 'hunt_power');
+        const perks = {
+          zoneWidth: 28,
+          zoneLeft: 36,
+          speed: 92,
+          bushCount: 5 + Math.floor(Math.random() * 3), // 5~7
+          durationMs: 6500,
+          bonusDelta: 0,
+          failPenalty: 4,
+          bigBreathe: false,
+          badgeText: ''
+        };
+        if (tid === 'brave') {
+          perks.zoneWidth = 36;
+          perks.zoneLeft = 32;
+          perks.failPenalty = (mgType === 'hunt' || mgType === 'dodge') ? 3 : 4;
+          perks.badgeText = isHuntType
+            ? '🔥 勇猛性格：大型強襲金色區間加寬，尋獵失誤僅 -3%'
+            : '🔥 勇猛性格：對峙金色區間加寬，躲避失誤僅 -3%';
+        } else if (tid === 'gentle') {
+          perks.speed = 74;
+          perks.failPenalty = 2;
+          perks.badgeText = '🌿 溫馴性格：指針滑動放慢，所有失誤扣分減半（-2%）';
+        } else if (tid === 'shy') {
+          perks.bushCount = 5;
+          perks.durationMs = 8000;
+          perks.badgeText = isHuntType
+            ? '💦 膽小性格・謹慎潛行：草叢固定 5 叢，尋獵放寬至 8 秒'
+            : '💦 膽小性格・閃避高手：草叢固定 5 叢，躲避放寬至 8 秒';
+        } else if (tid === 'curious') {
+          perks.durationMs = 7500;
+          perks.bonusDelta = 3;
+          perks.bigBreathe = true;
+          perks.badgeText = isHuntType
+            ? '✨ 好奇性格・觀察敏銳：草叢呼吸更明顯＋7.5 秒，成功額外 +3%'
+            : '✨ 好奇性格・善於找機會：躲避放寬至 7.5 秒，成功額外 +3%';
+        }
+        return perks;
+      }
+
+            function settleMinigameOutcome(mgType, won) {
         if (mgResolved || !state || !state.encounter) return;
         mgResolved = true;
         stopMinigameTimers();
@@ -3375,18 +3429,20 @@
         let delta = 0;
         let line = '';
 
+        const tNow = ensureTrait();
+        const perks = getTraitMgPerks(tNow, mgType);
         if (won) {
           if (isHuntType) {
-            delta = isCurrentPreyLarge(enc) ? 22 : 16;
+            delta = (isCurrentPreyLarge(enc) ? 22 : 16) + perks.bonusDelta;
             state.food = clamp(state.food + delta, 8, 100);
             line = `成功捕食「${targetName}」，暫時飽囉！（飽足與能量 +${delta}%）`;
           } else if (mgType === 'power') {
-            delta = 15;
+            delta = 15 + perks.bonusDelta;
             state.food = clamp(state.food + delta, 10, 100);
             clearPredScare();
             line = `穩穩逼退「${targetName}」！呼～可以安心了！（自在安心度 +${delta}%）`;
           } else {
-            delta = 15;
+            delta = 15 + perks.bonusDelta;
             state.food = clamp(state.food + delta, 10, 100);
             clearPredScare();
             line = `成功躲開「${targetName}」，呼～可以安心了！（自在安心度 +${delta}%）`;
@@ -3407,19 +3463,20 @@
           mgResult.textContent = `🎉 挑戰成功！${line}`;
           showToast(isHuntType ? `捕獵成功 +${delta}%！` : `脫險成功 +${delta}%！`);
         } else {
-          delta = -4;
+          const fp = perks.failPenalty;
+          delta = -fp;
           state.food = clamp(state.food + delta, sp.role === 'pred' ? 8 : 10, 100);
           if (isHuntType) {
             // Missed prey bolts and disappears! Protagonist returns to calm pose, listenLock stays active.
             state.encounter = null;
             state.mood = 'calm';
-            line = `「${targetName}」警覺地跑走了…這次撲空了（飽足與能量 -4%），先養精蓄銳吧。`;
+            line = `「${targetName}」警覺地跑走了…這次撲空了（飽足與能量 -${fp}%），先養精蓄銳吧。`;
           } else {
             enc.minigameDone = true;
             if (mgType === 'power') {
-              line = `時機差了一點，沒完全嚇退「${targetName}」（自在安心度 -4%），先保持警戒吧！`;
+              line = `時機差了一點，沒完全嚇退「${targetName}」（自在安心度 -${fp}%），先保持警戒吧！`;
             } else {
-              line = `哎呀，慢了一步被「${targetName}」發現了（自在安心度 -4%），幸好牠還沒靠過來！`;
+              line = `哎呀，慢了一步被「${targetName}」發現了（自在安心度 -${fp}%），幸好牠還沒靠過來！`;
             }
           }
           syncStormState();
@@ -3432,7 +3489,7 @@
           addDiary(`💨 ${line}`, 'scare');
           mgResult.className = 'mg-result lose';
           mgResult.textContent = `😅 挑戰失敗：${line}`;
-          showToast(isHuntType ? '獵物跑走了 -4%' : '這次差一點，維持原狀態 -4%');
+          showToast(isHuntType ? `獵物跑走了 -${fp}%` : `這次差一點，維持原狀態 -${fp}%`);
         }
         mgResult.classList.remove('hidden');
         mgSkipBtn.classList.add('hidden');
@@ -3471,19 +3528,21 @@
 
         if (isBushMode) {
           mgArena.classList.add('hidden'); // Full open meadow, NO VS standoff frame!
-          const bushCount = 5 + Math.floor(Math.random() * 3); // 5~7 random bushes!
+          const perks = getTraitMgPerks(ensureTrait(), mgType);
+          const bushCount = perks.bushCount;
+          const secLabel = (perks.durationMs / 1000).toFixed(perks.durationMs % 1000 === 0 ? 0 : 1);
           const positions = generateBushPositions(bushCount);
           const meadow = document.createElement('div');
           meadow.className = 'mg-meadow';
 
           if (mgType === 'hunt') {
-            mgDesc.textContent = `快點！找出微微晃動的草叢抓「${enc.name}」！（6.5 秒內）`;
+            mgDesc.textContent = `快點！找出微微呼吸膨脹的草叢抓「${enc.name}」！（${secLabel} 秒內）`;
             const targetIdx = Math.floor(Math.random() * bushCount);
 const BUSH_SVG = `<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" cy="64" r="28" fill="#8fb884"/><circle cx="68" cy="48" r="34" fill="#9ec693"/><circle cx="106" cy="62" r="28" fill="#8ab37f"/><circle cx="52" cy="70" r="26" fill="#add3a3"/><circle cx="88" cy="68" r="24" fill="#b7dcad"/><circle cx="44" cy="52" r="5" fill="#fbcfe8"/><circle cx="44" cy="52" r="2" fill="#fef08a"/><circle cx="74" cy="36" r="5.5" fill="#fff7ed"/><circle cx="74" cy="36" r="2.2" fill="#f59e0b"/><circle cx="96" cy="54" r="4.8" fill="#fde68a"/><circle cx="96" cy="54" r="2" fill="#f97316"/><circle cx="62" cy="66" r="4.6" fill="#f7c6c7"/><circle cx="62" cy="66" r="1.8" fill="#fef08a"/></svg>`;
             positions.forEach((pos, i) => {
               const btn = document.createElement('button');
               btn.type = 'button';
-              btn.className = 'mg-bush-btn free-pos' + (i === targetIdx ? ' clue-hunt' : '');
+              btn.className = 'mg-bush-btn free-pos' + (i === targetIdx ? (' clue-hunt' + (perks.bigBreathe ? ' big-breathe' : '')) : '');
               btn.style.left = `${pos.x}%`;
               btn.style.top = `${pos.y}%`;
               btn.innerHTML = BUSH_SVG;
@@ -3500,9 +3559,9 @@ const BUSH_SVG = `<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" c
               meadow.appendChild(btn);
             });
             mgBoard.appendChild(meadow);
-            startMinigameTimer(6500, () => settleMinigameOutcome('hunt', false));
+            startMinigameTimer(perks.durationMs, () => settleMinigameOutcome('hunt', false));
           } else {
-            mgDesc.textContent = `避開「👀 危險視線」的草叢，快選安全的草叢躲進去！（6.5 秒內）`;
+            mgDesc.textContent = `避開「👀」危險視線的草叢，快選安全的草叢躲進去！（${secLabel} 秒內）`;
             const dangers = new Set();
             const dangerCount = bushCount >= 6 ? 2 : 1;
             while (dangers.size < dangerCount) dangers.add(Math.floor(Math.random() * bushCount));
@@ -3528,7 +3587,7 @@ const BUSH_SVG = `<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" c
               meadow.appendChild(btn);
             });
             mgBoard.appendChild(meadow);
-            startMinigameTimer(6500, () => settleMinigameOutcome('dodge', false));
+            startMinigameTimer(perks.durationMs, () => settleMinigameOutcome('dodge', false));
           }
         } else {
           // Power bar standoff (large herbivore vs pred, OR predator vs large prey!)
@@ -3538,11 +3597,14 @@ const BUSH_SVG = `<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" c
           mgDesc.textContent = isPredHuntLarge
             ? `抓準指針滑進金色區間，一口氣鎖定「${enc.name}」的破綻！`
             : `指針滑進金色區間時按下按鈕，穩穩逼退「${enc.name}」！`;
+          const perks = getTraitMgPerks(ensureTrait(), mgType);
+          const zL = perks.zoneLeft;
+          const zR = perks.zoneLeft + perks.zoneWidth;
           const wrap = document.createElement('div');
           wrap.className = 'mg-power-wrap';
           wrap.innerHTML = `
             <div class="mg-power-track">
-              <div class="mg-power-zone"></div>
+              <div class="mg-power-zone" style="left:${zL}%; width:${perks.zoneWidth}%;"></div>
               <div class="mg-power-cursor" id="mgPowerCursor"></div>
             </div>
             <button type="button" class="mg-stop-btn" id="mgPowerStopBtn">${isPredHuntLarge ? '🔥 抓準破綻撲擊！' : '💪 穩住頂回去！'}</button>
@@ -3553,7 +3615,7 @@ const BUSH_SVG = `<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" c
           let pos = 0;
           let dir = 1;
           let lastT = performance.now();
-          const speed = 92; // % per second (smooth & kid-friendly)
+          const speed = perks.speed; // Trait-adjusted speed
           const step = (now) => {
             if (mgResolved) return;
             const dt = (now - lastT) / 1000;
@@ -3567,7 +3629,7 @@ const BUSH_SVG = `<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" c
           mgRaf = requestAnimationFrame(step);
           stopBtn.addEventListener('click', () => {
             if (mgResolved) return;
-            const won = (pos >= 36 && pos <= 64);
+            const won = (pos >= zL && pos <= zR);
             stopBtn.disabled = true;
             settleMinigameOutcome(mgType, won);
           });
@@ -3595,27 +3657,30 @@ const BUSH_SVG = `<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" c
         mgRightImg.src = cameoImg.src || SPRITES[enc.id] || '';
         mgRightName.textContent = enc.name || '對方';
 
+        const tGuide = ensureTrait();
+        const gp = getTraitMgPerks(tGuide, mgType);
+        const traitBadgeHtml = `<div class="mg-trait-badge" style="background:${tGuide.bg}; color:${tGuide.fg}; border:1px solid ${tGuide.bd};">${gp.badgeText}</div>`;
         let guideHtml = '';
         if (mgType === 'hunt') {
           mgTitle.textContent = `🎯 草叢尋獵「${enc.name}」`;
           mgVs.textContent = '尋獵';
           mgDesc.textContent = '準備好再開始！倒數不會偷跑～';
-          guideHtml = `草坡上會隨機冒出 <strong>5～7 叢草</strong>，仔細找出 <strong>微微晃動</strong> 的那一叢點下去！<br/>成功 <strong>+16%</strong> 能量｜撲空獵物會跑走 <strong>-4%</strong>｜不玩 <strong>零懲罰</strong>`;
+          guideHtml = `草坡上會冒出草叢，仔細找出 <strong>微微呼吸放大</strong> 的那一叢點下去！<br/>成功 <strong>+${16 + gp.bonusDelta}%</strong> 能量｜撲空獵物會跑走 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
         } else if (mgType === 'hunt_power') {
           mgTitle.textContent = `🔥 大型獵物對峙「${enc.name}」`;
           mgVs.textContent = '強襲';
           mgDesc.textContent = '大型獵物不會躲草叢，來正面抓破綻吧！';
-          guideHtml = `橫向指針會來回滑動，在指針進入 <strong>中間金色區間</strong> 時按下撲擊！<br/>成功 <strong>+22%</strong> 能量｜失敗獵物會逃走 <strong>-4%</strong>｜不玩 <strong>零懲罰</strong>`;
+          guideHtml = `橫向指針會來回滑動，在指針進入 <strong>中間金色區間</strong> 時按下撲擊！<br/>成功 <strong>+${22 + gp.bonusDelta}%</strong> 能量｜失敗獵物會逃走 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
         } else if (mgType === 'dodge') {
           mgTitle.textContent = `🙈 草叢快閃「${enc.name}」`;
           mgVs.textContent = '躲藏';
           mgDesc.textContent = '準備好再開始！倒數不會偷跑～';
-          guideHtml = `草坡上會隨機出現 <strong>5～7 叢草</strong>，避開標示 <strong>👀 危險視線</strong> 的草叢，快選安全的那叢！<br/>成功 <strong>+15%</strong> 安心並解除警戒｜失敗 <strong>-4%</strong>｜不玩 <strong>零懲罰</strong>`;
+          guideHtml = `避開浮著 <strong>👀</strong> 光暈的草叢，快選安全的草叢躲起來！<br/>成功 <strong>+${15 + gp.bonusDelta}%</strong> 安心並解除警戒｜失敗 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
         } else {
           mgTitle.textContent = `💪 穩住對峙「${enc.name}」`;
           mgVs.textContent = '對峙';
           mgDesc.textContent = '準備好再開始，抓準時機逼退天敵！';
-          guideHtml = `橫向指針滑進 <strong>中間金色區間</strong> 時按下按鈕，就能穩穩嚇退天敵！<br/>成功 <strong>+15%</strong> 安心並解除警戒｜失敗 <strong>-4%</strong>｜不玩 <strong>零懲罰</strong>`;
+          guideHtml = `橫向指針滑進 <strong>中間金色區間</strong> 時按下按鈕，就能穩穩嚇退天敵！<br/>成功 <strong>+${15 + gp.bonusDelta}%</strong> 安心並解除警戒｜失敗 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
         }
 
         const guide = document.createElement('div');
