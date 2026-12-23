@@ -326,6 +326,151 @@
       padding: 2px 7px; margin-top: -4px; border: 1px solid #e7dfd1;
     }
     @keyframes cameoIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 0.92; transform: translateX(0); } }
+    .cameo-wrap.playable {
+      pointer-events: auto; cursor: pointer; z-index: 4;
+      transition: transform 0.2s ease;
+    }
+    .cameo-wrap.playable:hover, .cameo-wrap.playable:active { transform: scale(1.06); }
+    .cameo-wrap.playable .cameo-tag {
+      background: #fef3c7; border-color: #d97706; color: #92400e;
+      animation: mgBadgePulse 1.8s ease-in-out infinite;
+    }
+    @keyframes mgBadgePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.25); }
+      50% { box-shadow: 0 0 0 5px rgba(217, 119, 6, 0.08); }
+    }
+    /* Real Ecology Bonus Minigame Modal */
+    .mg-card { max-width: 440px; width: 94%; padding: 18px 16px 16px; }
+    .mg-arena {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      background: linear-gradient(180deg, #e5f1f5 0%, #f5f2e4 60%, #cfe0b9 60%, #bdd3a5 100%);
+      border-radius: 16px; border: 1px solid #e5dccb; padding: 14px 18px 10px;
+      position: relative; margin: 10px 0 12px; min-height: 112px;
+    }
+    .mg-fighter { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 42%; }
+    .mg-fighter img { width: 78px; height: 78px; object-fit: contain; object-position: bottom center; filter: drop-shadow(0 5px 6px rgba(74,63,56,0.16)); }
+    .mg-fighter span { font-size: 11px; font-weight: 800; color: #4a3f38; background: rgba(255,253,248,0.88); border-radius: 999px; padding: 2px 8px; border: 1px solid #e5dccb; }
+    .mg-vs { font-size: 13px; font-weight: 900; color: #9a6b3e; align-self: center; padding: 4px 8px; background: rgba(255,253,248,0.85); border-radius: 999px; }
+    .mg-timer-wrap { height: 7px; border-radius: 999px; background: #ede6d9; overflow: hidden; margin-bottom: 12px; }
+    .mg-timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #d97706, #84a98c); transition: width 0.08s linear; }
+    .mg-guide-box {
+      background: #faf5eb; border: 1px dashed #d8cbb8; border-radius: 14px;
+      padding: 14px 12px; margin: 8px 0 6px; text-align: center;
+      font-size: 13px; color: #4a3f38; line-height: 1.6;
+    }
+    .mg-guide-box strong { color: #8c5a2b; }
+    .mg-meadow {
+      position: relative; width: 100%; height: 248px; border-radius: 18px;
+      border: 1.5px solid #cbd9c1; overflow: hidden; margin: 6px 0 6px;
+      background: radial-gradient(circle at 22% 18%, rgba(255,253,240,0.65), transparent 45%),
+                  linear-gradient(180deg, #dceccf 0%, #cfe4bd 55%, #b8d39f 100%);
+    }
+    .mg-bush-btn.free-pos {
+      position: absolute; width: 98px; height: 78px; padding: 0;
+      transform: translate(-50%, -50%);
+      background: transparent; border: none; box-shadow: none; border-radius: 0;
+      overflow: visible;
+    }
+    .mg-bush-btn.free-pos svg {
+      width: 96px; height: 64px; display: block;
+      filter: drop-shadow(0 5px 6px rgba(74, 63, 56, 0.16));
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .mg-bush-btn.free-pos:hover, .mg-bush-btn.free-pos:active {
+      border-color: transparent; background: transparent;
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+    .mg-bush-btn.free-pos.clue-hunt {
+      background: transparent; border: none;
+    }
+    .mg-bush-btn.free-pos.clue-hunt svg {
+      transform-origin: 50% 85%;
+      animation: mgBushBreathe 1.45s ease-in-out infinite;
+    }
+    @keyframes mgBushBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09, 1.06); }
+    }
+    .mg-bush-eye {
+      position: absolute; top: -4px; right: 8px; font-size: 16px;
+      pointer-events: none; filter: drop-shadow(0 2px 3px rgba(74,63,56,0.22));
+    }
+    .mg-bush-btn.free-pos.clue-danger {
+      background: transparent; border: none;
+    }
+    .mg-bush-btn.free-pos.clue-danger svg {
+      filter: drop-shadow(0 0 10px rgba(224, 90, 90, 0.65)) drop-shadow(0 5px 6px rgba(74, 63, 56, 0.14));
+    }
+    .mg-bush-tag {
+      position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+      font-size: 10.5px; font-weight: 800; color: #4a3f38;
+      background: rgba(255, 253, 248, 0.9); border: 1px solid #e3dacb;
+      border-radius: 999px; padding: 1px 7px; white-space: nowrap;
+      pointer-events: none;
+    }
+    .mg-bush-tag.danger { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+    .mg-bush-tag.hidden { display: none; }
+    .mg-bush-outcome {
+      font-size: 14px; font-weight: 800; color: #3f4d3b;
+      background: rgba(255, 253, 248, 0.94); border: 1.5px solid #cbd9c1;
+      border-radius: 999px; padding: 4px 10px;
+    }
+    .mg-footer-btns {
+      display: flex; gap: 10px; justify-content: stretch; margin-top: 14px; flex-wrap: wrap;
+    }
+    .mg-footer-btns button {
+      flex: 1 1 130px; min-height: 48px; padding: 12px 16px;
+      font-size: 14.5px; font-weight: 800; border-radius: 14px;
+    }
+    .mg-bushes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 6px; }
+    .mg-bush-btn {
+      border: 2px solid #cbd9c1; background: #eef5e9; border-radius: 16px;
+      padding: 14px 6px; font-size: 28px; cursor: pointer; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .mg-bush-btn:hover, .mg-bush-btn:active { transform: scale(1.04); border-color: #6b8e63; }
+    .mg-bush-btn small { font-size: 10px; font-weight: 700; color: #5b6d55; margin-top: 2px; min-height: 14px; }
+    .mg-bush-btn.clue-hunt {
+      background: #e3f0dc; border-color: #7ca372;
+      animation: mgBushWiggle 0.72s ease-in-out infinite;
+    }
+    .mg-bush-btn.clue-danger {
+      background: #fce8e6; border-color: #e07a7a;
+    }
+    .mg-bush-btn.clue-danger small { color: #b91c1c; }
+    @keyframes mgBushWiggle {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-4deg) translateY(-2px); }
+      75% { transform: rotate(4deg) translateY(-1px); }
+    }
+    .mg-power-wrap { margin: 14px 0 10px; }
+    .mg-power-track {
+      position: relative; height: 28px; border-radius: 999px;
+      background: #ebe4d7; border: 2px solid #d5cab6; overflow: hidden;
+    }
+    .mg-power-zone {
+      position: absolute; top: 0; bottom: 0; left: 36%; width: 28%;
+      background: linear-gradient(90deg, rgba(245,158,11,0.38), rgba(251,191,36,0.62), rgba(245,158,11,0.38));
+      border-left: 2px dashed #d97706; border-right: 2px dashed #d97706;
+    }
+    .mg-power-cursor {
+      position: absolute; top: 2px; bottom: 2px; width: 10px; border-radius: 999px;
+      background: #4a3f38; box-shadow: 0 0 0 2px #fffdf8; left: 0%;
+      transform: translateX(-50%);
+    }
+    .mg-stop-btn {
+      width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: none;
+      background: #d97706; color: #fffdf8; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .mg-stop-btn:active { transform: scale(0.98); }
+    .mg-result {
+      font-size: 13px; font-weight: 700; color: #4a3f38; background: #f8f3ea;
+      border: 1px solid #e7dfd1; border-radius: 12px; padding: 10px 12px; margin-top: 10px;
+      line-height: 1.5;
+    }
+    .mg-result.win { background: #ecf6e8; border-color: #9dc193; color: #2f5228; }
+    .mg-result.lose { background: #fdf1ef; border-color: #e5b3ae; color: #7f2d27; }
 
     .pet-wrap { transition: left 0.65s cubic-bezier(.22,1,.36,1), bottom 0.55s ease; }
     .pet-wrap.hiding { left: 22% !important; bottom: 38px !important; }
@@ -913,6 +1058,35 @@
 
   
   <!-- Hidden Island Silhouette Mini-Panel -->
+  <div class="modal-bg" id="minigameModal" aria-hidden="true">
+    <div class="modal-card mg-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h3 id="mgTitle" style="margin:0;">🎯 遇見挑戰！</h3>
+        <button type="button" class="btn-soft" id="mgCloseBtn" aria-label="暫時不玩" style="padding:4px 10px; border-radius:999px;">✕</button>
+      </div>
+      <p id="mgDesc" class="sub" style="margin:6px 0 0; font-size:12.5px; line-height:1.45;"></p>
+      <div class="mg-arena" id="mgArena">
+        <div class="mg-fighter">
+          <img id="mgLeftImg" alt="主角" src="" />
+          <span id="mgLeftName">主角</span>
+        </div>
+        <div class="mg-vs" id="mgVs">VS</div>
+        <div class="mg-fighter">
+          <img id="mgRightImg" alt="對象" src="" />
+          <span id="mgRightName">對象</span>
+        </div>
+      </div>
+      <div class="mg-timer-wrap" id="mgTimerWrap"><div class="mg-timer-bar" id="mgTimerBar"></div></div>
+      <div id="mgBoard"></div>
+      <div id="mgResult" class="mg-result hidden"></div>
+      <div class="mg-footer-btns">
+        <button type="button" class="btn-soft" id="mgSkipBtn">暫時不玩（零懲罰）</button>
+        <button type="button" class="btn-primary hidden" id="mgStartBtn">▶ 開始挑戰！</button>
+        <button type="button" class="btn-primary hidden" id="mgDoneBtn">回到孤島</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-bg" id="islandModal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -2106,7 +2280,7 @@
         const nSpecNow = hiNow.neighborId ? specOf(hiNow.neighborId) : null;
 
         // Dual-layer 1/10 Rule predator departure mid-journey (must precede giant growth burst!)
-        if (sp.role !== 'pred' && hiNow.predId && !hiNow.predExtinct && !state.evolved && progress >= 0.42 && (Math.random() < Math.min(0.5, actualDh * 0.06) || progress >= 0.65)) {
+        if (sp.role !== 'pred' && hiNow.predId && !hiNow.predExtinct && !state.evolved && progress >= 0.65 && (Math.random() < Math.min(0.5, actualDh * 0.06) || progress >= 0.65)) {
           hiNow.predExtinct = true;
           hiNow.predSeen = true;
           hiNow.predExtinctAt = Math.min(state.elapsedHours, state.targetHours * 0.68);
@@ -2686,15 +2860,22 @@
             if (oSpec.role === 'large') {
               if (predAliveC && state.scareLeftHours > 0 && SPRITES[`${oSpec.id}_alert`]) { cKey = `${oSpec.id}_alert`; cLabel = `警戒${oSpec.name}`; }
               else if (prog >= 0.72 && !predAliveC && SPRITES[`${oSpec.id}_sleep`]) { cKey = `${oSpec.id}_sleep`; cLabel = oSpec.finalName; }
-              else if (prog >= 0.42 && SPRITES[`${oSpec.id}_dwarf`]) { cKey = `${oSpec.id}_dwarf`; cLabel = oSpec.finalName; }
+              else if (prog >= 0.65 && SPRITES[`${oSpec.id}_dwarf`]) { cKey = `${oSpec.id}_dwarf`; cLabel = oSpec.finalName; }
             } else {
               if (predAliveC && state.scareLeftHours > 0 && SPRITES[`${oSpec.id}_nervous`]) { cKey = `${oSpec.id}_nervous`; cLabel = `緊張${oSpec.name}`; }
               else if (!isDualSmallC && prog >= 0.55 && !predAliveC && SPRITES[`${oSpec.id}_giant`]) { cKey = `${oSpec.id}_giant`; cLabel = oSpec.finalName; }
             }
           }
           cameoImg.src = SPRITES[cKey] || SPRITES[state.encounter.id] || '';
-          cameoTag.textContent = state.encounter.type === 'pred' ? `⚠️ ${cLabel}`
-            : state.encounter.type === 'kin' ? `💞 ${cLabel}` : `👀 ${cLabel}`;
+          const mgTypeNow = getMinigameTypeForCurrentEncounter();
+          cameoWrap.classList.toggle('playable', Boolean(mgTypeNow));
+          if (mgTypeNow === 'hunt' || mgTypeNow === 'hunt_power') cameoTag.textContent = `🎯 點擊捕獵 ${cLabel}`;
+          else if (mgTypeNow === 'power') cameoTag.textContent = `💪 點擊對峙 ${cLabel}`;
+          else if (mgTypeNow === 'dodge') cameoTag.textContent = `🙈 點擊躲避 ${cLabel}`;
+          else {
+            cameoTag.textContent = state.encounter.type === 'pred' ? `⚠️ ${cLabel}`
+              : state.encounter.type === 'kin' ? `💞 ${cLabel}` : `👀 ${cLabel}`;
+          }
           cameoWrap.classList.remove('hidden');
         } else {
           cameoWrap.classList.add('hidden');
@@ -2822,7 +3003,7 @@
         let nSub = '島上的另一個住民';
         if (nSpec) {
           if (nSpec.role === 'large') {
-            if ((modalProg >= 0.42 || state.evolved) && SPRITES[`${nSpec.id}_dwarf`]) {
+            if ((modalProg >= 0.65 || state.evolved) && SPRITES[`${nSpec.id}_dwarf`]) {
               nKey = `${nSpec.id}_dwarf`;
               nTitle = nSpec.finalName;
               nSub = state.evolved ? '已適應孤島、完成迷你化' : '正跟著孤島節奏悄悄縮小中';
@@ -2850,9 +3031,9 @@
           const smallRow = hi.smallPreySeen
             ? `<div class="island-res-row"><img src="${SPRITES[sP.id]}" alt="${sP.name}"/><div class="island-res-info">🎯 小型獵物：${sP.name}<small>${heroPredActive ? `受掠食壓力抑制，維持普通體型` : '已暫無天敵威脅'}</small></div></div>`
             : `<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">未知小型獵物<small>多聽風聲或隨時間巡視草叢就會發現</small></div></div>`;
-          const lKey = (modalProg >= 0.42 && SPRITES[`${lP.id}_dwarf`]) ? `${lP.id}_dwarf` : lP.id;
+          const lKey = (modalProg >= 0.65 && SPRITES[`${lP.id}_dwarf`]) ? `${lP.id}_dwarf` : lP.id;
           const largeRow = hi.largePreySeen
-            ? `<div class="island-res-row"><img src="${SPRITES[lKey]}" alt="${lP.name}"/><div class="island-res-info">🎯 大型獵物：${modalProg >= 0.42 ? lP.finalName : lP.name}<small>體型較大，是這座孤島穩定的能量來源</small></div></div>`
+            ? `<div class="island-res-row"><img src="${SPRITES[lKey]}" alt="${lP.name}"/><div class="island-res-info">🎯 大型獵物：${modalProg >= 0.65 ? lP.finalName : lP.name}<small>體型較大，是這座孤島穩定的能量來源</small></div></div>`
             : `<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">未知大型獵物<small>繼續巡視草坡與海風，說不定能遇見</small></div></div>`;
           islandResList.innerHTML = `
             <div class="island-res-row"><img src="${SPRITES[resolveSpriteKey()]}" alt="${sp.name}"/><div class="island-res-info">⭐ ${state.evolved ? sp.finalName : sp.name}（你・掠食者）<small>目前體型 ${Math.round(state.size * 100)}%｜飽足與能量 ${state.food}%</small></div></div>
@@ -3033,7 +3214,7 @@
             state.mood = 'final';
             msg = `風吹過開滿花的草坡，遠方傳來同類「${sp.name}」的呼喚聲，現在這裡好熱鬧呀！`;
           } else {
-            const slotSizeH = 3;
+            const slotSizeH = state.mode === 'real' ? 6 : 3;
             const curSlot = Math.floor(state.elapsedHours / slotSizeH);
             if (state.listenLock && state.listenLock.slot === curSlot) {
               const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
@@ -3114,7 +3295,347 @@
         renderPet(true);
       }
 
-      // Wire events
+      // Real Ecology Optional Bonus Minigame (hunt / hunt_power / dodge / power)
+      const minigameModal = document.getElementById('minigameModal');
+      const mgTitle = document.getElementById('mgTitle');
+      const mgDesc = document.getElementById('mgDesc');
+      const mgArena = document.getElementById('mgArena');
+      const mgLeftImg = document.getElementById('mgLeftImg');
+      const mgLeftName = document.getElementById('mgLeftName');
+      const mgRightImg = document.getElementById('mgRightImg');
+      const mgRightName = document.getElementById('mgRightName');
+      const mgVs = document.getElementById('mgVs');
+      const mgTimerWrap = document.getElementById('mgTimerWrap');
+      const mgTimerBar = document.getElementById('mgTimerBar');
+      const mgBoard = document.getElementById('mgBoard');
+      const mgResult = document.getElementById('mgResult');
+      const mgSkipBtn = document.getElementById('mgSkipBtn');
+      const mgStartBtn = document.getElementById('mgStartBtn');
+      const mgDoneBtn = document.getElementById('mgDoneBtn');
+      const mgCloseBtn = document.getElementById('mgCloseBtn');
+      let mgRaf = null;
+      let mgTimerId = null;
+      let mgResolved = false;
+
+      function stopMinigameTimers() {
+        if (mgRaf) { cancelAnimationFrame(mgRaf); mgRaf = null; }
+        if (mgTimerId) { clearInterval(mgTimerId); mgTimerId = null; }
+      }
+
+      function isCurrentPreyLarge(enc) {
+        if (!enc) return false;
+        const targetSp = specOf(enc.id);
+        return Boolean(
+          (state && state.hiddenIsland && enc.id === state.hiddenIsland.largePreyId) ||
+          (targetSp && targetSp.role === 'large')
+        );
+      }
+
+      function getMinigameTypeForCurrentEncounter() {
+        if (!state || state.mode !== 'real' || state.evolved || !state.encounter) return null;
+        if (state.encounter.minigameDone) return null;
+        const sp = specOf(state.id);
+        if (sp.role === 'pred' && state.encounter.type === 'other') {
+          return isCurrentPreyLarge(state.encounter) ? 'hunt_power' : 'hunt';
+        }
+        if (sp.role !== 'pred' && state.encounter.type === 'pred') {
+          if (sp.role === 'large' && state.size > 0.85) return 'power';
+          return 'dodge';
+        }
+        return null;
+      }
+
+      function generateBushPositions(count) {
+        const positions = [];
+        let tries = 0;
+        while (positions.length < count && tries < 240) {
+          tries++;
+          const x = 15 + Math.random() * 70; // % width
+          const y = 19 + Math.random() * 62; // % height
+          const ok = positions.every(p => Math.hypot((p.x - x) * 1.15, p.y - y) >= 24);
+          if (ok) positions.push({ x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) });
+        }
+        // Fallback deterministic spread if random packing ever hits limit
+        const fallback = [
+          { x: 20, y: 28 }, { x: 50, y: 24 }, { x: 80, y: 30 },
+          { x: 24, y: 72 }, { x: 54, y: 68 }, { x: 82, y: 74 }, { x: 38, y: 48 }
+        ];
+        while (positions.length < count) positions.push(fallback[positions.length % fallback.length]);
+        return positions;
+      }
+
+      function settleMinigameOutcome(mgType, won) {
+        if (mgResolved || !state || !state.encounter) return;
+        mgResolved = true;
+        stopMinigameTimers();
+        const sp = specOf(state.id);
+        const enc = state.encounter;
+        const targetName = enc.name || '對方';
+        const isHuntType = (mgType === 'hunt' || mgType === 'hunt_power');
+        let delta = 0;
+        let line = '';
+
+        if (won) {
+          if (isHuntType) {
+            delta = isCurrentPreyLarge(enc) ? 22 : 16;
+            state.food = clamp(state.food + delta, 8, 100);
+            line = `成功捕食「${targetName}」，暫時飽囉！（飽足與能量 +${delta}%）`;
+          } else if (mgType === 'power') {
+            delta = 15;
+            state.food = clamp(state.food + delta, 10, 100);
+            clearPredScare();
+            line = `穩穩逼退「${targetName}」！呼～可以安心了！（自在安心度 +${delta}%）`;
+          } else {
+            delta = 15;
+            state.food = clamp(state.food + delta, 10, 100);
+            clearPredScare();
+            line = `成功躲開「${targetName}」，呼～可以安心了！（自在安心度 +${delta}%）`;
+          }
+          // Remove encounter & return protagonist to calm normal state; listenLock stays active!
+          state.encounter = null;
+          state.mood = 'calm';
+          if (state.crisis && state.food >= 40) state.crisis = null;
+          syncStormState();
+          if (state.listenLock) {
+            state.listenLock.summary = isHuntType
+              ? `已成功捕食「${targetName}」，暫時飽囉！`
+              : `已成功避開「${targetName}」，目前安心！`;
+          }
+          state.bubble = { icon: isHuntType ? '🍖' : '😌', text: line };
+          addDiary(`🎯 ${line}`, 'event');
+          mgResult.className = 'mg-result win';
+          mgResult.textContent = `🎉 挑戰成功！${line}`;
+          showToast(isHuntType ? `捕獵成功 +${delta}%！` : `脫險成功 +${delta}%！`);
+        } else {
+          delta = -4;
+          state.food = clamp(state.food + delta, sp.role === 'pred' ? 8 : 10, 100);
+          if (isHuntType) {
+            // Missed prey bolts and disappears! Protagonist returns to calm pose, listenLock stays active.
+            state.encounter = null;
+            state.mood = 'calm';
+            line = `「${targetName}」警覺地跑走了…這次撲空了（飽足與能量 -4%），先養精蓄銳吧。`;
+          } else {
+            enc.minigameDone = true;
+            if (mgType === 'power') {
+              line = `時機差了一點，沒完全嚇退「${targetName}」（自在安心度 -4%），先保持警戒吧！`;
+            } else {
+              line = `哎呀，慢了一步被「${targetName}」發現了（自在安心度 -4%），幸好牠還沒靠過來！`;
+            }
+          }
+          syncStormState();
+          if (state.listenLock) {
+            state.listenLock.summary = isHuntType
+              ? `「${targetName}」警覺跑走了，這次撲空了。`
+              : `剛才被「${targetName}」發現了，先保持警戒。`;
+          }
+          state.bubble = { icon: '💦', text: line };
+          addDiary(`💨 ${line}`, 'scare');
+          mgResult.className = 'mg-result lose';
+          mgResult.textContent = `😅 挑戰失敗：${line}`;
+          showToast(isHuntType ? '獵物跑走了 -4%' : '這次差一點，維持原狀態 -4%');
+        }
+        mgResult.classList.remove('hidden');
+        mgSkipBtn.classList.add('hidden');
+        mgStartBtn.classList.add('hidden');
+        mgDoneBtn.classList.remove('hidden');
+        saveState();
+        renderPet(true);
+      }
+
+      function closeMinigameModal() {
+        stopMinigameTimers();
+        minigameModal.classList.remove('open');
+        minigameModal.setAttribute('aria-hidden', 'true');
+      }
+
+      function startMinigameTimer(durationMs, onTimeout) {
+        const startAt = Date.now();
+        mgTimerWrap.classList.remove('hidden');
+        mgTimerBar.style.width = '100%';
+        mgTimerId = setInterval(() => {
+          const left = Math.max(0, 1 - (Date.now() - startAt) / durationMs);
+          mgTimerBar.style.width = `${Math.round(left * 100)}%`;
+          if (left <= 0) {
+            stopMinigameTimers();
+            onTimeout();
+          }
+        }, 60);
+      }
+
+      function launchMinigamePlay(mgType) {
+        if (!state || !state.encounter) return;
+        const enc = state.encounter;
+        const isBushMode = (mgType === 'hunt' || mgType === 'dodge');
+        mgStartBtn.classList.add('hidden');
+        mgBoard.innerHTML = '';
+
+        if (isBushMode) {
+          mgArena.classList.add('hidden'); // Full open meadow, NO VS standoff frame!
+          const bushCount = 5 + Math.floor(Math.random() * 3); // 5~7 random bushes!
+          const positions = generateBushPositions(bushCount);
+          const meadow = document.createElement('div');
+          meadow.className = 'mg-meadow';
+
+          if (mgType === 'hunt') {
+            mgDesc.textContent = `快點！找出微微晃動的草叢抓「${enc.name}」！（6.5 秒內）`;
+            const targetIdx = Math.floor(Math.random() * bushCount);
+const BUSH_SVG = `<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" cy="64" r="28" fill="#8fb884"/><circle cx="68" cy="48" r="34" fill="#9ec693"/><circle cx="106" cy="62" r="28" fill="#8ab37f"/><circle cx="52" cy="70" r="26" fill="#add3a3"/><circle cx="88" cy="68" r="24" fill="#b7dcad"/><circle cx="44" cy="52" r="5" fill="#fbcfe8"/><circle cx="44" cy="52" r="2" fill="#fef08a"/><circle cx="74" cy="36" r="5.5" fill="#fff7ed"/><circle cx="74" cy="36" r="2.2" fill="#f59e0b"/><circle cx="96" cy="54" r="4.8" fill="#fde68a"/><circle cx="96" cy="54" r="2" fill="#f97316"/><circle cx="62" cy="66" r="4.6" fill="#f7c6c7"/><circle cx="62" cy="66" r="1.8" fill="#fef08a"/></svg>`;
+            positions.forEach((pos, i) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'mg-bush-btn free-pos' + (i === targetIdx ? ' clue-hunt' : '');
+              btn.style.left = `${pos.x}%`;
+              btn.style.top = `${pos.y}%`;
+              btn.innerHTML = BUSH_SVG;
+              btn.addEventListener('click', () => {
+                if (mgResolved) return;
+                if (i === targetIdx) {
+                  btn.innerHTML = `<span class="mg-bush-outcome">🎉 抓到了！</span>`;
+                  settleMinigameOutcome('hunt', true);
+                } else {
+                  btn.innerHTML = `<span class="mg-bush-outcome">💨 跑走了</span>`;
+                  settleMinigameOutcome('hunt', false);
+                }
+              });
+              meadow.appendChild(btn);
+            });
+            mgBoard.appendChild(meadow);
+            startMinigameTimer(6500, () => settleMinigameOutcome('hunt', false));
+          } else {
+            mgDesc.textContent = `避開「👀 危險視線」的草叢，快選安全的草叢躲進去！（6.5 秒內）`;
+            const dangers = new Set();
+            const dangerCount = bushCount >= 6 ? 2 : 1;
+            while (dangers.size < dangerCount) dangers.add(Math.floor(Math.random() * bushCount));
+const BUSH_SVG = `<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" cy="64" r="28" fill="#8fb884"/><circle cx="68" cy="48" r="34" fill="#9ec693"/><circle cx="106" cy="62" r="28" fill="#8ab37f"/><circle cx="52" cy="70" r="26" fill="#add3a3"/><circle cx="88" cy="68" r="24" fill="#b7dcad"/><circle cx="44" cy="52" r="5" fill="#fbcfe8"/><circle cx="44" cy="52" r="2" fill="#fef08a"/><circle cx="74" cy="36" r="5.5" fill="#fff7ed"/><circle cx="74" cy="36" r="2.2" fill="#f59e0b"/><circle cx="96" cy="54" r="4.8" fill="#fde68a"/><circle cx="96" cy="54" r="2" fill="#f97316"/><circle cx="62" cy="66" r="4.6" fill="#f7c6c7"/><circle cx="62" cy="66" r="1.8" fill="#fef08a"/></svg>`;
+            positions.forEach((pos, i) => {
+              const isDanger = dangers.has(i);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'mg-bush-btn free-pos' + (isDanger ? ' clue-danger' : '');
+              btn.style.left = `${pos.x}%`;
+              btn.style.top = `${pos.y}%`;
+              btn.innerHTML = BUSH_SVG + (isDanger ? `<span class="mg-bush-eye" aria-hidden="true">👀</span>` : '');
+              btn.addEventListener('click', () => {
+                if (mgResolved) return;
+                if (!isDanger) {
+                  btn.innerHTML = `<span class="mg-bush-outcome">✅ 躲好了！</span>`;
+                  settleMinigameOutcome('dodge', true);
+                } else {
+                  btn.innerHTML = `<span class="mg-bush-outcome">💦 被看見</span>`;
+                  settleMinigameOutcome('dodge', false);
+                }
+              });
+              meadow.appendChild(btn);
+            });
+            mgBoard.appendChild(meadow);
+            startMinigameTimer(6500, () => settleMinigameOutcome('dodge', false));
+          }
+        } else {
+          // Power bar standoff (large herbivore vs pred, OR predator vs large prey!)
+          mgArena.classList.remove('hidden');
+          mgTimerWrap.classList.add('hidden');
+          const isPredHuntLarge = (mgType === 'hunt_power');
+          mgDesc.textContent = isPredHuntLarge
+            ? `抓準指針滑進金色區間，一口氣鎖定「${enc.name}」的破綻！`
+            : `指針滑進金色區間時按下按鈕，穩穩逼退「${enc.name}」！`;
+          const wrap = document.createElement('div');
+          wrap.className = 'mg-power-wrap';
+          wrap.innerHTML = `
+            <div class="mg-power-track">
+              <div class="mg-power-zone"></div>
+              <div class="mg-power-cursor" id="mgPowerCursor"></div>
+            </div>
+            <button type="button" class="mg-stop-btn" id="mgPowerStopBtn">${isPredHuntLarge ? '🔥 抓準破綻撲擊！' : '💪 穩住頂回去！'}</button>
+          `;
+          mgBoard.appendChild(wrap);
+          const cursor = wrap.querySelector('#mgPowerCursor');
+          const stopBtn = wrap.querySelector('#mgPowerStopBtn');
+          let pos = 0;
+          let dir = 1;
+          let lastT = performance.now();
+          const speed = 92; // % per second (smooth & kid-friendly)
+          const step = (now) => {
+            if (mgResolved) return;
+            const dt = (now - lastT) / 1000;
+            lastT = now;
+            pos += dir * speed * dt;
+            if (pos >= 98) { pos = 98; dir = -1; }
+            if (pos <= 2) { pos = 2; dir = 1; }
+            cursor.style.left = `${pos.toFixed(1)}%`;
+            mgRaf = requestAnimationFrame(step);
+          };
+          mgRaf = requestAnimationFrame(step);
+          stopBtn.addEventListener('click', () => {
+            if (mgResolved) return;
+            const won = (pos >= 36 && pos <= 64);
+            stopBtn.disabled = true;
+            settleMinigameOutcome(mgType, won);
+          });
+        }
+      }
+
+      function openMinigameModal() {
+        const mgType = getMinigameTypeForCurrentEncounter();
+        if (!mgType || !state || !state.encounter) return;
+        const sp = specOf(state.id);
+        const enc = state.encounter;
+        mgResolved = false;
+        stopMinigameTimers();
+        mgResult.classList.add('hidden');
+        mgTimerWrap.classList.add('hidden');
+        mgSkipBtn.classList.remove('hidden');
+        mgStartBtn.classList.remove('hidden');
+        mgDoneBtn.classList.add('hidden');
+        mgBoard.innerHTML = '';
+
+        // Left is ALWAYS protagonist, Right is ALWAYS encounter animal (shown on guide + power standoff)
+        mgArena.classList.remove('hidden');
+        mgLeftImg.src = SPRITES[resolveSpriteKey()] || SPRITES[sp.id] || '';
+        mgLeftName.textContent = sp.name;
+        mgRightImg.src = cameoImg.src || SPRITES[enc.id] || '';
+        mgRightName.textContent = enc.name || '對方';
+
+        let guideHtml = '';
+        if (mgType === 'hunt') {
+          mgTitle.textContent = `🎯 草叢尋獵「${enc.name}」`;
+          mgVs.textContent = '尋獵';
+          mgDesc.textContent = '準備好再開始！倒數不會偷跑～';
+          guideHtml = `草坡上會隨機冒出 <strong>5～7 叢草</strong>，仔細找出 <strong>微微晃動</strong> 的那一叢點下去！<br/>成功 <strong>+16%</strong> 能量｜撲空獵物會跑走 <strong>-4%</strong>｜不玩 <strong>零懲罰</strong>`;
+        } else if (mgType === 'hunt_power') {
+          mgTitle.textContent = `🔥 大型獵物對峙「${enc.name}」`;
+          mgVs.textContent = '強襲';
+          mgDesc.textContent = '大型獵物不會躲草叢，來正面抓破綻吧！';
+          guideHtml = `橫向指針會來回滑動，在指針進入 <strong>中間金色區間</strong> 時按下撲擊！<br/>成功 <strong>+22%</strong> 能量｜失敗獵物會逃走 <strong>-4%</strong>｜不玩 <strong>零懲罰</strong>`;
+        } else if (mgType === 'dodge') {
+          mgTitle.textContent = `🙈 草叢快閃「${enc.name}」`;
+          mgVs.textContent = '躲藏';
+          mgDesc.textContent = '準備好再開始！倒數不會偷跑～';
+          guideHtml = `草坡上會隨機出現 <strong>5～7 叢草</strong>，避開標示 <strong>👀 危險視線</strong> 的草叢，快選安全的那叢！<br/>成功 <strong>+15%</strong> 安心並解除警戒｜失敗 <strong>-4%</strong>｜不玩 <strong>零懲罰</strong>`;
+        } else {
+          mgTitle.textContent = `💪 穩住對峙「${enc.name}」`;
+          mgVs.textContent = '對峙';
+          mgDesc.textContent = '準備好再開始，抓準時機逼退天敵！';
+          guideHtml = `橫向指針滑進 <strong>中間金色區間</strong> 時按下按鈕，就能穩穩嚇退天敵！<br/>成功 <strong>+15%</strong> 安心並解除警戒｜失敗 <strong>-4%</strong>｜不玩 <strong>零懲罰</strong>`;
+        }
+
+        const guide = document.createElement('div');
+        guide.className = 'mg-guide-box';
+        guide.innerHTML = guideHtml;
+        mgBoard.appendChild(guide);
+
+        mgStartBtn.onclick = () => launchMinigamePlay(mgType);
+        minigameModal.classList.add('open');
+        minigameModal.setAttribute('aria-hidden', 'false');
+      }
+
+      cameoWrap.addEventListener('click', () => {
+        if (getMinigameTypeForCurrentEncounter()) openMinigameModal();
+      });
+      mgSkipBtn.addEventListener('click', closeMinigameModal);
+      mgDoneBtn.addEventListener('click', closeMinigameModal);
+      mgCloseBtn.addEventListener('click', closeMinigameModal);
+
+            // Wire events
       document.querySelectorAll('.mode-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           gameMode = btn.dataset.gameMode;
