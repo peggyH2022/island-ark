@@ -525,6 +525,47 @@
     .stage-scene.night-rain .pill:not(.crisis) {
       background: rgba(255, 253, 248, 0.86);
     }
+    .stage-scene.storm {
+      background: linear-gradient(180deg, #3c4b62 0%, #63758c 58%, #5f6f68 58%, #4a5952 100%);
+    }
+    .stage-scene.storm .pill:not(.storm):not(.crisis) {
+      background: rgba(255, 253, 248, 0.84);
+    }
+    .pill.storm {
+      background: #475569; color: #fef3c7; border: 1px solid #94a3b8;
+      animation: stormPillPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes stormPillPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(254, 243, 199, 0.15); }
+      50% { box-shadow: 0 0 0 5px rgba(254, 243, 199, 0.25); }
+    }
+    @keyframes stormFall {
+      0% { transform: translate(0, -18px); opacity: 0; }
+      15% { opacity: 0.72; }
+      85% { opacity: 0.58; }
+      100% { transform: translate(-22px, 165px); opacity: 0; }
+    }
+    .storm-drop {
+      animation: stormFall 0.78s linear infinite;
+    }
+    @keyframes stormFlashAnim {
+      0%, 78%, 84%, 100% { opacity: 0; }
+      79.5% { opacity: 0.34; }
+      81% { opacity: 0.08; }
+      82.2% { opacity: 0.24; }
+    }
+    .storm-flash-active {
+      animation: stormFlashAnim 6.4s ease-in-out infinite;
+    }
+    @keyframes lightningBoltAnim {
+      0%, 78.2%, 83.5%, 100% { opacity: 0; }
+      79.5% { opacity: 0.92; }
+      81% { opacity: 0.15; }
+      82.2% { opacity: 0.65; }
+    }
+    .lightning-bolt-active {
+      animation: lightningBoltAnim 6.4s ease-in-out infinite;
+    }
     .stage-scene.night .pill:not(.crisis) {
       background: rgba(255, 253, 248, 0.86);
     }
@@ -721,6 +762,11 @@
             </g>
 
             <g id="rainLayer" opacity="0"></g>
+            <g id="stormRainLayer" opacity="0"></g>
+            <g id="lightningLayer" opacity="0">
+              <path d="M322 22 L308 66 L326 66 L306 118 L314 78 L296 78 Z" fill="#fef9c3" stroke="#fffbeb" stroke-width="1.2" stroke-linejoin="round"/>
+            </g>
+            <rect id="stormFlash" x="0" y="0" width="480" height="270" fill="#fef9c3" opacity="0" pointer-events="none"/>
           </svg>
 
           <div class="cameo-wrap hidden" id="cameoWrap">
@@ -1127,6 +1173,9 @@
       const traitPill = document.getElementById('traitPill');
       const stageScene = document.getElementById('stageScene');
       const rainLayer = document.getElementById('rainLayer');
+      const stormRainLayer = document.getElementById('stormRainLayer');
+      const lightningLayer = document.getElementById('lightningLayer');
+      const stormFlash = document.getElementById('stormFlash');
       const petImg = document.getElementById('petImg');
       const petShadow = document.getElementById('petShadow');
       const sleepZ = document.getElementById('sleepZ');
@@ -2003,6 +2052,7 @@
         if (!state || dh <= 0) return;
         const sp = specOf(state.id);
         const prevSize = state.size;
+        const prevFood = state.food;
         const prevElapsed = state.elapsedHours;
         const prevMsCount = ensureMilestones().length;
 
@@ -2018,7 +2068,9 @@
           // Real 1/10 energy drain: pityActive acts as a natural abundant season (no artificial floor!)
           const traitSave = (ensureTrait().calmBonus || 0) * 0.40;
           const scarcityBoost = (!state.pityActive && progress >= 0.58) ? 0.95 : 0;
-          const drain = state.pityActive ? Math.max(0.35, 0.55 - traitSave * 0.5) : Math.max(0.75, 1.15 + scarcityBoost - traitSave);
+          const conserveMul = (state.conserveHours || 0) > 0 ? 0.5 : 1.0;
+          if ((state.conserveHours || 0) > 0) state.conserveHours = Math.max(0, state.conserveHours - actualDh);
+          const drain = (state.pityActive ? Math.max(0.35, 0.55 - traitSave * 0.5) : Math.max(0.75, 1.15 + scarcityBoost - traitSave)) * conserveMul;
           const gain = (state.encounter && state.encounter.type === 'other')
             ? (state.pityActive ? 3.2 : (progress >= 0.58 ? 1.5 : 2.3))
             : 0;
@@ -2322,7 +2374,19 @@
           const allMs = ensureMilestones();
           const newMs = allMs.slice(prevMsCount);
           offTitle.textContent = `你離開了約 ${hrs} 小時`;
-          offBody.textContent = `${sp.name}在孤島上自己過得還不錯！體型從 ${Math.round(prevSize * 100)}% 變成了 ${Math.round(state.size * 100)}%。\n\n牠想跟你說：「${thought.text}」`;
+          const dFood = state.food - prevFood;
+          const dFoodStr = dFood > 0 ? `+${dFood}%` : dFood < 0 ? `${dFood}%` : '±0%';
+          let offLead = '';
+          if (sp.role === 'pred') {
+            if (state.food >= 70) offLead = `這段時間成功守住體力！飽足與能量 ${prevFood}% → ${state.food}%（${dFoodStr}）。`;
+            else if (state.food >= 40) offLead = `又平安撐過一段時間了，飽足與能量 ${prevFood}% → ${state.food}%（${dFoodStr}）。`;
+            else offLead = `險險熬過來了…體力消耗不少，飽足與能量 ${prevFood}% → ${state.food}%（${dFoodStr}）。`;
+          } else {
+            if (state.food >= 70) offLead = `${sp.name}在孤島上自己過得還不錯！自在安心度 ${prevFood}% → ${state.food}%（${dFoodStr}）。`;
+            else if (state.food >= 40) offLead = `${sp.name}獨自度過了這段時光，自在安心度 ${prevFood}% → ${state.food}%（${dFoodStr}）。`;
+            else offLead = `${sp.name}這陣子有點緊張疲憊，自在安心度 ${prevFood}% → ${state.food}%（${dFoodStr}），回來陪牠休息一下吧。`;
+          }
+          offBody.textContent = `${offLead}\n體型從 ${Math.round(prevSize * 100)}% 變成了 ${Math.round(state.size * 100)}%。\n\n牠想跟你說：「${thought.text}」`;
           offBody.style.whiteSpace = 'pre-line';
           if (newMs.length > 0) {
             offMsBox.classList.remove('hidden');
@@ -2342,6 +2406,22 @@
           state.lastTickAt = now;
           advanceHours(diffH, diffH >= 2);
         }
+      }
+
+      function syncStormState() {
+        if (!state || state.mode !== 'real' || state.evolved) {
+          if (state) state.stormActive = false;
+          return false;
+        }
+        const isEndBe = Boolean(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent'));
+        if (isEndBe) { state.stormActive = false; return false; }
+        if (state.food <= 32) state.stormActive = true;
+        else if (state.food >= 40) state.stormActive = false;
+        return Boolean(state.stormActive);
+      }
+      function getStormNapsNeeded() {
+        if (!syncStormState()) return 0;
+        return Math.max(1, Math.ceil((40 - state.food) / 10));
       }
 
       function isPredEncounterActive() {
@@ -2364,7 +2444,7 @@
         const sp = specOf(state.id);
         const isWeakState = !state.evolved && (state.food < 40 || (state.crisis && state.food < 52));
         if (sp.role === 'pred') {
-          if (!state.evolved && state.encounter && state.encounter.type === 'other' && SPRITES[`${sp.id}_hunt`]) {
+          if (!state.evolved && state.mood !== 'sleep' && state.encounter && state.encounter.type === 'other' && SPRITES[`${sp.id}_hunt`]) {
             return `${sp.id}_hunt`;
           }
           if (isWeakState && SPRITES[`${sp.id}_weak`]) return `${sp.id}_weak`;
@@ -2422,9 +2502,16 @@
         const remainH = Math.max(0, Math.ceil(state.targetHours - state.elapsedHours));
 
         stagePill.textContent = `第 ${dayNum} 天・${sp.name}`;
+        const isStormNow = syncStormState();
+        const stormNapsLeft = isStormNow ? getStormNapsNeeded() : 0;
         if (state.evolved) {
           statePill.textContent = `✨ ${sp.finalName}`;
           statePill.className = 'pill gold';
+        } else if (isStormNow) {
+          statePill.textContent = sp.role === 'pred'
+            ? `⛈️ 雷雨瀕危・再出擊 ${stormNapsLeft} 次穩住`
+            : `⛈️ 雷雨瀕危・再陪睡 ${stormNapsLeft} 次穩住`;
+          statePill.className = 'pill storm';
         } else if (state.mood === 'nervous') {
           statePill.textContent = `💦 警戒躲藏中`;
           statePill.className = 'pill scared';
@@ -2434,6 +2521,30 @@
         } else {
           statePill.textContent = `🌱 演化成長中`;
           statePill.className = 'pill';
+        }
+        // Dynamic #actRest button copy for Option B (predator conserve vs storm hunt)
+        const restBtn = document.getElementById('actRest');
+        if (restBtn) {
+          const rIco = restBtn.querySelector('.act-ico');
+          const rLbl = restBtn.querySelector('.act-lbl');
+          const rSub = restBtn.querySelector('.act-sub');
+          if (sp.role === 'pred' && isStormNow) {
+            if (rIco) rIco.textContent = '🔥';
+            if (rLbl) rLbl.textContent = '趁雨尋找獵物';
+            if (rSub) rSub.textContent = '出擊 +10% 能量';
+          } else if (sp.role === 'pred') {
+            if (rIco) rIco.textContent = '💤';
+            if (rLbl) rLbl.textContent = '陪牠打個盹';
+            if (rSub) rSub.textContent = (state.conserveHours || 0) > 0 ? `省電保溫中 ${Math.ceil(state.conserveHours)}h` : '省電保溫 4h';
+          } else if (isStormNow) {
+            if (rIco) rIco.textContent = '⛈️';
+            if (rLbl) rLbl.textContent = '陪牠撐過雷雨';
+            if (rSub) rSub.textContent = '急救 +10% 安心';
+          } else {
+            if (rIco) rIco.textContent = '💤';
+            if (rLbl) rLbl.textContent = '陪牠打個盹';
+            if (rSub) rSub.textContent = '切換黃昏微光';
+          }
         }
 
         // v28 Real-time sky synced with local clock + top-layer event overlays!
@@ -2452,6 +2563,7 @@
         let bgMode = clockSky;
         if (isBeOrSilentEnd) bgMode = 'dusk';
         else if (state.evolved || state.mood === 'final') bgMode = 'final';
+        else if (isStormNow) bgMode = 'storm';
         else if (isRainEvent) bgMode = (clockSky === 'night') ? 'night-rain' : 'rain';
         else if (hasKin && clockSky === 'sun') bgMode = 'kin';
         else if (state.mood === 'sleep' && clockSky === 'sun') bgMode = 'dusk';
@@ -2468,18 +2580,22 @@
         const puddleFill = document.getElementById('puddleFill');
         const bushFlowers = document.getElementById('bushFlowers');
 
-        const isDarkSky = (bgMode === 'dusk' || bgMode === 'night' || bgMode === 'night-rain');
+        const isDarkSky = (bgMode === 'dusk' || bgMode === 'night' || bgMode === 'night-rain' || bgMode === 'storm');
         const showRain = (bgMode === 'rain' || bgMode === 'night-rain');
+        const showStorm = (bgMode === 'storm');
         if (sunLayer) sunLayer.setAttribute('opacity', isDarkSky ? '0' : bgMode === 'rain' ? '0.32' : bgMode === 'dawn' ? '0.78' : '1');
         if (moonLayer) moonLayer.setAttribute('opacity', (bgMode === 'night' || bgMode === 'night-rain') ? '0.92' : bgMode === 'dusk' ? '0.88' : '0');
         if (rainbowLayer) rainbowLayer.setAttribute('opacity', bgMode === 'final' ? '1' : '0');
         if (butterflyLayer) butterflyLayer.setAttribute('opacity', (showRain || isDarkSky || isFamine) ? '0' : isAbundant ? '1' : '0.92');
         if (kinHearts) kinHearts.setAttribute('opacity', hasKin ? '1' : '0');
-        if (cloudLayer) cloudLayer.setAttribute('opacity', showRain ? '0.90' : bgMode === 'night' ? '0.32' : bgMode === 'dusk' ? '0.45' : '0.85');
-        if (bushFlowers) bushFlowers.setAttribute('opacity', isFamine ? '0.22' : isAbundant ? '1' : '0.82');
+        if (cloudLayer) cloudLayer.setAttribute('opacity', (showRain || showStorm) ? '0.92' : bgMode === 'night' ? '0.32' : bgMode === 'dusk' ? '0.45' : '0.85');
+        if (bushFlowers) bushFlowers.setAttribute('opacity', showStorm ? '0.14' : isFamine ? '0.22' : isAbundant ? '1' : '0.82');
 
         let h1Color = '#cde0c5', h2Color = '#e1ebd4';
-        if (bgMode === 'night' || bgMode === 'night-rain') {
+        if (bgMode === 'storm') {
+          h1Color = '#6f7e77';
+          h2Color = '#84928a';
+        } else if (bgMode === 'night' || bgMode === 'night-rain') {
           h1Color = isFamine ? '#8d8b7b' : isAbundant ? '#849f88' : '#8e9e90';
           h2Color = isFamine ? '#a3a08f' : isAbundant ? '#9bb49c' : '#a4b3a2';
         } else if (bgMode === 'dusk') {
@@ -2494,7 +2610,7 @@
         }
         if (hill1) hill1.setAttribute('fill', h1Color);
         if (hill2) hill2.setAttribute('fill', h2Color);
-        if (puddleFill) puddleFill.setAttribute('fill', (bgMode === 'night' || bgMode === 'night-rain') ? '#8fa7c2' : bgMode === 'dusk' ? '#e7d5c2' : bgMode === 'dawn' ? '#e9d8d3' : bgMode === 'rain' ? '#9fc5d6' : '#b7dceb');
+        if (puddleFill) puddleFill.setAttribute('fill', bgMode === 'storm' ? '#687f96' : (bgMode === 'night' || bgMode === 'night-rain') ? '#8fa7c2' : bgMode === 'dusk' ? '#e7d5c2' : bgMode === 'dawn' ? '#e9d8d3' : bgMode === 'rain' ? '#9fc5d6' : '#b7dceb');
 
         rainLayer.setAttribute('opacity', showRain ? '0.62' : '0');
         if (showRain && !rainLayer.innerHTML) {
@@ -2502,6 +2618,17 @@
             `<line x1="${x}" y1="${68 + (i%3)*26}" x2="${x-8}" y2="${98 + (i%3)*26}" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>`
           ).join('');
         }
+        if (stormRainLayer) {
+          stormRainLayer.setAttribute('opacity', showStorm ? '0.9' : '0');
+          if (showStorm && !stormRainLayer.innerHTML) {
+            const xs = [26, 52, 78, 108, 134, 162, 190, 218, 246, 274, 302, 330, 358, 386, 412, 438, 464, 492];
+            stormRainLayer.innerHTML = xs.map((x, i) =>
+              `<line class="storm-drop" style="animation-delay:-${((i * 0.13) % 0.78).toFixed(2)}s;" x1="${x}" y1="${10 + (i % 4) * 28}" x2="${x - 14}" y2="${46 + (i % 4) * 28}" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round"/>`
+            ).join('');
+          }
+        }
+        if (lightningLayer) lightningLayer.setAttribute('class', showStorm ? 'lightning-bolt-active' : '');
+        if (stormFlash) stormFlash.setAttribute('class', showStorm ? 'storm-flash-active' : '');
 
         // Hero sprite & dynamic size scale!
         const spriteKey = resolveSpriteKey();
@@ -2822,11 +2949,46 @@
           showToast('已記下一筆孤島日記');
         } else if (kind === 'rest') {
           const predNear = isPredEncounterActive();
+          const isStormRescue = syncStormState();
           const isPredHunting = (sp.role === 'pred' && !state.evolved && state.encounter && state.encounter.type === 'other');
-          if (isPredHunting) {
+          const predMercyNap = isPredHunting && state.food >= 70;
+          if (isStormRescue && sp.role === 'pred') {
+            const hiS = ensurePredPrey(state.hiddenIsland || {});
+            state.hiddenIsland = hiS;
+            const prey = pickPredPrey(hiS, true);
+            state.encounter = { type: 'other', id: prey.id, name: prey.name, hoursLeft: 4 };
+            state.mood = 'calm'; // triggers _hunt pose (and aerial dive for eagle!)
+            state.food = clamp(state.food + 10, 10, 100);
+            addMilestone(prey.tier === 'large' ? 'prey_large_first' : 'prey_small_first', `鎖定${prey.tier === 'large' ? '大型' : '小型'}獵物「${prey.name}」`, `在雷雨中奮力鎖定獵物，替自己拚出一線生機！`, { spriteKey: SPRITES[`${sp.id}_hunt`] ? `${sp.id}_hunt` : sp.id, weather: 'rain', mood: 'calm' });
+            const stillStorm = syncStormState();
+            const leftN = getStormNapsNeeded();
+            if (!stillStorm) {
+              if (state.crisis && state.food >= 40) state.crisis = null;
+              msg = `🌧️ 趁雨成功捕獲「${prey.name}」（能量 +10%）！雨勢漸漸停了，${sp.name}終於脫離瀕危囉！`;
+              showToast('撐過雷雨了！已脫離瀕危狀態');
+            } else {
+              msg = `⛈️ 暴雨中鎖定「${prey.name}」！${sp.name}振作起來撲擊進食（能量 +10%），再出擊 ${leftN} 次就能穩住了！`;
+              showToast(`趁雨出擊 +10%｜再出擊 ${leftN} 次穩住`);
+            }
+          } else if (isStormRescue) {
+            state.mood = 'sleep';
+            state.food = clamp(state.food + 10, 10, 100);
+            const stillStorm = syncStormState();
+            const leftN = getStormNapsNeeded();
+            if (!stillStorm) {
+              if (state.crisis && state.food >= 40) state.crisis = null;
+              msg = `🌧️ 雨勢漸漸小了…${sp.name}靠著你的陪伴撐過了這場雷雨（+10%），終於脫離瀕危囉！`;
+              showToast('撐過雷雨了！已脫離瀕危狀態');
+            } else {
+              msg = `⛈️ 雷雨交加…${sp.name}緊緊貼著你取暖休息（安心度 +10%），再陪睡 ${leftN} 次就能撐過這場風暴！`;
+              showToast(`雷雨急救 +10%｜再陪睡 ${leftN} 次穩住`);
+            }
+          } else if (isPredHunting && !predMercyNap) {
             const preyName = state.encounter.name || '獵物';
-            msg = `眼前就是「${preyName}」，全身都緊繃起來了，哪睡得著啦！先專注鎖定目標吧。`;
-            showToast('正在鎖定獵物，暫時沒辦法打盹喔');
+            msg = state.food < 40
+              ? `肚子早就餓扁了，哪有空睡覺！先把眼前的「${preyName}」飽餐一頓再來睡吧。`
+              : `肚子還在抗議呢，先飽餐一頓「${preyName}」再來睡吧！`;
+            showToast('能量未滿 70%，先填飽肚子再打盹喔');
           } else if (predNear) {
             state.mood = 'nervous';
             const pn = state.scarePred || (state.encounter && state.encounter.name) || '掠食者';
@@ -2841,19 +3003,27 @@
             if (state.restLockSlot === curSlot) {
               const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
               const remainStr = remainH >= 1 ? `${Math.ceil(remainH)} 小時` : `${Math.max(1, Math.round(remainH * 60))} 分鐘`;
-              msg = `牠正蜷著睡得香甜 zZ，先別吵醒牠囉（約 ${remainStr} 後再來安撫）`;
-              showToast(`本時段已打盹過，約 ${remainStr} 後可再 +5%`);
+              msg = sp.role === 'pred'
+                ? `牠正蜷著省電保溫 zZ，先別吵醒牠囉（剩餘約 ${Math.ceil(state.conserveHours || 0)} 小時耗能減半）`
+                : `牠正蜷著睡得香甜 zZ，先別吵醒牠囉（約 ${remainStr} 後再來安撫）`;
+              showToast(sp.role === 'pred' ? `本時段已啟動省電保溫` : `本時段已打盹過，約 ${remainStr} 後可再 +5%`);
             } else {
               state.restLockSlot = curSlot;
-              const boost = state.crisis ? 10 : 5;
-              state.food = clamp(state.food + boost, 10, 100);
-              if (state.crisis && state.food >= 52) {
-                state.crisis = null;
-                msg = sp.role === 'pred'
-                  ? '好好蜷著休息了一下，體力稍微穩住囉！危機暫時緩解 zZ（體力恢復 +10%）'
-                  : '安靜休息一下、緊繃終於緩解了！危機暫時解除囉 zZ（安心度 +10%）';
+              if (sp.role === 'pred') {
+                state.conserveHours = 4;
+                msg = predMercyNap
+                  ? `肚子還挺飽的，今天就放「${state.encounter.name || '獵物'}」一馬，先瞇一下省電保溫吧 zZ（4 小時耗能減半）`
+                  : `輕輕蜷成一團進入省電模式 zZ（接下來 4 小時耗能減半，想補充能量記得去聽風聲找獵物！）`;
+                showToast('省電保溫啟動：4 小時內耗能減半');
               } else {
-                msg = `輕輕打個哈欠、把身體蜷起來…陪牠一起安靜打個盹吧 zZ（${statName} +${boost}%）`;
+                const boost = state.crisis ? 10 : 5;
+                state.food = clamp(state.food + boost, 10, 100);
+                if (state.crisis && state.food >= 52) {
+                  state.crisis = null;
+                  msg = '安靜休息一下、緊繃終於緩解了！危機暫時解除囉 zZ（安心度 +10%）';
+                } else {
+                  msg = `輕輕打個哈欠、把身體蜷起來…陪牠一起安靜打個盹吧 zZ（${statName} +${boost}%）`;
+                }
               }
             }
           }
