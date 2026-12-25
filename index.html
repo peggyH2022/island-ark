@@ -3135,6 +3135,19 @@
           const t = pickInnerThought(sp, state.size, state.elapsedHours / state.targetHours);
           msg = t.text;
         } else if (kind === 'feed') {
+          const slotSizeH = 3;
+          const curSlot = Math.floor(state.elapsedHours / slotSizeH);
+          if (!state.evolved && state.diaryLockSlot === curSlot) {
+            const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
+            const remainStr = remainH >= 1 ? `${Math.ceil(remainH)} 小時` : `${Math.max(1, Math.round(remainH * 60))} 分鐘`;
+            msg = `這個時段的小日記已經寫好囉，等約 ${remainStr} 後有新變化再來記吧！`;
+            state.bubble = { icon: '📔', text: msg };
+            showToast(`本時段已記過日記，約 ${remainStr} 後再寫`);
+            saveState();
+            renderPet(false);
+            return;
+          }
+          state.diaryLockSlot = curSlot;
           const sizePct = Math.round(state.size * 100);
           msg = state.evolved
             ? `日記本寫著：今天的我已經是「${sp.finalName}」（體型 ${sizePct}%），真喜歡現在的自己！`
