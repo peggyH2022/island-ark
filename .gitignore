@@ -1,0 +1,22 @@
+# Secrets & local credentials
+.env
+.env.*
+.clasprc.json
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*secret*
+
+# Local agent / editor / OS files
+AGENTS.md
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Dependencies & duplicate local build output (root holds GitHub Pages deployable files)
+node_modules/
+dist/

@@ -1,4 +1,5 @@
-const CACHE_NAME = 'island-pet-pwa-v47';
+const CACHE_NAME = 'island-pet-pwa-v51';
+const ART_CACHE_NAME = 'island-pet-art-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -7,23 +8,59 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png'
 ];
+const ART_ASSETS = [
+  './assets/art-data.js'
+];
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    Promise.all([
+      caches.open(CACHE_NAME).then((c) =>
+        Promise.all(ASSETS.map((u) => fetch(new Request(u, { cache: 'no-cache' })).then((r) => {
+          if (r && r.status === 200) return c.put(u, r);
+        })))
+      ),
+      caches.open(ART_CACHE_NAME).then((c) => c.addAll(ART_ASSETS))
+    ]).then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(
+        ks
+          .filter((k) => k !== CACHE_NAME && k !== ART_CACHE_NAME)
+          .map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const req = e.request;
+  const url = new URL(req.url);
+  const isArt = url.pathname.endsWith('/assets/art-data.js');
   const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+
+  if (isArt) {
+    e.respondWith(
+      caches.open(ART_CACHE_NAME).then((cache) =>
+        cache.match(req).then((hit) => hit || fetch(req).then((r) => {
+          if (r && r.status === 200 && r.type === 'basic') {
+            cache.put(req, r.clone());
+          }
+          return r;
+        }))
+      )
+    );
+    return;
+  }
+
   if (isDoc) {
     e.respondWith(
-      fetch(req).then((r) => {
+      fetch(new Request(req, { cache: 'no-cache' })).then((r) => {
         if (r && r.status === 200 && r.type === 'basic') {
           const cp = r.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, cp));
@@ -33,6 +70,7 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
+
   e.respondWith(
     caches.match(req).then((hit) => hit || fetch(req).then((r) => {
       if (!r || r.status !== 200 || r.type !== 'basic') return r;

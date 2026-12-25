@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6c9a76" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="孤島日記" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <title>孤島日記 — 陪一隻小動物，走過真實生態的演化旅程</title>
+  <style>
+/* __INLINE_CSS__ */
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🌿</div>
+        <div>
+          <h1 id="brandTitle" style="cursor:pointer; user-select:none;">孤島日記</h1>
+          <small>陪一隻小動物，走過真實生態的演化旅程</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="chip-btn" id="btnHelp">❓ 說明</button>
+        <button type="button" class="chip-btn hidden" id="btnIslandInfo">🔍 島嶼</button>
+        <button type="button" class="chip-btn" id="btnAlbum">🖼️ CG 0/21</button>
+        <button type="button" class="chip-btn hidden" id="btnSwitch">換角</button>
+      </div>
+    </header>
+
+    <!-- Intro / Pick Protagonist -->
+    <section id="introScreen" class="card">
+      <div class="intro-hero">
+        <div style="font-size:36px;" id="introEmoji">🥚</div>
+        <h2 id="introTitle">今天想當哪一隻孤島住民？</h2>
+        <p id="introDesc">取材自真實生態的<b>「島嶼法則」</b>：在有限資源與天敵消長間，陪伴一隻小動物生活 <b>3～6 天（真實時間）</b>，見證牠變迷你、長大，或是解鎖<b>「和平共存」</b>雙人結局！</p>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="遊戲模式切換">
+        <button type="button" class="mode-pill active" data-game-mode="fairy">
+          <span>🌸 童話模式</span>
+          <small>零失敗・療癒 3～6 天</small>
+        </button>
+        <button type="button" class="mode-pill" data-game-mode="real">
+          <span>🦴 真實生態</span>
+          <small>開放掠食者・2～4 天完整版</small>
+        </button>
+      </div>
+      <div class="pity-banner hidden" id="pityBanner">🍃 溫柔保底啟動中：這一輪環境將特別溫和，一定能平安迎接演化結局。</div>
+
+      <div class="role-tabs" id="roleTabs">
+        <button type="button" class="role-tab active" data-mode="random">🎲 隨機投胎<small>未解鎖優先</small></button>
+        <button type="button" class="role-tab" data-mode="large">🐘 大型草食<small>縮小省電路線</small></button>
+        <button type="button" class="role-tab" data-mode="small">🐇 小型生物<small>變大加冕路線</small></button>
+        <button type="button" class="role-tab hidden" id="tabRolePred" data-mode="pred">🦊 掠食者<small>1/10 法則挑戰</small></button>
+      </div>
+
+      <div class="species-grid" id="speciesGrid"></div>
+
+      <button type="button" class="primary-btn" id="btnStart">🌱 開始陪牠生活</button>
+
+      <div class="author-sign" aria-label="佩姬的孤島手記">
+        <img id="authorAvatarImg" src="" alt="佩姬的貓咪自畫像" />
+        <div class="author-sign-text">
+          <span class="author-sign-name">佩姬的孤島手記</span>
+          <span class="author-sign-sub">繪本生態觀察筆記</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Single-Pet Screen -->
+    <main id="petScreen" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <section class="card stage-card">
+        <div class="stage-top" style="flex-wrap:wrap; gap:6px;">
+          <span class="pill" id="stagePill">第 1 天・剛醒來</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+            <span class="pill real-badge hidden" id="modePill">🦴 真實生態</span>
+            <span class="pill" id="traitPill" style="background:#f7f2fa; color:#6b4e7d; border:1px solid #e4d8ee;">✨ 好奇</span>
+            <span class="pill gold" id="statePill">適應孤島中</span>
+          </div>
+        </div>
+
+        <div class="stage-scene" id="stageScene" title="點牠聽內心話">
+          <svg class="stage-svg" viewBox="0 0 480 290" preserveAspectRatio="xMidYMid slice">
+            <!-- Rainbow (visible on Final / Evolved mood!) -->
+            <g id="rainbowLayer" opacity="0">
+              <path d="M40 182 A200 150 0 0 1 440 182" fill="none" stroke="#f7b7b7" stroke-width="7" opacity="0.38"/>
+              <path d="M49 182 A191 141 0 0 1 431 182" fill="none" stroke="#fbe3a4" stroke-width="7" opacity="0.38"/>
+              <path d="M58 182 A182 132 0 0 1 422 182" fill="none" stroke="#b9e3c6" stroke-width="7" opacity="0.38"/>
+              <path d="M67 182 A173 123 0 0 1 413 182" fill="none" stroke="#b5d8f0" stroke-width="7" opacity="0.38"/>
+            </g>
+
+            <!-- Sun (day / final / kin) -->
+            <g id="sunLayer">
+              <circle cx="396" cy="54" r="34" fill="#fde68a" opacity="0.45" id="sunHalo"/>
+              <circle cx="396" cy="54" r="19" fill="#f59e0b" id="sunCore"/>
+            </g>
+
+            <!-- Moon & Stars (sleep / dusk mood) -->
+            <g id="moonLayer" opacity="0">
+              <circle cx="102" cy="56" r="17" fill="#fef3c7"/>
+              <circle cx="109" cy="51" r="15" fill="#cdc6d9"/>
+              <circle class="svg-star" cx="152" cy="40" r="2.2" fill="#fffbeb"/>
+              <circle class="svg-star" cx="212" cy="62" r="1.8" fill="#fffbeb" style="animation-delay:0.8s"/>
+              <circle class="svg-star" cx="318" cy="44" r="2.3" fill="#fffbeb" style="animation-delay:1.4s"/>
+              <circle class="svg-star" cx="384" cy="76" r="1.7" fill="#fffbeb" style="animation-delay:0.4s"/>
+            </g>
+
+            <!-- Soft Pastel Clouds -->
+            <g class="svg-cloud" id="cloudLayer" opacity="0.88">
+              <g transform="translate(88, 62)">
+                <ellipse cx="0" cy="0" rx="28" ry="12" fill="#fffdf8"/>
+                <circle cx="-12" cy="-5" r="12" fill="#fffdf8"/>
+                <circle cx="8" cy="-8" r="14" fill="#fffdf8"/>
+              </g>
+              <g transform="translate(274, 48) scale(0.82)">
+                <ellipse cx="0" cy="0" rx="28" ry="12" fill="#fffdf8"/>
+                <circle cx="-10" cy="-6" r="12" fill="#fffdf8"/>
+                <circle cx="9" cy="-6" r="13" fill="#fffdf8"/>
+              </g>
+            </g>
+
+            <!-- Soft Rolling Hills -->
+            <path d="M0 156 Q120 124 240 150 T480 140 L480 290 L0 290 Z" fill="#cde0c5" id="hill1"/>
+            <path d="M0 190 Q160 166 320 190 T480 176 L480 290 L0 290 Z" fill="#e1ebd4" id="hill2"/>
+
+            <!-- FIXED-SCALE REFERENCE #1: Cozy Flower Bush (Left) — helps visually feel animal growing taller than flowers or shrinking smaller! -->
+            <g id="flowerBush" transform="translate(84, 232)">
+              <ellipse cx="0" cy="14" rx="46" ry="8" fill="#5d7e57" opacity="0.22"/>
+              <circle cx="-24" cy="-6" r="22" fill="#9cc292"/>
+              <circle cx="0" cy="-22" r="26" fill="#aad09f"/>
+              <circle cx="24" cy="-4" r="21" fill="#95bc8b"/>
+              <circle cx="-8" cy="-2" r="20" fill="#b7d9ad"/>
+              <circle cx="14" cy="-16" r="18" fill="#bee0b4"/>
+              <!-- Tiny pastel blossoms on the bush -->
+              <g id="bushFlowers">
+                <circle cx="-22" cy="-14" r="4.5" fill="#fbcfe8"/><circle cx="-22" cy="-14" r="1.8" fill="#fef08a"/>
+                <circle cx="2" cy="-30" r="5" fill="#fff7ed"/><circle cx="2" cy="-30" r="2" fill="#f59e0b"/>
+                <circle cx="20" cy="-10" r="4.4" fill="#fde68a"/><circle cx="20" cy="-10" r="1.7" fill="#f97316"/>
+                <circle cx="-6" cy="-4" r="4.2" fill="#f7c6c7"/><circle cx="-6" cy="-4" r="1.6" fill="#fef08a"/>
+                <circle cx="16" cy="-26" r="3.8" fill="#fbcfe8"/><circle cx="16" cy="-26" r="1.5" fill="#fff"/>
+              </g>
+            </g>
+
+            <!-- FIXED-SCALE REFERENCE #2: Sparkling Puddle (Right) — matches "照水窪嚇一跳" dialogue! -->
+            <g id="puddleLayer">
+              <ellipse cx="368" cy="236" rx="48" ry="13" fill="#b7dceb" opacity="0.88" id="puddleFill"/>
+              <ellipse cx="368" cy="236" rx="38" ry="9" fill="#d9f0f8" opacity="0.65"/>
+              <ellipse class="svg-ripple" cx="368" cy="236" rx="22" ry="5" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.65"/>
+              <ellipse cx="352" cy="233" rx="8" ry="2.2" fill="#ffffff" opacity="0.55"/>
+              <!-- tiny pebbles & grass blades beside puddle -->
+              <ellipse cx="322" cy="240" rx="5" ry="2.8" fill="#cbd5cb"/>
+              <ellipse cx="412" cy="234" rx="4" ry="2.5" fill="#cbd5cb"/>
+              <path d="M406 232 l-3 -9 m3 9 l2 -11 m2 11 l5 -8" stroke="#7ea676" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Floating Butterflies / Hearts / Sparkles (mood-driven) -->
+            <g id="butterflyLayer" class="svg-butterfly" opacity="0.9">
+              <g transform="translate(124, 178)">
+                <ellipse cx="-4" cy="-2" rx="4.5" ry="3" fill="#fbcfe8" transform="rotate(-20 -4 -2)"/>
+                <ellipse cx="4" cy="-2" rx="4.5" ry="3" fill="#fde68a" transform="rotate(20 4 -2)"/>
+                <circle cx="0" cy="0" r="1.5" fill="#7c6f66"/>
+              </g>
+              <g transform="translate(338, 174) scale(0.8)">
+                <ellipse cx="-4" cy="-2" rx="4.5" ry="3" fill="#bfdbfe" transform="rotate(-20 -4 -2)"/>
+                <ellipse cx="4" cy="-2" rx="4.5" ry="3" fill="#fbcfe8" transform="rotate(20 4 -2)"/>
+                <circle cx="0" cy="0" r="1.5" fill="#7c6f66"/>
+              </g>
+            </g>
+            <g id="kinHearts" opacity="0">
+              <text x="196" y="138" font-size="14" opacity="0.8">💗</text>
+              <text x="292" y="122" font-size="12" opacity="0.75">✨</text>
+            </g>
+
+            <!-- Foreground meadow grass tufts -->
+            <g opacity="0.65" stroke="#7fa676" stroke-width="1.8" fill="none" stroke-linecap="round">
+              <path d="M168 258 l-3 -6 m3 6 l2 -7 m2 7 l4 -5"/>
+              <path d="M294 260 l-3 -5 m3 5 l2 -6 m2 6 l3 -4"/>
+              <path d="M442 262 l-3 -6 m3 6 l2 -7 m2 7 l4 -5"/>
+            </g>
+
+            <g id="rainLayer" opacity="0"></g>
+            <g id="stormRainLayer" opacity="0"></g>
+            <g id="lightningLayer" opacity="0">
+              <path d="M322 22 L308 66 L326 66 L306 118 L314 78 L296 78 Z" fill="#fef9c3" stroke="#fffbeb" stroke-width="1.2" stroke-linejoin="round"/>
+            </g>
+            <rect id="stormFlash" x="0" y="0" width="480" height="270" fill="#fef9c3" opacity="0" pointer-events="none"/>
+          </svg>
+
+          <div class="cameo-wrap hidden" id="cameoWrap">
+            <img id="cameoImg" class="cameo-img" alt="遇見的生物" src="" />
+            <span class="cameo-tag" id="cameoTag">遠方</span>
+          </div>
+          <svg class="bush-front" id="bushFront" viewBox="0 0 146 96" aria-hidden="true">
+            <circle cx="32" cy="64" r="28" fill="#8fb884"/>
+            <circle cx="68" cy="48" r="34" fill="#9ec693"/>
+            <circle cx="106" cy="62" r="28" fill="#8ab37f"/>
+            <circle cx="52" cy="70" r="26" fill="#add3a3"/>
+            <circle cx="88" cy="68" r="24" fill="#b7dcad"/>
+            <circle cx="44" cy="52" r="5" fill="#fbcfe8"/><circle cx="44" cy="52" r="2" fill="#fef08a"/>
+            <circle cx="74" cy="36" r="5.5" fill="#fff7ed"/><circle cx="74" cy="36" r="2.2" fill="#f59e0b"/>
+            <circle cx="96" cy="54" r="4.8" fill="#fde68a"/><circle cx="96" cy="54" r="2" fill="#f97316"/>
+            <circle cx="62" cy="66" r="4.6" fill="#f7c6c7"/><circle cx="62" cy="66" r="1.8" fill="#fef08a"/>
+          </svg>
+          <div class="pet-wrap" id="petWrap">
+            <div class="sleep-z hidden" id="sleepZ">zZ</div>
+            <img id="petImg" class="pet-img" alt="主角生物" src="" />
+            <div class="pet-shadow" id="petShadow"></div>
+          </div>
+        </div>
+
+        <div class="thought-box" id="thoughtBox">
+          <div class="thought-icon" id="thoughtIcon">🌿</div>
+          <div class="thought-body">
+            <div class="thought-name" id="thoughtName">主角的內心戲</div>
+            <div class="thought-text" id="thoughtText">這裡的風好溫柔…好像只有我一個人在這裡耶。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Stats & Real-time Evolution Progress -->
+      <section class="card" style="padding:13px 14px;">
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-head"><span>體型變化</span><b id="valSize">100%</b></div>
+            <div class="bar"><div class="bar-fill" id="barSize" style="width:50%; background:#6c9a76;"></div></div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-head"><span id="lblFood">自在安心度</span><b id="valFood">72%</b></div>
+            <div class="bar"><div class="bar-fill" id="barFood" style="width:72%; background:#10b981;"></div></div>
+          </div>
+        </div>
+
+        <div class="evo-box">
+          <div class="evo-head">
+            <span id="evoTitle">演化進度（真實時間）</span>
+            <span id="evoPct">0%</span>
+          </div>
+          <div class="bar"><div class="bar-fill" id="barEvo" style="width:0%; background:linear-gradient(90deg,#7aa874,#eab308);"></div></div>
+          <div class="evo-sub">
+            <span id="evoElapsed">已陪伴 0 小時</span>
+            <span id="evoRemain">距離最終演化約 96 小時</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactions -->
+      <section class="card" style="padding:13px 14px;">
+        <div class="action-grid">
+          <button type="button" class="act-btn" id="actSun">
+            <span class="act-ico">👀</span>
+            <span><span class="act-lbl">看看牠在幹嘛</span><span class="act-sub">觀察現在的心情</span></span>
+          </button>
+          <button type="button" class="act-btn" id="actFeed">
+            <span class="act-ico">📔</span>
+            <span><span class="act-lbl">記一筆小日記</span><span class="act-sub">寫下此刻的樣子</span></span>
+          </button>
+          <button type="button" class="act-btn" id="actRest">
+            <span class="act-ico">💤</span>
+            <span><span class="act-lbl">陪牠打個盹</span><span class="act-sub">切換黃昏微光</span></span>
+          </button>
+          <button type="button" class="act-btn" id="actListen">
+            <span class="act-ico">👂</span>
+            <span><span class="act-lbl">仔細聽風聲</span><span class="act-sub">偷看誰在附近</span></span>
+          </button>
+        </div>
+
+        <div class="test-row hidden" id="testRow">
+          <span class="test-label">🛠️ 測試快轉</span>
+          <div class="test-btns">
+            <button type="button" class="mini-btn" id="btnSim12">+12 小時</button>
+            <button type="button" class="mini-btn" id="btnSimEnd">直達結局</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inner Monologue Diary -->
+      <section class="card" style="padding:13px 14px;">
+        <div class="diary-title">
+          <span>📖 牠的心情日記</span>
+          <div class="diary-tabs">
+            <button type="button" class="diary-tab active" id="tabDiaryAll">全部</button>
+            <button type="button" class="diary-tab" id="tabDiaryMs">⭐ 大事紀</button>
+          </div>
+        </div>
+        <div class="diary-list" id="diaryList"></div>
+        <div id="msPanel" class="hidden">
+          <div class="ms-toolbar">
+            <small style="color:var(--muted); font-weight:600;" id="msCountText">已記錄 1 個轉折點</small>
+            <button type="button" class="recap-btn-inline" id="btnOpenRecap">🎬 演化回顧動畫</button>
+          </div>
+          <div class="ms-list" id="msList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bespoke Ending CG Modal -->
+  <div class="modal-bg" id="cgModal">
+    <div class="modal">
+      <div class="badge-gold" id="cgBadge">🏆 演化成就達成</div>
+      <img id="cgImg" class="cg-img" alt="專屬演化 CG" src="" />
+      <h3 id="cgTitle"></h3>
+      <p id="cgDesc"></p>
+      <div class="cg-field-note hidden" id="cgFieldNote"></div>
+      <div class="stats-row" id="cgStats"></div>
+      <button type="button" class="sec-btn" id="btnCgRecap" style="width:100%; margin-bottom:8px;">🎬 播放這趟旅程的演化回顧</button>
+      <div class="modal-actions">
+        <button type="button" class="sec-btn" id="btnCgKeep">💾 收藏這張 CG</button>
+        <button type="button" class="primary-btn" id="btnCgNext" style="font-size:13.5px; padding:12px 10px;">🌊 登上新島旅程</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Album Modal -->
+  <div class="modal-bg" id="albumModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 style="margin:0; font-size:17px;">🖼️ 華麗演化 CG 相簿</h3>
+        <button type="button" class="chip-btn" id="btnCloseAlbum">關閉</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">每陪伴一隻主角完成 3～5 天演化，就會解鎖牠專屬的繪本 CG。</p>
+      <div class="album-sec-title" id="soloAlbumTitle">✨ 單主角華麗 CG（0/8）</div>
+      <div class="album-grid" id="albumGrid"></div>
+      <div class="album-sec-title" id="coexAlbumTitle">🤝 和平共存雙人 CG（0/6）</div>
+      <div class="album-grid" id="coexAlbumGrid"></div>
+      <div class="album-sec-title" id="realAlbumTitle">🦴 真實生態手記 CG（0/7）</div>
+      <div class="album-grid" id="realAlbumGrid"></div>
+
+      <div class="backup-card" id="backupSection">
+        <div class="backup-head">
+          <span class="backup-title">📦 存檔備份與還原（跨站防誤刪）</span>
+        </div>
+        <p class="backup-hint">完整打包目前主角、全部 21 張 CG 紀錄與豐年保底狀態，避免清理其他網站資料時連帶誤刪。</p>
+        <div class="backup-actions">
+          <button type="button" class="backup-btn primary" id="btnExportBackup">📤 匯出備份碼（一鍵複製）</button>
+          <button type="button" class="backup-btn" id="btnToggleImport">📥 匯入備份碼（貼上還原）</button>
+        </div>
+
+        <div class="backup-panel hidden" id="exportBackupPanel">
+          <textarea class="backup-textarea" id="exportBackupText" readonly aria-label="匯出的存檔備份碼"></textarea>
+          <div class="backup-status ok hidden" id="exportBackupStatus"></div>
+        </div>
+
+        <div class="backup-panel hidden" id="importBackupPanel">
+          <textarea class="backup-textarea" id="importBackupText" placeholder="請貼上以 ISLAND1: 開頭的完整備份碼…" aria-label="貼上要還原的存檔備份碼"></textarea>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" class="backup-btn primary" id="btnPreviewImport" style="flex:1;">🔍 檢查備份碼</button>
+            <button type="button" class="backup-btn" id="btnCancelImport">取消</button>
+          </div>
+          <div class="backup-preview hidden" id="importBackupPreview"></div>
+          <button type="button" class="backup-btn confirm hidden" id="btnConfirmImport">✅ 確認覆寫並還原存檔</button>
+          <div class="backup-status hidden" id="importBackupStatus"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Hidden Island Silhouette Mini-Panel -->
+  <div class="modal-bg" id="minigameModal" aria-hidden="true">
+    <div class="modal-card mg-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h3 id="mgTitle" style="margin:0;">🎯 遇見挑戰！</h3>
+        <button type="button" class="btn-soft" id="mgCloseBtn" aria-label="暫時不玩" style="padding:4px 10px; border-radius:999px;">✕</button>
+      </div>
+      <p id="mgDesc" class="sub" style="margin:6px 0 0; font-size:12.5px; line-height:1.45;"></p>
+      <div class="mg-arena" id="mgArena">
+        <div class="mg-fighter">
+          <img id="mgLeftImg" alt="主角" src="" />
+          <span id="mgLeftName">主角</span>
+        </div>
+        <div class="mg-vs" id="mgVs">VS</div>
+        <div class="mg-fighter">
+          <img id="mgRightImg" alt="對象" src="" />
+          <span id="mgRightName">對象</span>
+        </div>
+      </div>
+      <div class="mg-timer-wrap" id="mgTimerWrap"><div class="mg-timer-bar" id="mgTimerBar"></div></div>
+      <div id="mgBoard"></div>
+      <div id="mgResult" class="mg-result hidden"></div>
+      <div class="mg-footer-btns">
+        <button type="button" class="btn-soft" id="mgSkipBtn">暫時不玩（零懲罰）</button>
+        <button type="button" class="btn-primary hidden" id="mgStartBtn">▶ 開始挑戰！</button>
+        <button type="button" class="btn-primary hidden" id="mgDoneBtn">回到孤島</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="islandModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <h3 style="margin:0; font-size:17px;">🔍 島嶼生態剪影</h3>
+        <button type="button" class="chip-btn" id="btnCloseIsland">關閉</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">只有主角親眼見過（或聽過風聲發現）的島上住民才會顯現剪影喔。</p>
+      <div class="island-res-list" id="islandResList"></div>
+    </div>
+  </div>
+
+  <!-- Offline Report Modal -->
+  <div class="modal-bg" id="offlineModal">
+    <div class="modal">
+      <div class="badge-gold">📬 離線小日記</div>
+      <h3 id="offTitle" style="margin-top:8px;">你離開的這段時間…</h3>
+      <p id="offBody"></p>
+      <div id="offMsBox" class="off-ms-box hidden"></div>
+      <button type="button" class="primary-btn" id="btnCloseOffline">回草地看看牠</button>
+    </div>
+  </div>
+
+  <!-- Evolution Time-Lapse Recap Modal -->
+  <div class="modal-bg" id="recapModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <span class="badge-gold" style="margin:0;">🎬 演化縮時回顧</span>
+        <button type="button" class="mini-btn" id="btnCloseRecap">關閉</button>
+      </div>
+      <div class="recap-dots" id="recapDots"></div>
+      <div class="recap-stage" id="recapStage">
+        <div class="recap-badge-top">
+          <span class="recap-pill" id="recapDayPill">第 1 天</span>
+          <span class="recap-pill" id="recapSizePill">體型 100%</span>
+        </div>
+        <svg class="recap-puddle" viewBox="0 0 110 34" aria-hidden="true">
+          <ellipse cx="55" cy="18" rx="46" ry="12" fill="#9bd0e4" opacity="0.82"/>
+          <ellipse cx="48" cy="16" rx="30" ry="6" fill="#d8f0f9" opacity="0.72"/>
+        </svg>
+        <img id="recapPet" class="recap-pet" alt="回顧主角" src="" />
+        <svg class="recap-bush" viewBox="0 0 146 96" aria-hidden="true">
+          <circle cx="32" cy="64" r="28" fill="#8fb884"/>
+          <circle cx="68" cy="48" r="34" fill="#9ec693"/>
+          <circle cx="106" cy="62" r="28" fill="#8ab37f"/>
+          <circle cx="52" cy="70" r="26" fill="#add3a3"/>
+          <circle cx="88" cy="68" r="24" fill="#b7dcad"/>
+          <circle cx="42" cy="54" r="6" fill="#fff4c4"/>
+          <circle cx="96" cy="50" r="5" fill="#ffd9df"/>
+        </svg>
+      </div>
+      <div class="recap-caption">
+        <div class="recap-cap-title" id="recapCapTitle"></div>
+        <div class="recap-cap-note" id="recapCapNote"></div>
+      </div>
+      <div class="recap-controls">
+        <button type="button" id="btnRecapPrev">◀ 上一幕</button>
+        <button type="button" class="primary" id="btnRecapPlay">⏸ 暫停</button>
+        <button type="button" id="btnRecapNext">下一幕 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How To Play / Ecology Guide Modal -->
+  <div class="modal-bg" id="helpModal">
+    <div class="modal" style="text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 style="margin:0; font-size:16.5px;">🌿 關於《孤島日記》</h3>
+        <button type="button" class="mini-btn" id="btnCloseHelp">關閉</button>
+      </div>
+      <p style="font-size:12.5px; line-height:1.55; color:var(--muted); margin:0 0 10px;">
+        這是一款依照<b>真實生態學情境</b>模擬的慢節奏觀察日記。你不需要狂按餵食或補能量，只要靜靜陪著牠適應孤島、觀察牠的體型與心境變化。
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px; font-size:12.5px; line-height:1.5;">
+        <div class="island-res-row" style="align-items:flex-start;">
+          <div class="island-res-q" style="font-size:18px;">⏳</div>
+          <div class="island-res-info">真實時間 3～6 天陪伴<small>即使關掉網頁，時間仍會照常流逝；若島上有活躍掠食者，旅程會自然拉長到 4～6 天。</small></div>
+        </div>
+        <div class="island-res-row" style="align-items:flex-start;">
+          <div class="island-res-q" style="font-size:18px;">📏</div>
+          <div class="island-res-info">島嶼法則（Foster's rule）<small>島象、島鹿等<b>大型草食動物</b>會逐漸縮小變迷你；島兔、石龍子等<b>小型動物</b>則會在沒有天敵壓力後往巨型化發展。</small></div>
+        </div>
+        <div class="island-res-row" style="align-items:flex-start;">
+          <div class="island-res-q" style="font-size:18px;">🦊</div>
+          <div class="island-res-info">1/10 法則與和平共存結局<small>掠食者可能因能量傳遞損耗退出孤島，日記會附上生態註記。若兩隻小型動物共享同一座島，雙方都會停在適中體型並解鎖專屬雙人 CG（共 14 張可收集）。</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./assets/art-data.js"></script>
+  <script>
+/* __INLINE_JS__ */
+  </script>
+</body>
+</html>
