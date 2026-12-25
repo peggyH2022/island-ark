@@ -1546,6 +1546,7 @@
           btn.innerHTML = BUSH_SVG;
           btn.addEventListener('click', () => {
             if (mgResolved) return;
+            btn.classList.add('picked');
             if (i === targetIdx) {
               btn.innerHTML = '<span class="mg-bush-outcome">🎉 抓到了！</span>';
               settleMinigameOutcome('hunt', true);
@@ -1573,6 +1574,7 @@
           btn.innerHTML = BUSH_SVG + (isDanger ? '<span class="mg-bush-eye" aria-hidden="true">👀</span>' : '');
           btn.addEventListener('click', () => {
             if (mgResolved) return;
+            btn.classList.add('picked');
             if (!isDanger) {
               btn.innerHTML = '<span class="mg-bush-outcome">✅ 躲好了！</span>';
               settleMinigameOutcome('dodge', true);
@@ -1689,8 +1691,11 @@
   }
 
   // Event bindings
-  cameoWrap.addEventListener('click', () => {
-    if (getMinigameTypeForEncounter(state)) openMinigameModal();
+  cameoWrap.addEventListener('click', (e) => {
+    if (getMinigameTypeForEncounter(state)) {
+      e.stopPropagation();
+      openMinigameModal();
+    }
   });
   mgSkipBtn.addEventListener('click', closeMinigameModal);
   mgDoneBtn.addEventListener('click', closeMinigameModal);

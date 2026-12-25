@@ -423,7 +423,7 @@ test('9. Silent constraint, APP_TIER free default, Chapter 2 Highway Island & SW
   assert.equal(distSw, rootSw, 'Root sw.js must stay synced with dist/sw.js');
   const verMatch = distSw.match(/const\s+CACHE_NAME\s*=\s*'island-pet-pwa-v(\d+)'/);
   assert.ok(verMatch, 'sw.js must define versioned CACHE_NAME');
-  assert.ok(Number(verMatch[1]) >= 50, `CACHE_NAME version must be >= 50, got v${verMatch[1]}`);
+  assert.ok(Number(verMatch[1]) >= 52, `CACHE_NAME version must be >= 52, got v${verMatch[1]}`);
   assert.match(distSw, /ART_CACHE_NAME/);
   assert.match(distSw, /\.\/assets\/art-data\.js/);
   assert.match(distSw, /cache:\s*'no-cache'/);
@@ -460,6 +460,14 @@ test('10. Built bundle resolves all IslandDiary exports, DOM IDs, eagle-air, and
   assert.match(appJs, /if\s*\(isBeOrSilentEnd\)\s*\{[\s\S]*?return;/, 'BE/silent ending must block interactive mutations');
   assert.match(appJs, /state\.lastTickAt\s*=\s*Date\.now\(\)/, 'Backup import must reset lastTickAt to prevent offline time-bomb');
   assert.match(appJs, /updateViaCache:\s*'none'/, 'SW registration must bypass HTTP cache for updates');
+  assert.match(appJs, /btn\.classList\.add\('picked'\)/, 'Picked minigame bush must elevate z-index above sibling bushes');
+
+  // Verify z-index layering: cameoWrap (2) < petWrap (3) < bushFront (4) < stageTop (5), and picked bush (20)
+  const css = fs.readFileSync(path.join(ROOT, 'src/styles/main.css'), 'utf8');
+  assert.match(css, /\.cameo-wrap\.playable\s*\{[^}]*z-index:\s*2;/, 'Playable cameo must stay below protagonist');
+  assert.match(css, /\.pet-wrap\s*\{[^}]*z-index:\s*3;/, 'Protagonist must render above cameo encounter');
+  assert.match(css, /\.bush-front\s*\{[^}]*z-index:\s*4;/, 'Hiding foreground bush must remain above protagonist');
+  assert.match(css, /\.mg-bush-btn\.free-pos\.picked\s*\{[^}]*z-index:\s*20\s*!important;/, 'Minigame outcome badge must render above all bushes');
 });
 
 // 11. v50 Audit fixes: addDiaryTo dedupe & accurate overlap math on long offline/fast-forward jumps

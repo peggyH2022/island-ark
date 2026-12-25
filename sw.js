@@ -1,4 +1,4 @@
-const CACHE_NAME = 'island-pet-pwa-v51';
+const CACHE_NAME = 'island-pet-pwa-v52';
 const ART_CACHE_NAME = 'island-pet-art-v1';
 const ASSETS = [
   './',
