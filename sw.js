@@ -1,5 +1,5 @@
-const CACHE_NAME = 'island-pet-pwa-v53';
-const ART_CACHE_NAME = 'island-pet-art-v2';
+const CACHE_NAME = 'island-pet-pwa-v54';
+const ART_CACHE_NAME = 'island-pet-art-v3';
 const ASSETS = [
   './',
   './index.html',

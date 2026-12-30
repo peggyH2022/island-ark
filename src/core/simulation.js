@@ -143,12 +143,13 @@
         return `${sp.id}_hunt`;
       }
       if (isWeakState && SPRITES[`${sp.id}_weak`]) return `${sp.id}_weak`;
+      if (state.mood === 'sleep' && SPRITES[`${sp.id}_sleep`]) return `${sp.id}_sleep`;
       return sp.id;
     } else if (sp.role === 'large') {
       const facingPred = isPredEncounterActiveFor(state);
       if (facingPred && SPRITES[`${sp.id}_alert`]) return `${sp.id}_alert`;
       if (isWeakState && SPRITES[`${sp.id}_weak`]) return `${sp.id}_weak`;
-      if (state.mood === 'sleep') return `${sp.id}_sleep`;
+      if (state.mood === 'sleep' && SPRITES[`${sp.id}_sleep`]) return `${sp.id}_sleep`;
       if (state.size <= 0.85) return `${sp.id}_dwarf`;
       return sp.id;
     } else {
@@ -156,6 +157,7 @@
       const predAlive = Boolean(hi.predId && !hi.predExtinct && !state.evolved);
       if (state.mood === 'nervous') return `${sp.id}_nervous`;
       if (isWeakState && SPRITES[`${sp.id}_weak`]) return `${sp.id}_weak`;
+      if (state.mood === 'sleep' && SPRITES[`${sp.id}_sleep`]) return `${sp.id}_sleep`;
       if (!predAlive && (state.size >= 1.25 || state.evolved)) return `${sp.id}_giant`;
       return sp.id;
     }

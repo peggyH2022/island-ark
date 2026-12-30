@@ -79,7 +79,7 @@ test('1. JS syntax valid across src/, split assets/, scripts/, sw.js, and built 
   });
 
   // Verify split art bundle integrity (Layer 1 sprites + Layer 2 lazy CGs)
-  assert.equal(Object.keys(spritesArt.SPRITES).length, 45);
+  assert.equal(Object.keys(spritesArt.SPRITES).length, 52);
   assert.ok(spritesArt.AUTHOR_AVATAR.startsWith('data:image/jpeg;base64,'));
   assert.equal(Object.keys(cgsArt.CGS).length, 8);
   assert.equal(Object.keys(cgsArt.COEX_CGS).length, 6);
@@ -560,4 +560,49 @@ test('13. Behavioral interact.js tests: 10x rapid click anti-spam, predator bloc
   }
   assert.equal(beSt.logs.length, 1);
   assert.equal(beSt.mood, 'sleep');
+});
+
+// 14. All 11 species have _sleep sprites and resolveSpriteKeyFor respects priority across all roles
+test('14. All 11 species have _sleep sprites and resolveSpriteKeyFor resolves sleep poses cleanly', () => {
+  const allSpecies = species.allSpeciesList();
+  assert.equal(allSpecies.length, 11);
+  for (const sp of allSpecies) {
+    const key = `${sp.id}_sleep`;
+    assert.ok(
+      typeof spritesArt.SPRITES[key] === 'string' && spritesArt.SPRITES[key].startsWith('data:image/png;base64,'),
+      `Missing or invalid PNG data URI for ${key}`
+    );
+
+    // Healthy sleeping state -> <id>_sleep for large, small, and pred
+    const healthySleep = simulation.createPetState({ sp, mode: 'real', rng: () => 0.5 });
+    healthySleep.food = 80;
+    healthySleep.crisis = null;
+    healthySleep.encounter = null;
+    healthySleep.mood = 'sleep';
+    assert.equal(
+      simulation.resolveSpriteKeyFor(healthySleep, spritesArt.SPRITES),
+      key,
+      `${sp.id} (${sp.role}) must render ${key} when healthy and sleeping`
+    );
+
+    // Weak state (food < 40) still prioritizes _weak over _sleep
+    healthySleep.food = 30;
+    assert.equal(
+      simulation.resolveSpriteKeyFor(healthySleep, spritesArt.SPRITES),
+      `${sp.id}_weak`,
+      `${sp.id} (${sp.role}) must prioritize _weak over _sleep when weak`
+    );
+  }
+
+  // Predator mercy nap (food >= 70 with prey present) displays _sleep instead of _hunt
+  const eagle = simulation.createPetState({ sp: species.specOf('eagle'), mode: 'real', rng: () => 0.5 });
+  eagle.food = 80;
+  eagle.encounter = { type: 'other', id: 'rabbit', name: '島兔', hoursLeft: 4 };
+  eagle.mood = 'sleep';
+  assert.equal(simulation.resolveSpriteKeyFor(eagle, spritesArt.SPRITES), 'eagle_sleep');
+
+  // Verify cache versions bumped cleanly for updated art bundle
+  const swCode = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert.ok(swCode.includes(`island-pet-pwa-${config.APP_VERSION}`));
+  assert.ok(swCode.includes(`island-pet-art-${config.ART_CACHE_VERSION}`));
 });

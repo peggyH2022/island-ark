@@ -20,3 +20,6 @@ Thumbs.db
 # Dependencies & duplicate local build output (root holds GitHub Pages deployable files)
 node_modules/
 dist/
+
+# Raw local art source packs (already compiled into assets/sprites-data.js)
+island-pet-sleep-sprites-7/

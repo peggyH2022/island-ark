@@ -1,28 +1,30 @@
 # 《孤島日記 — 佩姬的孤島手記》開發待辦清單 (TODO)
 
-目前版本：**v52**（免費零伺服器靜態 PWA，`APP_TIER = 'free'`，`CACHE_NAME = 'island-pet-pwa-v52'`）
+目前版本：**v54**（免費零伺服器靜態 PWA，`APP_TIER = 'free'`，`CACHE_NAME = 'island-pet-pwa-v54'`，`ART_CACHE_NAME = 'island-pet-art-v3'`）
 
 ---
 
-## ✅ 已完成事項（v48 ～ v52）
+## ✅ 已完成事項（v48 ～ v54）
 
 ### 核心功能與架構升級
 - [x] **P0｜跨網域防誤刪存檔備份碼**（`src/core/backup.js`、`#albumModal` 底部）
   - 完整打包 5 個既有 `localStorage` keys（`island_pet_v1`、`island_pet_completed_v1`、`island_pet_coex_v1`、`island_pet_real_log_v1`、`island_pet_real_pity_v1`）。
-  - 支援一鍵複製與手機長按備援框；匯入前具備 `ISLAND1:` 格式與校驗碼檢查、還原摘要預覽與二次確認；異常備份碼絕不覆寫現有存檔；缺少 `state.mode` 的舊存檔自動補 `'fairy'`。
+  - 支援一鍵複製、手機長按備援框與 `.json` 檔案下載／選檔還原；匯入前具備 `ISLAND1:` 格式與 FNV-1a 校驗、原型鏈污染鍵（`__proto__`/`constructor`/`prototype`）攔截、`512 KB` 大小上限、還原摘要預覽與二次確認；異常備份絕不覆寫現有存檔；缺少 `state.mode` 的舊存檔自動補 `'fairy'`。
 - [x] **P1｜雷雨脫險後 6 小時喘息緩衝**（`src/core/storm.js`、`src/core/simulation.js`）
   - 由雷雨瀕危（`<=32%`）恢復至安全線（`>=40%`）時自動啟動 6 小時緩衝（`stormReliefHours = 6`）。
   - 緩衝期間能量／危機衰減放緩（`×0.55`）且不立即觸發新荒年／乾旱，並顯示 `🌤️ 雨過喘息` 狀態標示。
 - [x] **P2｜模組化與免費／進階雙軌架構**（`src/`、`assets/`、`scripts/build.js`）
   - 拆分樣式、模板、資料層、核心邏輯與 UI 層，新增 `src/config.js` 的 `APP_TIER` 開關（預設 `'free'`）。
-  - 抽離 3.75 MB 圖資至 `assets/art-data.js` 並配置獨立 `ART_CACHE_NAME` 快取，`index.html` 瘦身至 ~251 KB，改版更新更快速且維持零伺服器離線 PWA。
-  - 建立純 Node.js 零外部套件建置腳本 `scripts/build.js`，同步輸出 `dist/` 與根目錄 GitHub Pages 部署檔。
+  - 抽離圖資為兩層獨立快取：`assets/sprites-data.js`（首屏立繪 52 張、2.17 MB）＋ `assets/cgs-data.js`（21 張 CG、1.79 MB 背景預載／按需補載）；`index.html` 維持輕量 ~270 KB，改版更新更快速且支援零伺服器離線 PWA。
+  - 建立純 Node.js 零外部套件建置腳本 `scripts/build.js`，同步輸出 `dist/`、根目錄 GitHub Pages 部署檔並自動同步 `package.json` 版本號。
 - [x] **P3｜自動化回歸測試套件**（`tests/regression.test.js`）
-  - 以 Node 內建 `node:test` 實作 11 項回歸測試（JS 語法、5 個存檔 key 與舊檔相容、BE 不被 HE 覆蓋、大小獵物獨立紀錄、雷雨遲滯與 6h 喘息、4 種性格雙陣營加成、童話版隔離、備份碼無損匯出匯入、全程無聲檢查、DOM 與模組接線、防洗版與長離線重疊時數計算），全數通過。
+  - 以 Node 內建 `node:test` 實作 **14 項回歸測試**（含安全防護 XSS／原型鏈驗證、`src/core/interact.js` 行為測試與全 11 種動物睡眠圖資／優先序驗證），全數通過。
 - [x] **P4｜第二章「公路孤島」底層架構預留**（`src/data/chapters.js`）
   - 預留 `highway_island` 章節結構（石虎、崖燕、山獅 P-22，棲地破碎化與獨立存檔命名空間）；首頁預告區塊依需求先隱藏維持簡潔版面。
 
-### 體驗與 Bug 修復（v49 ～ v52）
+### 體驗與 Bug 修復（v49 ～ v54）
+- [x] **v54 全角色睡眠圖資補齊**：匯入 7 張去背 `164×164` 睡姿 PNG（小兔、岩鼠、陸龜、石龍子、島狐、孤狼、島雕），全 11 種動物皆具備完整 `_sleep` 圖資（總立繪 45 → 52 張）；串接 `resolveSpriteKeyFor()` 支援小型動物與掠食者打盹／省電保溫／放獵物一馬打盹顯示睡姿（虛弱仍優先 `_weak`），統一 `isSleeping` 縮放與陰影判斷，同步遞增 `ART_CACHE_VERSION`（`v3`）與 `.gitignore` 排除原始素材包。
+- [x] **v53 體質全面升級**：新增全站 `escapeHtml()` 防 DOM XSS、備份碼原型鏈污染與容量上限防護、`.json` 備份檔下載／選檔還原、立繪與 CG 分層延遲載入、`visibilitychange`/`pageshow` 手機 PWA 切回即時同步、抽離 `src/core/interact.js` 並將 UI 拆分為 `dom-utils`/`modals`/`backup-ui`/`minigame-ui`/`app`，同步校準 21 張 CG 文案與清除廢棄 CSS。
 - [x] 修正主畫面圖層順序（主角 `.pet-wrap` 蓋過發現物 `.cameo-wrap`，島雕翅膀不再被獵物遮住，且保留躲藏前景花叢蓋過主角與可點擊進入小遊戲）。
 - [x] 修正小遊戲草叢結果標籤（「🎉 抓到了！」等）被其他草叢遮擋問題（點擊草叢提升至最上層 `.picked`）。
 - [x] 修正「看看牠在幹嘛」連點洗日記（改為每 3 小時最多寫入 1 筆，仍可自由切換氣泡台詞）。
@@ -37,7 +39,7 @@
 ## 📋 下一步待辦
 
 - [ ] **GitHub Pages 上線實機驗證**
-  - 推送 v51 至 `https://github.com/peggyH2022/island-ark` 後，於手機與電腦瀏覽器確認 PWA 更新至 `v51`、圖資載入與相簿備份碼匯出／匯入正常。
+  - 確認 `https://peggyH2022.github.io/island-ark/` 已更新至 `v54`，並於手機驗證全 11 種動物睡姿切換、分層圖資載入、背景切回即時同步、以及 `ISLAND1:`／`.json` 備份還原正常。
 - [ ] **第二章《公路孤島》正式企劃與實作（P4 延伸）**
   - 繪製石虎、崖燕、山獅 P-22 粉彩繪本風立繪與專屬 CG。
   - 設計棲地破碎化環境事件、車流時段與野生動物生態廊道互動機制。

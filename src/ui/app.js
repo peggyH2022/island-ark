@@ -476,7 +476,7 @@
     } else {
       pxSize = Math.round(82 + clamp((state.size - 1.00) / 0.56, 0, 1.2) * 130);
     }
-    const isSleeping = (sp.role === 'large' && state.mood === 'sleep');
+    const isSleeping = (spriteKey === `${sp.id}_sleep`);
     const drawPx = isSleeping ? Math.round(pxSize * 0.88) : pxSize;
     petImg.style.width = `${drawPx}px`;
     petImg.style.height = `${drawPx}px`;

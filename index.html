@@ -1342,8 +1342,8 @@ body {
  * permanently deployable to GitHub Pages with no subscription required.
  */
 (function (root) {
-  const APP_VERSION = 'v53';
-  const ART_CACHE_VERSION = 'v2';
+  const APP_VERSION = 'v54';
+  const ART_CACHE_VERSION = 'v3';
 
   // One-click tier switch: 'free' (default, zero-server static) | 'pro' (future optional extensions)
   const APP_TIER = 'free';
@@ -3056,12 +3056,13 @@ body {
         return `${sp.id}_hunt`;
       }
       if (isWeakState && SPRITES[`${sp.id}_weak`]) return `${sp.id}_weak`;
+      if (state.mood === 'sleep' && SPRITES[`${sp.id}_sleep`]) return `${sp.id}_sleep`;
       return sp.id;
     } else if (sp.role === 'large') {
       const facingPred = isPredEncounterActiveFor(state);
       if (facingPred && SPRITES[`${sp.id}_alert`]) return `${sp.id}_alert`;
       if (isWeakState && SPRITES[`${sp.id}_weak`]) return `${sp.id}_weak`;
-      if (state.mood === 'sleep') return `${sp.id}_sleep`;
+      if (state.mood === 'sleep' && SPRITES[`${sp.id}_sleep`]) return `${sp.id}_sleep`;
       if (state.size <= 0.85) return `${sp.id}_dwarf`;
       return sp.id;
     } else {
@@ -3069,6 +3070,7 @@ body {
       const predAlive = Boolean(hi.predId && !hi.predExtinct && !state.evolved);
       if (state.mood === 'nervous') return `${sp.id}_nervous`;
       if (isWeakState && SPRITES[`${sp.id}_weak`]) return `${sp.id}_weak`;
+      if (state.mood === 'sleep' && SPRITES[`${sp.id}_sleep`]) return `${sp.id}_sleep`;
       if (!predAlive && (state.size >= 1.25 || state.evolved)) return `${sp.id}_giant`;
       return sp.id;
     }
@@ -5366,7 +5368,7 @@ body {
     } else {
       pxSize = Math.round(82 + clamp((state.size - 1.00) / 0.56, 0, 1.2) * 130);
     }
-    const isSleeping = (sp.role === 'large' && state.mood === 'sleep');
+    const isSleeping = (spriteKey === `${sp.id}_sleep`);
     const drawPx = isSleeping ? Math.round(pxSize * 0.88) : pxSize;
     petImg.style.width = `${drawPx}px`;
     petImg.style.height = `${drawPx}px`;
