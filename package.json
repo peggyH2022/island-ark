@@ -1,6 +1,6 @@
 {
   "name": "island-diary",
-  "version": "48.0.0",
+  "version": "53.0.0",
   "private": true,
   "description": "孤島日記 — 佩姬的孤島手記（無伺服器、無聲繪本風 PWA 生態小遊戲）",
   "scripts": {

@@ -17,7 +17,7 @@
   function getUncollectedEndingsFor(sp, done, coexDone, coexCgs) {
     const SPECIES = speciesMod.SPECIES;
     const pairKey = speciesMod.pairKey;
-    const cgs = coexCgs || (root.ISLAND_ART && root.ISLAND_ART.COEX_CGS) || fieldMod.COEX_META || {};
+    const cgs = coexCgs || fieldMod.COEX_META || (root.ISLAND_ART && root.ISLAND_ART.COEX_CGS) || {};
     const list = [];
     if (!done.includes(sp.id)) list.push({ kind: 'solo' });
     if (sp.role === 'small') {
@@ -237,7 +237,7 @@
     if (!state || dh <= 0) return { progressed: false };
     const rng = opts.rng || Math.random;
     const SPRITES = opts.SPRITES || (root.ISLAND_ART && root.ISLAND_ART.SPRITES) || {};
-    const COEX_CGS = opts.COEX_CGS || (root.ISLAND_ART && root.ISLAND_ART.COEX_CGS) || fieldMod.COEX_META || {};
+    const COEX_CGS = opts.COEX_CGS || fieldMod.COEX_META || (root.ISLAND_ART && root.ISLAND_ART.COEX_CGS) || {};
     const COEX_META = opts.COEX_META || fieldMod.COEX_META || {};
     const REAL_META = speciesMod.REAL_META;
     const specOf = speciesMod.specOf;

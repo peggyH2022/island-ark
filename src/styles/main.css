@@ -405,15 +405,6 @@ body {
 .mg-bush-btn.free-pos.clue-danger svg {
   filter: drop-shadow(0 0 10px rgba(224, 90, 90, 0.65)) drop-shadow(0 5px 6px rgba(74, 63, 56, 0.14));
 }
-.mg-bush-tag {
-  position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
-  font-size: 10.5px; font-weight: 800; color: #4a3f38;
-  background: rgba(255, 253, 248, 0.9); border: 1px solid #e3dacb;
-  border-radius: 999px; padding: 1px 7px; white-space: nowrap;
-  pointer-events: none;
-}
-.mg-bush-tag.danger { background: #fee2e2; border-color: #f87171; color: #991b1b; }
-.mg-bush-tag.hidden { display: none; }
 .mg-bush-outcome {
   position: relative; z-index: 2; white-space: nowrap;
   font-size: 14px; font-weight: 800; color: #3f4d3b;
@@ -428,7 +419,6 @@ body {
   flex: 1 1 130px; min-height: 48px; padding: 12px 16px;
   font-size: 14.5px; font-weight: 800; border-radius: 14px;
 }
-.mg-bushes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 6px; }
 .mg-bush-btn {
   border: 2px solid #cbd9c1; background: #eef5e9; border-radius: 16px;
   padding: 14px 6px; font-size: 28px; cursor: pointer; position: relative;
@@ -774,6 +764,12 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+.backup-file-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
 .backup-btn {
   border: 1px solid #dcd1bd;
   background: #fffdf8;
@@ -849,32 +845,4 @@ body {
   background: #ebf5ef;
   color: #3b6948;
   border: 1px solid #c5dfc9;
-}
-
-/* v48 P4: Chapter Preview Strip (Chapter 2 Highway Island placeholder) */
-.chapter-strip {
-  margin-top: 10px;
-  padding: 9px 11px;
-  border-radius: 14px;
-  background: #f5f2ea;
-  border: 1px dashed #dcd2be;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11.5px;
-  color: var(--muted);
-}
-.chapter-strip strong {
-  color: #5a4f46;
-  font-size: 12px;
-}
-.chapter-tag {
-  flex-shrink: 0;
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #eae3d4;
-  color: #6b5e50;
 }

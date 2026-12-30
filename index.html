@@ -418,15 +418,6 @@ body {
 .mg-bush-btn.free-pos.clue-danger svg {
   filter: drop-shadow(0 0 10px rgba(224, 90, 90, 0.65)) drop-shadow(0 5px 6px rgba(74, 63, 56, 0.14));
 }
-.mg-bush-tag {
-  position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
-  font-size: 10.5px; font-weight: 800; color: #4a3f38;
-  background: rgba(255, 253, 248, 0.9); border: 1px solid #e3dacb;
-  border-radius: 999px; padding: 1px 7px; white-space: nowrap;
-  pointer-events: none;
-}
-.mg-bush-tag.danger { background: #fee2e2; border-color: #f87171; color: #991b1b; }
-.mg-bush-tag.hidden { display: none; }
 .mg-bush-outcome {
   position: relative; z-index: 2; white-space: nowrap;
   font-size: 14px; font-weight: 800; color: #3f4d3b;
@@ -441,7 +432,6 @@ body {
   flex: 1 1 130px; min-height: 48px; padding: 12px 16px;
   font-size: 14.5px; font-weight: 800; border-radius: 14px;
 }
-.mg-bushes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 6px; }
 .mg-bush-btn {
   border: 2px solid #cbd9c1; background: #eef5e9; border-radius: 16px;
   padding: 14px 6px; font-size: 28px; cursor: pointer; position: relative;
@@ -787,6 +777,12 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+.backup-file-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
 .backup-btn {
   border: 1px solid #dcd1bd;
   background: #fffdf8;
@@ -862,34 +858,6 @@ body {
   background: #ebf5ef;
   color: #3b6948;
   border: 1px solid #c5dfc9;
-}
-
-/* v48 P4: Chapter Preview Strip (Chapter 2 Highway Island placeholder) */
-.chapter-strip {
-  margin-top: 10px;
-  padding: 9px 11px;
-  border-radius: 14px;
-  background: #f5f2ea;
-  border: 1px dashed #dcd2be;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11.5px;
-  color: var(--muted);
-}
-.chapter-strip strong {
-  color: #5a4f46;
-  font-size: 12px;
-}
-.chapter-tag {
-  flex-shrink: 0;
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #eae3d4;
-  color: #6b5e50;
 }
 
   </style>
@@ -1203,7 +1171,7 @@ body {
         <h3 style="margin:0; font-size:17px;">🖼️ 華麗演化 CG 相簿</h3>
         <button type="button" class="chip-btn" id="btnCloseAlbum">關閉</button>
       </div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">每陪伴一隻主角完成 3～5 天演化，就會解鎖牠專屬的繪本 CG。</p>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">陪伴主角完成孤島旅程，即可解鎖共 21 張繪本演化與真實生態手記 CG。</p>
       <div class="album-sec-title" id="soloAlbumTitle">✨ 單主角華麗 CG（0/8）</div>
       <div class="album-grid" id="albumGrid"></div>
       <div class="album-sec-title" id="coexAlbumTitle">🤝 和平共存雙人 CG（0/6）</div>
@@ -1219,6 +1187,11 @@ body {
         <div class="backup-actions">
           <button type="button" class="backup-btn primary" id="btnExportBackup">📤 匯出備份碼（一鍵複製）</button>
           <button type="button" class="backup-btn" id="btnToggleImport">📥 匯入備份碼（貼上還原）</button>
+        </div>
+        <div class="backup-file-row">
+          <button type="button" class="backup-btn" id="btnDownloadBackupJson">💾 下載 .json 備份檔</button>
+          <button type="button" class="backup-btn" id="btnUploadBackupJson">📂 選擇 .json 檔還原</button>
+          <input type="file" id="backupFileInput" accept=".json,application/json,text/plain" class="hidden" aria-label="選擇存檔備份檔" />
         </div>
 
         <div class="backup-panel hidden" id="exportBackupPanel">
@@ -1354,14 +1327,14 @@ body {
         </div>
         <div class="island-res-row" style="align-items:flex-start;">
           <div class="island-res-q" style="font-size:18px;">🦊</div>
-          <div class="island-res-info">1/10 法則與和平共存結局<small>掠食者可能因能量傳遞損耗退出孤島，日記會附上生態註記。若兩隻小型動物共享同一座島，雙方都會停在適中體型並解鎖專屬雙人 CG（共 14 張可收集）。</small></div>
+          <div class="island-res-info">1/10 法則、和平共存與真實生態手記<small>掠食者可能因能量傳遞損耗退出孤島，日記會附上生態註記；兩隻小型動物共享孤島可解鎖雙人共存 CG，切換「真實生態模式」更能挑戰掠食者與生態手記（共 21 張 CG 可收集）。</small></div>
         </div>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="./assets/art-data.js"></script>
+  <script src="./assets/sprites-data.js"></script>
   <script>
 /* === src/config.js === */
 /* App Configuration & Free/Pro Dual-Track Switch
@@ -1369,8 +1342,8 @@ body {
  * permanently deployable to GitHub Pages with no subscription required.
  */
 (function (root) {
-  const APP_VERSION = 'v52';
-  const ART_CACHE_VERSION = 'v1';
+  const APP_VERSION = 'v53';
+  const ART_CACHE_VERSION = 'v2';
 
   // One-click tier switch: 'free' (default, zero-server static) | 'pro' (future optional extensions)
   const APP_TIER = 'free';
@@ -2105,8 +2078,9 @@ body {
 
 
 /* === src/core/backup.js === */
-/* P0: Cross-Origin Safe Save Export / Import Backup Code
- * Packs all 5 localStorage keys with checksum & schema validation.
+/* P0: Cross-Origin Safe Save Export / Import Backup Code & .json File
+ * Packs all 5 localStorage keys with FNV-1a checksum, schema validation,
+ * prototype-pollution sanitization, and max payload size protection.
  * Zero external dependencies — works identically in Browser & Node.js.
  */
 (function (root) {
@@ -2132,6 +2106,38 @@ body {
   const BACKUP_PREFIX = 'ISLAND1:';
   const BACKUP_APP = 'island-diary';
   const BACKUP_SCHEMA = 1;
+  const MAX_BACKUP_CHARS = 512 * 1024; // 512 KB cap to prevent localStorage/memory DoS
+  const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+  function hasForbiddenKeyDeep(val, depth = 0) {
+    if (depth > 16 || val === null || typeof val !== 'object') return false;
+    if (Array.isArray(val)) {
+      return val.some((item) => hasForbiddenKeyDeep(item, depth + 1));
+    }
+    const keys = Object.keys(val);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (FORBIDDEN_KEYS.has(k)) return true;
+      if (hasForbiddenKeyDeep(val[k], depth + 1)) return true;
+    }
+    return false;
+  }
+
+  function sanitizeDeep(val, depth = 0) {
+    if (depth > 16) return null;
+    if (val === null || typeof val !== 'object') return val;
+    if (Array.isArray(val)) {
+      return val.map((item) => sanitizeDeep(item, depth + 1));
+    }
+    const out = {};
+    const keys = Object.keys(val);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (FORBIDDEN_KEYS.has(k)) continue;
+      out[k] = sanitizeDeep(val[k], depth + 1);
+    }
+    return out;
+  }
 
   function computeChecksum(str) {
     let h = 0x811c9dc5;
@@ -2203,6 +2209,93 @@ body {
     };
   }
 
+  function validatePayload(payload) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return { ok: false, error: '備份內容格式異常，未更動你目前的存檔。' };
+    }
+    if (hasForbiddenKeyDeep(payload)) {
+      return { ok: false, error: '偵測到不安全的資料欄位，已拒絕匯入以保護存檔。' };
+    }
+    if (payload.app !== BACKUP_APP || payload.schema !== BACKUP_SCHEMA) {
+      return { ok: false, error: '備份版本不相容，未更動你目前的存檔。' };
+    }
+    if (!payload.keys || typeof payload.keys !== 'object' || Array.isArray(payload.keys)) {
+      return { ok: false, error: '備份缺少存檔資料欄位，未更動你目前的存檔。' };
+    }
+
+    const cleanKeys = {};
+    const petRaw = payload.keys[PET_KEY];
+    if (petRaw != null) {
+      if (typeof petRaw !== 'object' || Array.isArray(petRaw) || typeof petRaw.id !== 'string' || !petRaw.id) {
+        return { ok: false, error: '備份中的主角存檔格式異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[PET_KEY] = normalizePetState(sanitizeDeep(petRaw));
+    } else {
+      cleanKeys[PET_KEY] = null;
+    }
+
+    const doneRaw = payload.keys[DONE_KEY];
+    if (doneRaw != null) {
+      if (!Array.isArray(doneRaw) || !doneRaw.every((x) => typeof x === 'string')) {
+        return { ok: false, error: '備份中的單主角 CG 清單異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[DONE_KEY] = doneRaw.slice();
+    } else {
+      cleanKeys[DONE_KEY] = null;
+    }
+
+    const coexRaw = payload.keys[COEX_DONE_KEY];
+    if (coexRaw != null) {
+      if (!Array.isArray(coexRaw) || !coexRaw.every((x) => typeof x === 'string')) {
+        return { ok: false, error: '備份中的共存 CG 清單異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[COEX_DONE_KEY] = coexRaw.slice();
+    } else {
+      cleanKeys[COEX_DONE_KEY] = null;
+    }
+
+    const realRaw = payload.keys[REAL_LOG_KEY];
+    if (realRaw != null) {
+      if (typeof realRaw !== 'object' || Array.isArray(realRaw)) {
+        return { ok: false, error: '備份中的真實生態紀錄格式異常，未更動你目前的存檔。' };
+      }
+      if (realRaw.unlocked != null && (!Array.isArray(realRaw.unlocked) || !realRaw.unlocked.every((x) => typeof x === 'string'))) {
+        return { ok: false, error: '備份中的真實生態 CG 清單異常，未更動你目前的存檔。' };
+      }
+      if (realRaw.speciesHe != null && (!Array.isArray(realRaw.speciesHe) || !realRaw.speciesHe.every((x) => typeof x === 'string'))) {
+        return { ok: false, error: '備份中的物種通關清單異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[REAL_LOG_KEY] = {
+        unlocked: Array.isArray(realRaw.unlocked) ? realRaw.unlocked.slice() : [],
+        speciesHe: Array.isArray(realRaw.speciesHe) ? realRaw.speciesHe.slice() : []
+      };
+    } else {
+      cleanKeys[REAL_LOG_KEY] = null;
+    }
+
+    const pityRaw = payload.keys[REAL_PITY_KEY];
+    if (pityRaw != null) {
+      if (typeof pityRaw !== 'object' || Array.isArray(pityRaw)) {
+        return { ok: false, error: '備份中的保底紀錄格式異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[REAL_PITY_KEY] = { lastWasBe: Boolean(pityRaw.lastWasBe) };
+    } else {
+      cleanKeys[REAL_PITY_KEY] = null;
+    }
+
+    const cleanPayload = {
+      app: payload.app,
+      schema: payload.schema,
+      exportedAt: typeof payload.exportedAt === 'string' ? payload.exportedAt : null,
+      keys: cleanKeys
+    };
+    return {
+      ok: true,
+      payload: cleanPayload,
+      summary: summarizeKeys(cleanKeys)
+    };
+  }
+
   function exportBackupCode(store) {
     const st = getStore(store);
     const keys = {};
@@ -2218,7 +2311,7 @@ body {
       } else {
         try {
           const parsed = JSON.parse(raw);
-          keys[k] = (k === PET_KEY && parsed) ? normalizePetState(parsed) : parsed;
+          keys[k] = (k === PET_KEY && parsed) ? normalizePetState(sanitizeDeep(parsed)) : sanitizeDeep(parsed);
         } catch (e) {
           keys[k] = null;
         }
@@ -2242,13 +2335,62 @@ body {
     };
   }
 
+  function exportBackupJson(store) {
+    const exported = exportBackupCode(store);
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    const fileObj = {
+      app: BACKUP_APP,
+      schema: BACKUP_SCHEMA,
+      exportedAt: exported.payload.exportedAt,
+      code: exported.code,
+      keys: exported.payload.keys
+    };
+    return {
+      filename: `island-diary-backup-${stamp}.json`,
+      json: JSON.stringify(fileObj, null, 2),
+      code: exported.code,
+      payload: exported.payload,
+      summary: exported.summary
+    };
+  }
+
   function parseBackupCode(rawInput) {
     if (typeof rawInput !== 'string') {
       return { ok: false, error: '備份碼格式不正確，請重新複製完整備份碼。' };
     }
-    const trimmed = rawInput.replace(/\s+/g, '');
+    if (rawInput.length > MAX_BACKUP_CHARS) {
+      return { ok: false, error: '備份內容超過安全大小上限，未更動你目前的存檔。' };
+    }
+    const stripped = rawInput.trim();
+    if (!stripped) {
+      return { ok: false, error: '請先貼上備份碼或選擇 .json 備份檔。' };
+    }
+
+    // Seamlessly support .json backup files as well as ISLAND1: text codes
+    if (stripped.startsWith('{')) {
+      let fileObj;
+      try {
+        fileObj = JSON.parse(stripped);
+      } catch (e) {
+        return { ok: false, error: 'JSON 備份檔解析失敗，檔案可能已損毀，未更動你目前的存檔。' };
+      }
+      if (!fileObj || typeof fileObj !== 'object' || Array.isArray(fileObj)) {
+        return { ok: false, error: 'JSON 備份檔結構異常，未更動你目前的存檔。' };
+      }
+      if (hasForbiddenKeyDeep(fileObj)) {
+        return { ok: false, error: '偵測到不安全的資料欄位，已拒絕匯入以保護存檔。' };
+      }
+      if (typeof fileObj.code === 'string' && fileObj.code.trim().startsWith(BACKUP_PREFIX)) {
+        return parseBackupCode(fileObj.code);
+      }
+      return validatePayload(fileObj);
+    }
+
+    const trimmed = stripped.replace(/\s+/g, '');
     if (!trimmed.startsWith(BACKUP_PREFIX)) {
-      return { ok: false, error: '這不是《孤島日記》的備份碼（需以 ISLAND1: 開頭）。' };
+      return { ok: false, error: '這不是《孤島日記》的備份碼（需以 ISLAND1: 開頭，或匯入 .json 備份檔）。' };
     }
     const body = trimmed.slice(BACKUP_PREFIX.length);
     const dotIdx = body.indexOf('.');
@@ -2272,86 +2414,7 @@ body {
     } catch (e) {
       return { ok: false, error: '備份碼解碼失敗，內容已損毀，未更動你目前的存檔。' };
     }
-
-    if (!payload || typeof payload !== 'object' || payload.app !== BACKUP_APP || payload.schema !== BACKUP_SCHEMA) {
-      return { ok: false, error: '備份碼版本不相容，未更動你目前的存檔。' };
-    }
-    if (!payload.keys || typeof payload.keys !== 'object' || Array.isArray(payload.keys)) {
-      return { ok: false, error: '備份碼缺少存檔資料欄位，未更動你目前的存檔。' };
-    }
-
-    const cleanKeys = {};
-    // Validate every key strictly before allowing any write
-    const petRaw = payload.keys[PET_KEY];
-    if (petRaw != null) {
-      if (typeof petRaw !== 'object' || Array.isArray(petRaw) || typeof petRaw.id !== 'string' || !petRaw.id) {
-        return { ok: false, error: '備份碼中的主角存檔格式異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[PET_KEY] = normalizePetState(JSON.parse(JSON.stringify(petRaw)));
-    } else {
-      cleanKeys[PET_KEY] = null;
-    }
-
-    const doneRaw = payload.keys[DONE_KEY];
-    if (doneRaw != null) {
-      if (!Array.isArray(doneRaw) || !doneRaw.every((x) => typeof x === 'string')) {
-        return { ok: false, error: '備份碼中的單主角 CG 清單異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[DONE_KEY] = doneRaw.slice();
-    } else {
-      cleanKeys[DONE_KEY] = null;
-    }
-
-    const coexRaw = payload.keys[COEX_DONE_KEY];
-    if (coexRaw != null) {
-      if (!Array.isArray(coexRaw) || !coexRaw.every((x) => typeof x === 'string')) {
-        return { ok: false, error: '備份碼中的共存 CG 清單異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[COEX_DONE_KEY] = coexRaw.slice();
-    } else {
-      cleanKeys[COEX_DONE_KEY] = null;
-    }
-
-    const realRaw = payload.keys[REAL_LOG_KEY];
-    if (realRaw != null) {
-      if (typeof realRaw !== 'object' || Array.isArray(realRaw)) {
-        return { ok: false, error: '備份碼中的真實生態紀錄格式異常，未更動你目前的存檔。' };
-      }
-      if (realRaw.unlocked != null && (!Array.isArray(realRaw.unlocked) || !realRaw.unlocked.every((x) => typeof x === 'string'))) {
-        return { ok: false, error: '備份碼中的真實生態 CG 清單異常，未更動你目前的存檔。' };
-      }
-      if (realRaw.speciesHe != null && (!Array.isArray(realRaw.speciesHe) || !realRaw.speciesHe.every((x) => typeof x === 'string'))) {
-        return { ok: false, error: '備份碼中的物種通關清單異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[REAL_LOG_KEY] = {
-        unlocked: Array.isArray(realRaw.unlocked) ? realRaw.unlocked.slice() : [],
-        speciesHe: Array.isArray(realRaw.speciesHe) ? realRaw.speciesHe.slice() : []
-      };
-    } else {
-      cleanKeys[REAL_LOG_KEY] = null;
-    }
-
-    const pityRaw = payload.keys[REAL_PITY_KEY];
-    if (pityRaw != null) {
-      if (typeof pityRaw !== 'object' || Array.isArray(pityRaw)) {
-        return { ok: false, error: '備份碼中的保底紀錄格式異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[REAL_PITY_KEY] = { lastWasBe: Boolean(pityRaw.lastWasBe) };
-    } else {
-      cleanKeys[REAL_PITY_KEY] = null;
-    }
-
-    const cleanPayload = {
-      app: payload.app,
-      schema: payload.schema,
-      exportedAt: payload.exportedAt || null,
-      keys: cleanKeys
-    };
-    return {
-      ok: true,
-      payload: cleanPayload,
-      summary: summarizeKeys(cleanKeys)
-    };
+    return validatePayload(payload);
   }
 
   function importBackupCode(rawInput, store) {
@@ -2380,10 +2443,14 @@ body {
     BACKUP_PREFIX,
     BACKUP_APP,
     BACKUP_SCHEMA,
+    MAX_BACKUP_CHARS,
     computeChecksum,
     encodeUtf8Base64,
     decodeUtf8Base64,
+    hasForbiddenKeyDeep,
+    sanitizeDeep,
     exportBackupCode,
+    exportBackupJson,
     parseBackupCode,
     importBackupCode
   };
@@ -2863,7 +2930,7 @@ body {
   function getUncollectedEndingsFor(sp, done, coexDone, coexCgs) {
     const SPECIES = speciesMod.SPECIES;
     const pairKey = speciesMod.pairKey;
-    const cgs = coexCgs || (root.ISLAND_ART && root.ISLAND_ART.COEX_CGS) || fieldMod.COEX_META || {};
+    const cgs = coexCgs || fieldMod.COEX_META || (root.ISLAND_ART && root.ISLAND_ART.COEX_CGS) || {};
     const list = [];
     if (!done.includes(sp.id)) list.push({ kind: 'solo' });
     if (sp.role === 'small') {
@@ -3083,7 +3150,7 @@ body {
     if (!state || dh <= 0) return { progressed: false };
     const rng = opts.rng || Math.random;
     const SPRITES = opts.SPRITES || (root.ISLAND_ART && root.ISLAND_ART.SPRITES) || {};
-    const COEX_CGS = opts.COEX_CGS || (root.ISLAND_ART && root.ISLAND_ART.COEX_CGS) || fieldMod.COEX_META || {};
+    const COEX_CGS = opts.COEX_CGS || fieldMod.COEX_META || (root.ISLAND_ART && root.ISLAND_ART.COEX_CGS) || {};
     const COEX_META = opts.COEX_META || fieldMod.COEX_META || {};
     const REAL_META = speciesMod.REAL_META;
     const specOf = speciesMod.specOf;
@@ -3441,36 +3508,1403 @@ body {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
+/* === src/core/interact.js === */
+/* Pure Core Interaction Engine (sun / feed / rest / listen)
+ * Decoupled from DOM so all 4 buttons can be directly behavior-tested in Node.js!
+ */
+(function (root) {
+  const isNode = (typeof module !== 'undefined' && module.exports);
+  const speciesMod = isNode ? require('../data/species') : (root.IslandDiary || {});
+  const fieldMod = isNode ? require('../data/field-notes') : (root.IslandDiary || {});
+  const dlgMod = isNode ? require('../data/dialogues') : (root.IslandDiary || {});
+  const stormMod = isNode ? require('./storm') : (root.IslandDiary || {});
+  const msMod = isNode ? require('./milestones') : (root.IslandDiary || {});
+  const simMod = isNode ? require('./simulation') : (root.IslandDiary || {});
+
+  function applyInteraction(state, kind, opts = {}) {
+    if (!state) return { handled: false, toast: '', pop: false, wroteDiary: false };
+
+    const rng = opts.rng || Math.random;
+    const SPRITES = opts.SPRITES || (root.ISLAND_ART && root.ISLAND_ART.SPRITES) || {};
+    const COEX_META = opts.COEX_META || fieldMod.COEX_META || {};
+    const REAL_META = speciesMod.REAL_META;
+    const specOf = speciesMod.specOf;
+    const clamp = simMod.clamp;
+
+    const msDeps = {
+      SPRITES,
+      COEX_META,
+      REAL_META,
+      ensurePredPrey: (hi) => simMod.ensurePredPrey(hi, rng),
+      resolveSpriteKey: (st) => simMod.resolveSpriteKeyFor(st, SPRITES)
+    };
+
+    const isBeOrSilentEnd = Boolean(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent'));
+    if (isBeOrSilentEnd) {
+      return {
+        handled: true,
+        toast: '這趟孤島手記已畫下句點，可點相簿回顧或換角展開新旅程',
+        pop: false,
+        wroteDiary: false,
+        save: false
+      };
+    }
+
+    const sp = specOf(state.id);
+    let msg = '';
+    let toast = '';
+
+    if (kind === 'sun') {
+      const t = dlgMod.pickInnerThoughtFor(state, sp, state.size, state.elapsedHours / state.targetHours, rng);
+      msg = t.text;
+      const sunSlot = Math.floor(state.elapsedHours / 3);
+      if (state.sunLockSlot === sunSlot) {
+        state.bubble = { icon: '👀', text: msg };
+        return { handled: true, toast: '', pop: true, wroteDiary: false, save: true };
+      }
+      state.sunLockSlot = sunSlot;
+    } else if (kind === 'feed') {
+      const slotSizeH = 3;
+      const curSlot = state.evolved ? 'evolved_done' : Math.floor(state.elapsedHours / slotSizeH);
+      if (state.diaryLockSlot === curSlot) {
+        if (state.evolved) {
+          msg = '這趟演化旅程的紀念日記已經寫好囉，可以點相簿回顧或展開新島旅程！';
+          toast = '這趟旅程的紀念日記已經寫好囉';
+        } else {
+          const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
+          const remainStr = remainH >= 1 ? `${Math.ceil(remainH)} 小時` : `${Math.max(1, Math.round(remainH * 60))} 分鐘`;
+          msg = `這個時段的小日記已經寫好囉，等約 ${remainStr} 後有新變化再來記吧！`;
+          toast = `本時段已記過日記，約 ${remainStr} 後再寫`;
+        }
+        state.bubble = { icon: '📔', text: msg };
+        return { handled: true, toast, pop: false, wroteDiary: false, save: true };
+      }
+      state.diaryLockSlot = curSlot;
+      const sizePct = Math.round(state.size * 100);
+      msg = state.evolved
+        ? `日記本寫著：今天的我已經是「${sp.finalName}」（體型 ${sizePct}%），真喜歡現在的自己！`
+        : `日記本寫著：陪著${sp.name}度過第 ${Math.floor(state.elapsedHours / 24) + 1} 天，目前體型 ${sizePct}%，靜靜看牠自己適應孤島。`;
+      toast = '已記下一筆孤島日記';
+    } else if (kind === 'rest') {
+      const predNear = simMod.isPredEncounterActiveFor(state);
+      const isStormRescue = stormMod.syncStormStateFor(state);
+      const isPredHunting = (sp.role === 'pred' && !state.evolved && state.encounter && state.encounter.type === 'other');
+      const predMercyNap = isPredHunting && state.food >= 70;
+
+      if (isStormRescue && sp.role === 'pred') {
+        const hiS = simMod.ensurePredPrey(state.hiddenIsland || {}, rng);
+        state.hiddenIsland = hiS;
+        const prey = simMod.pickPredPrey(hiS, true, rng);
+        state.encounter = { type: 'other', id: prey.id, name: prey.name, hoursLeft: 4 };
+        state.mood = 'calm';
+        state.food = clamp(state.food + 10, 10, 100);
+        msMod.addMilestoneFor(
+          state,
+          prey.tier === 'large' ? 'prey_large_first' : 'prey_small_first',
+          `鎖定${prey.tier === 'large' ? '大型' : '小型'}獵物「${prey.name}」`,
+          '在雷雨中奮力鎖定獵物，替自己拚出一線生機！',
+          { spriteKey: SPRITES[`${sp.id}_hunt`] ? `${sp.id}_hunt` : sp.id, weather: 'rain', mood: 'calm' },
+          msDeps
+        );
+        const stillStorm = stormMod.syncStormStateFor(state);
+        const leftN = stormMod.getStormNapsNeededFor(state);
+        if (!stillStorm) {
+          state.encounter = null;
+          if (state.crisis && state.food >= 40) state.crisis = null;
+          msg = `🌧️ 趁雨成功捕獲「${prey.name}」（能量 +10%）！雨勢漸漸停了，${sp.name}終於脫離瀕危，接下來 6 小時進入雨過喘息期！`;
+          toast = '撐過雷雨了！啟動 6 小時喘息緩衝';
+        } else {
+          msg = `⛈️ 暴雨中鎖定「${prey.name}」！${sp.name}振作起來撲擊進食（能量 +10%），再出擊 ${leftN} 次就能穩住了！`;
+          toast = `趁雨出擊 +10%｜再出擊 ${leftN} 次穩住`;
+        }
+      } else if (isStormRescue) {
+        state.mood = predNear ? 'nervous' : 'sleep';
+        state.food = clamp(state.food + 10, 10, 100);
+        const stillStorm = stormMod.syncStormStateFor(state);
+        const leftN = stormMod.getStormNapsNeededFor(state);
+        if (!stillStorm) {
+          if (state.crisis && state.food >= 40) state.crisis = null;
+          msg = `🌧️ 雨勢漸漸小了…${sp.name}靠著你的陪伴撐過了這場雷雨（+10%），接下來 6 小時可以安心喘口氣囉！`;
+          toast = '撐過雷雨了！啟動 6 小時喘息緩衝';
+        } else {
+          msg = `⛈️ 雷雨交加…${sp.name}緊緊貼著你取暖休息（安心度 +10%），再陪睡 ${leftN} 次就能撐過這場風暴！`;
+          toast = `雷雨急救 +10%｜再陪睡 ${leftN} 次穩住`;
+        }
+      } else if (isPredHunting && !predMercyNap) {
+        const preyName = state.encounter.name || '獵物';
+        msg = state.food < 40
+          ? `肚子早就餓扁了，哪有空睡覺！先把眼前的「${preyName}」飽餐一頓再來睡吧。`
+          : `肚子還在抗議呢，先飽餐一頓「${preyName}」再來睡吧！`;
+        state.bubble = { icon: '💤', text: msg };
+        return { handled: true, toast: '能量未滿 70%，先填飽肚子再打盹喔', pop: true, wroteDiary: false, save: true };
+      } else if (predNear) {
+        state.mood = 'nervous';
+        const pn = state.scarePred || (state.encounter && state.encounter.name) || '掠食者';
+        msg = `外面還有「${pn}」在附近巡邏，現在神經緊繃睡不著啦…等安全一點再打盹吧！`;
+        state.bubble = { icon: '💤', text: msg };
+        return { handled: true, toast: '天敵在附近，暫時沒辦法睡覺喔', pop: true, wroteDiary: false, save: true };
+      } else {
+        const slotSizeH = 3;
+        const curSlot = Math.floor(state.elapsedHours / slotSizeH);
+        state.mood = 'sleep';
+        state.weather = 'dusk';
+        const statName = sp.role === 'pred' ? '體力能量' : '自在安心度';
+        if (state.restLockSlot === curSlot) {
+          const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
+          const remainStr = remainH >= 1 ? `${Math.ceil(remainH)} 小時` : `${Math.max(1, Math.round(remainH * 60))} 分鐘`;
+          msg = sp.role === 'pred'
+            ? `牠正蜷著省電保溫 zZ，先別吵醒牠囉（剩餘約 ${Math.ceil(state.conserveHours || 0)} 小時耗能減半）`
+            : `牠正蜷著睡得香甜 zZ，先別吵醒牠囉（約 ${remainStr} 後再來安撫）`;
+          toast = sp.role === 'pred' ? '本時段已啟動省電保溫' : `本時段已打盹過，約 ${remainStr} 後可再 +5%`;
+          state.bubble = { icon: '💤', text: msg };
+          return { handled: true, toast, pop: false, wroteDiary: false, save: true };
+        }
+        state.restLockSlot = curSlot;
+        if (sp.role === 'pred') {
+          state.conserveHours = 4;
+          msg = predMercyNap
+            ? `肚子還挺飽的，今天就放「${state.encounter.name || '獵物'}」一馬，先瞇一下省電保溫吧 zZ（4 小時耗能減半）`
+            : '輕輕蜷成一團進入省電模式 zZ（接下來 4 小時耗能減半，想補充能量記得去聽風聲找獵物！）';
+          toast = '省電保溫啟動：4 小時內耗能減半';
+        } else {
+          const boost = state.crisis ? 10 : 5;
+          state.food = clamp(state.food + boost, 10, 100);
+          if (state.crisis && state.food >= 52) {
+            state.crisis = null;
+            msg = '安靜休息一下、緊繃終於緩解了！危機暫時解除囉 zZ（安心度 +10%）';
+          } else {
+            msg = `輕輕打個哈欠、把身體蜷起來…陪牠一起安靜打個盹吧 zZ（${statName} +${boost}%）`;
+          }
+        }
+      }
+    } else if (kind === 'listen') {
+      if (state.evolved) {
+        state.encounter = { type: 'kin', id: sp.id, name: sp.name, hoursLeft: 10 };
+        state.mood = 'final';
+        msg = `風吹過開滿花的草坡，遠方傳來同類「${sp.name}」的呼喚聲，現在這裡好熱鬧呀！`;
+        if (state.listenLock && state.listenLock.slot === 'evolved_kin') {
+          state.bubble = { icon: '👂', text: msg };
+          return { handled: true, toast: '', pop: true, wroteDiary: false, save: true };
+        }
+        state.listenLock = { slot: 'evolved_kin', type: 'kin', summary: `同類「${sp.name}」也在草坡上熱鬧陪伴` };
+      } else {
+        const slotSizeH = state.mode === 'real' ? 6 : 3;
+        const curSlot = Math.floor(state.elapsedHours / slotSizeH);
+        if (state.listenLock && state.listenLock.slot === curSlot) {
+          const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
+          const remainStr = remainH >= 1 ? `${Math.ceil(remainH)} 小時` : `${Math.max(1, Math.round(remainH * 60))} 分鐘`;
+          msg = `這個時段剛剛才聽過風聲：${state.listenLock.summary}（約 ${remainStr} 後再來聽吧）`;
+          state.bubble = { icon: '👂', text: msg };
+          return { handled: true, toast: `本時段已觀察，約 ${remainStr} 後更新`, pop: false, wroteDiary: false, save: true };
+        }
+        if (!state.hiddenIsland) {
+          state.hiddenIsland = simMod.buildHiddenIsland(sp.id, opts.done || [], opts.coexDone || [], COEX_META, rng);
+        }
+        const hi = state.hiddenIsland;
+        const prog = state.elapsedHours / state.targetHours;
+        const r = rng();
+        let lockType = 'other';
+        let lockSummary = '';
+        if (prog >= 0.48 && r < 0.55) {
+          simMod.clearPredScareFor(state);
+          state.encounter = { type: 'kin', id: sp.id, name: sp.name, hoursLeft: 8 };
+          state.food = clamp(state.food + 10, 15, 100);
+          state.mood = 'calm';
+          state.weather = 'sun';
+          lockType = 'kin';
+          lockSummary = `附近是同類「${sp.name}」`;
+          msg = `仔細一聽…草坡另一頭傳來好熟悉的腳步聲！原來是同類「${sp.name}」夥伴耶！`;
+        } else if (hi.predId && !hi.predExtinct && r < 0.72) {
+          hi.predSeen = true;
+          state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 3 };
+          state.scarePred = hi.predName;
+          state.scareLeftHours = 3;
+          state.food = clamp(state.food - Math.max(5, 12 + (dlgMod.ensureTraitFor(state, rng).scareDelta || 0)), 15, 100);
+          stormMod.syncStormStateFor(state);
+          state.scareCount = (state.scareCount || 0) + 1;
+          state.mood = 'nervous';
+          state.weather = 'rain';
+          const rxL = dlgMod.getPredReaction(sp, state.size, hi.predName, 'first');
+          lockType = 'pred';
+          lockSummary = rxL.lock;
+          msg = rxL.text;
+        } else {
+          simMod.clearPredScareFor(state);
+          if (sp.role === 'pred') {
+            const prey = simMod.pickPredPrey(hi, true, rng);
+            state.encounter = { type: 'other', id: prey.id, name: prey.name, hoursLeft: 6 };
+            state.mood = 'calm';
+            state.weather = 'sun';
+            lockType = 'other';
+            lockSummary = `鎖定獵物「${prey.name}」出沒，準備捕獵！`;
+            msg = `風裡傳來「${prey.name}」的氣味！${sp.name}瞬間豎耳壓低身體——生存有保障囉！`;
+          } else {
+            hi.neighborSeen = true;
+            state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 6 };
+            state.mood = 'calm';
+            state.weather = 'sun';
+            lockType = 'other';
+            lockSummary = `遠處只有「${hi.neighborName}」安靜活動`;
+            msg = `撥開草葉偷看了一下，遠處好像有一隻「${hi.neighborName}」也在安靜生活呢。`;
+          }
+        }
+        state.listenLock = { slot: curSlot, type: lockType, summary: lockSummary };
+        if (lockType === 'pred') {
+          msMod.addMilestoneFor(state, 'pred_first', `初遇天敵「${hi.predName}」`, msg, { spriteKey: msMod.alertSpriteFor(sp, SPRITES), weather: 'rain', mood: 'nervous' }, msDeps);
+        } else if (lockType === 'other') {
+          if (sp.role === 'pred') {
+            const pId = (state.encounter && state.encounter.id) || hi.neighborId;
+            const pName = (state.encounter && state.encounter.name) || hi.neighborName;
+            const pTier = (pId === hi.largePreyId || specOf(pId).role === 'large') ? 'large' : 'small';
+            msMod.addMilestoneFor(state, pTier === 'large' ? 'prey_large_first' : 'prey_small_first', `鎖定${pTier === 'large' ? '大型' : '小型'}獵物「${pName}」`, msg, { spriteKey: SPRITES[`${sp.id}_hunt`] ? `${sp.id}_hunt` : sp.id, weather: 'sun', mood: 'calm' }, msDeps);
+          } else {
+            msMod.addMilestoneFor(state, 'neighbor_first', `發現鄰居「${hi.neighborName}」`, msg, { spriteKey: msMod.calmSpriteFor(sp, state.size, SPRITES), weather: 'sun', mood: 'calm' }, msDeps);
+          }
+        } else if (lockType === 'kin') {
+          msMod.addMilestoneFor(state, 'kin_first', `遇見同類「${sp.name}」`, msg, { spriteKey: msMod.calmSpriteFor(sp, state.size, SPRITES), weather: 'dusk', mood: 'calm' }, msDeps);
+        }
+      }
+    } else {
+      return { handled: false, toast: '', pop: false, wroteDiary: false, save: false };
+    }
+
+    state.bubble = { icon: kind === 'sun' ? '👀' : kind === 'feed' ? '📔' : kind === 'rest' ? '💤' : '👂', text: msg };
+    const wroteDiary = simMod.addDiaryTo(state, msg, state.mood === 'nervous' ? 'scare' : 'normal');
+    return { handled: true, toast, pop: true, wroteDiary, save: true };
+  }
+
+  const exp = { applyInteraction };
+  if (typeof module !== 'undefined' && module.exports) module.exports = exp;
+  if (root) {
+    root.IslandDiary = root.IslandDiary || {};
+    Object.assign(root.IslandDiary, exp);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/ui/dom-utils.js === */
+/* UI Utilities: HTML Escaping (XSS Guard), Toast & Lazy CG Art Loader */
+(function (root) {
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  let cgLoadPromise = null;
+
+  function isCgArtLoaded() {
+    const art = root && root.ISLAND_ART;
+    return Boolean(art && art.CGS && art.COEX_CGS && art.REAL_CGS);
+  }
+
+  function ensureCgArtLoaded() {
+    if (isCgArtLoaded()) return Promise.resolve(root.ISLAND_ART);
+    if (typeof document === 'undefined') return Promise.resolve(root.ISLAND_ART || {});
+    if (cgLoadPromise) return cgLoadPromise;
+
+    cgLoadPromise = new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = './assets/cgs-data.js';
+      script.async = true;
+      script.onload = () => resolve(root.ISLAND_ART || {});
+      script.onerror = () => {
+        cgLoadPromise = null;
+        resolve(root.ISLAND_ART || {});
+      };
+      document.head.appendChild(script);
+    });
+    return cgLoadPromise;
+  }
+
+  function scheduleCgPreload() {
+    if (typeof window === 'undefined' || isCgArtLoaded()) return;
+    const trigger = () => { ensureCgArtLoaded(); };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(trigger, { timeout: 2500 });
+    } else {
+      setTimeout(trigger, 1200);
+    }
+  }
+
+  function setCgFieldNote(text, label = '📖 真實生態檔案') {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('cgFieldNote');
+    if (!el) return;
+    if (!text) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    el.innerHTML = `<strong>${escapeHtml(label)}</strong>${escapeHtml(text)}`;
+    el.classList.remove('hidden');
+  }
+
+  function showToast(msg) {
+    if (typeof document === 'undefined') return;
+    const toastEl = document.getElementById('toast');
+    if (!toastEl) return;
+    toastEl.textContent = String(msg || '');
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  const exp = {
+    escapeHtml,
+    isCgArtLoaded,
+    ensureCgArtLoaded,
+    scheduleCgPreload,
+    setCgFieldNote,
+    showToast
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = exp;
+  if (root) {
+    root.IslandDiary = root.IslandDiary || {};
+    Object.assign(root.IslandDiary, exp);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/ui/modals.js === */
+/* CG Ending Modals, Island Silhouette Modal & Evolution Time-Lapse Recap */
+(function (root) {
+  function createModalsController(ctx) {
+    const D = root.IslandDiary || {};
+    const {
+      REAL_META,
+      COEX_META,
+      SOLO_FIELD_NOTES,
+      COEX_FIELD_NOTES,
+      REAL_FIELD_NOTES,
+      specOf,
+      canHideInBush,
+      loadDone,
+      loadCoexDone,
+      loadRealLog,
+      clamp,
+      ensurePredPrey,
+      escapeHtml,
+      ensureCgArtLoaded,
+      setCgFieldNote,
+      showToast
+    } = D;
+
+    const cgModal = document.getElementById('cgModal');
+    const cgBadge = document.getElementById('cgBadge');
+    const cgImg = document.getElementById('cgImg');
+    const cgTitle = document.getElementById('cgTitle');
+    const cgDesc = document.getElementById('cgDesc');
+    const cgStats = document.getElementById('cgStats');
+    const btnCgKeep = document.getElementById('btnCgKeep');
+    const btnCgNext = document.getElementById('btnCgNext');
+
+    const islandModal = document.getElementById('islandModal');
+    const btnCloseIsland = document.getElementById('btnCloseIsland');
+    const islandResList = document.getElementById('islandResList');
+
+    const recapModal = document.getElementById('recapModal');
+    const btnCloseRecap = document.getElementById('btnCloseRecap');
+    const recapDots = document.getElementById('recapDots');
+    const recapStage = document.getElementById('recapStage');
+    const recapDayPill = document.getElementById('recapDayPill');
+    const recapSizePill = document.getElementById('recapSizePill');
+    const recapPet = document.getElementById('recapPet');
+    const recapCapTitle = document.getElementById('recapCapTitle');
+    const recapCapNote = document.getElementById('recapCapNote');
+    const btnRecapPrev = document.getElementById('btnRecapPrev');
+    const btnRecapPlay = document.getElementById('btnRecapPlay');
+    const btnRecapNext = document.getElementById('btnRecapNext');
+    const btnOpenRecap = document.getElementById('btnOpenRecap');
+    const btnCgRecap = document.getElementById('btnCgRecap');
+
+    let recapIdx = 0;
+    let recapPlaying = true;
+    let recapTimer = null;
+
+    function getSprites() {
+      return (root.ISLAND_ART && root.ISLAND_ART.SPRITES) || {};
+    }
+
+    function computeJourneyStamp(isCoex = false) {
+      if (isCoex) return '🌈 溫柔共存';
+      const state = ctx.getState();
+      const avg = (state && state.foodSamples) ? (state.foodSum / state.foodSamples) : 72;
+      const scares = (state && state.scareCount) ? state.scareCount : 0;
+      if (scares >= 2 || avg < 62) return '🌧️ 勇敢小冒險家';
+      if (avg >= 78) return '☀️ 悠哉島主';
+      return '🌿 靜謐旅人';
+    }
+
+    function openCgModal(sp, isEnding = true) {
+      const state = ctx.getState();
+      cgBadge.className = 'badge-gold';
+      cgBadge.textContent = isEnding ? '🏆 演化成就達成' : '🖼️ 珍藏演化 CG';
+      cgImg.src = (root.ISLAND_ART && root.ISLAND_ART.CGS && root.ISLAND_ART.CGS[sp.id]) || '';
+      cgTitle.textContent = `${sp.finalName}｜${sp.cgTitle}`;
+      cgDesc.textContent = sp.cgTitle + '——' + (sp.role === 'large'
+        ? '在資源有限的孤島上，溫柔縮小體型成了最聰明的生存解答。'
+        : '遠離天敵壓力後，牠終於能放鬆長大、成為這座島的守護者。');
+      setCgFieldNote(SOLO_FIELD_NOTES[sp.id] || sp.real, '📖 真實生態檔案');
+      const hrs = state && state.id === sp.id ? Math.round(state.elapsedHours) : '—';
+      const sPct = state && state.id === sp.id ? Math.round(state.size * 100) + '%' : '—';
+      const tr = ctx.ensureTrait();
+      cgStats.innerHTML = isEnding
+        ? `<span class="stat-pill">陪伴 ${hrs} 小時</span><span class="stat-pill">最終體型 ${sPct}</span><span class="stat-pill">${escapeHtml(tr.icon)} ${escapeHtml(tr.name)}</span><span class="stat-pill">${escapeHtml(computeJourneyStamp(false))}</span><span class="stat-pill">成就 ${loadDone().length}/8</span>`
+        : '<span class="stat-pill">專屬華麗版 CG</span>';
+      btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
+      btnCgNext.classList.toggle('hidden', !isEnding);
+      cgModal.classList.add('open');
+      ensureCgArtLoaded().then((art) => {
+        if (art && art.CGS && art.CGS[sp.id]) cgImg.src = art.CGS[sp.id];
+      });
+    }
+
+    function openCoexCgModal(coexKey, isEnding = true) {
+      const meta = COEX_META[coexKey];
+      if (!meta) return;
+      const state = ctx.getState();
+      cgBadge.className = 'badge-gold';
+      cgBadge.textContent = isEnding ? '🤝 和平共存隱藏結局' : '🖼️ 珍藏雙人共存 CG';
+      cgImg.src = (root.ISLAND_ART && root.ISLAND_ART.COEX_CGS && root.ISLAND_ART.COEX_CGS[coexKey]) || '';
+      cgTitle.textContent = `${meta.pair}｜${meta.title}`;
+      cgDesc.textContent = meta.desc;
+      setCgFieldNote(COEX_FIELD_NOTES[coexKey] || '', '📖 真實生態檔案｜共生與棲位分化');
+      const hrs = state ? Math.round(state.elapsedHours) : '—';
+      const sPct = state ? Math.round(state.size * 100) + '%' : '—';
+      const tr = ctx.ensureTrait();
+      cgStats.innerHTML = isEnding
+        ? `<span class="stat-pill">共存 ${hrs} 小時</span><span class="stat-pill">${escapeHtml(tr.icon)} ${escapeHtml(tr.name)}</span><span class="stat-pill">${escapeHtml(computeJourneyStamp(true))}</span><span class="stat-pill">體型 ${sPct}（溫和分享）</span><span class="stat-pill">總 CG ${loadDone().length + loadCoexDone().length}/14</span>`
+        : '<span class="stat-pill">專屬雙人共存 CG</span>';
+      btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
+      btnCgNext.classList.toggle('hidden', !isEnding);
+      cgModal.classList.add('open');
+      ensureCgArtLoaded().then((art) => {
+        if (art && art.COEX_CGS && art.COEX_CGS[coexKey]) cgImg.src = art.COEX_CGS[coexKey];
+      });
+    }
+
+    function openRealCgModal(key, isEnding = true) {
+      const meta = REAL_META[key];
+      if (!meta) return;
+      const state = ctx.getState();
+      cgBadge.className = 'badge-gold' + (meta.kind === 'be' ? ' be' : meta.kind === 'silent' ? ' silent' : '');
+      cgBadge.textContent = meta.badge;
+      cgImg.src = (root.ISLAND_ART && root.ISLAND_ART.REAL_CGS && root.ISLAND_ART.REAL_CGS[key]) || '';
+      cgTitle.textContent = meta.title;
+      cgDesc.textContent = meta.desc;
+      setCgFieldNote(
+        REAL_FIELD_NOTES[key] || '',
+        meta.kind === 'silent'
+          ? '📖 真實生態檔案｜滅絕瀑布效應'
+          : meta.kind === 'be'
+            ? '📖 真實生態檔案｜為何會退場？'
+            : '📖 真實生態檔案｜孤島掠食者'
+      );
+      const hrs = state ? Math.round(state.elapsedHours) : '—';
+      const logCount = loadRealLog().unlocked.length;
+      const tr = ctx.ensureTrait();
+      cgStats.innerHTML = isEnding
+        ? `<span class="stat-pill">歷時 ${hrs} 小時</span><span class="stat-pill">${escapeHtml(tr.icon)} ${escapeHtml(tr.name)}</span><span class="stat-pill">${meta.kind === 'pred_he' ? '🏆 奇蹟存活' : meta.kind === 'silent' ? '🌑 隱藏結局' : '🍃 下輪保底啟動'}</span><span class="stat-pill">生態手記 ${logCount}/7</span>`
+        : '<span class="stat-pill">真實生態手記 CG</span>';
+      btnCgKeep.textContent = isEnding ? '💾 收錄到手記' : '關閉';
+      btnCgNext.classList.toggle('hidden', !isEnding);
+      cgModal.classList.add('open');
+      ensureCgArtLoaded().then((art) => {
+        if (art && art.REAL_CGS && art.REAL_CGS[key]) cgImg.src = art.REAL_CGS[key];
+      });
+    }
+
+    function openIslandModal() {
+      const state = ctx.getState();
+      if (!state) return;
+      const SPRITES = getSprites();
+      const sp = specOf(state.id);
+      const hi = state.hiddenIsland || {};
+      const nSpec = hi.neighborId ? specOf(hi.neighborId) : null;
+      const safePredName = escapeHtml(hi.predName || '掠食者');
+      const predRow = !hi.predId
+        ? '<div class="island-res-row"><div class="island-res-q">🌿</div><div class="island-res-info">沒有掠食者<small>這座島非常安靜安全</small></div></div>'
+        : hi.predExtinct
+          ? `<div class="island-res-row"><img src="${SPRITES[hi.predId] || ''}" alt="${safePredName}" style="opacity:0.4; filter:grayscale(1);"/><div class="island-res-info">${safePredName}（已離開）<small>因 1/10 法則能量攝取不足而滅絕／退場</small></div></div>`
+          : hi.predSeen
+            ? `<div class="island-res-row"><img src="${SPRITES[hi.predId] || ''}" alt="${safePredName}"/><div class="island-res-info">⚠️ ${safePredName}<small>${canHideInBush(sp, state.size) ? '正在島上巡邏中，遇到記得躲起來！' : '正在島上巡邏中，保持警戒拉開距離！'}</small></div></div>`
+            : '<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">未知的氣息<small>多聽風聲或隨時間經過才會發現</small></div></div>';
+
+      const modalProg = clamp(state.elapsedHours / Math.max(1, state.targetHours), 0, 1);
+      const heroPredActive = (sp.role === 'pred' && !(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent')));
+      const modalPredAlive = Boolean((hi.predId && !hi.predExtinct && !state.evolved) || heroPredActive);
+      let nKey = nSpec ? nSpec.id : '';
+      let nTitle = nSpec ? nSpec.name : '';
+      let nSub = '島上的另一個住民';
+      if (nSpec) {
+        if (nSpec.role === 'large') {
+          if ((modalProg >= 0.65 || state.evolved) && SPRITES[`${nSpec.id}_dwarf`]) {
+            nKey = `${nSpec.id}_dwarf`;
+            nTitle = nSpec.finalName;
+            nSub = state.evolved ? '已適應孤島、完成迷你化' : '正跟著孤島節奏悄悄縮小中';
+          }
+        } else {
+          const isDualSmall = (sp.role === 'small');
+          if (isDualSmall && (!hi.predId || hi.predExtinct)) {
+            nSub = '同為小型動物：會和平分享資源（雙人共存路線）';
+          } else if (heroPredActive) {
+            nSub = `受掠食者「${sp.name}」壓力抑制，維持普通體型`;
+          } else if (!modalPredAlive && (modalProg >= 0.55 || state.evolved) && SPRITES[`${nSpec.id}_giant`]) {
+            nKey = `${nSpec.id}_giant`;
+            nTitle = nSpec.finalName;
+            nSub = state.evolved ? '已適應孤島、完成巨型化' : '沒有天敵壓力後也開始長大了';
+          }
+        }
+      }
+      const neighRow = hi.neighborSeen && nSpec
+        ? `<div class="island-res-row"><img src="${SPRITES[nKey] || ''}" alt="${escapeHtml(nTitle)}"/><div class="island-res-info">${escapeHtml(nTitle)}<small>${escapeHtml(nSub)}</small></div></div>`
+        : '<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">神秘鄰居<small>主角還沒親眼看過牠呢</small></div></div>';
+
+      const isBeOrSilentEnd = Boolean(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent'));
+      const heroLabel = isBeOrSilentEnd
+        ? `${sp.name}（已收錄留白手記）`
+        : (state.evolved ? sp.finalName : sp.name);
+
+      if (sp.role === 'pred') {
+        ensurePredPrey(hi);
+        const sP = specOf(hi.smallPreyId);
+        const lP = specOf(hi.largePreyId);
+        const smallRow = hi.smallPreySeen
+          ? `<div class="island-res-row"><img src="${SPRITES[sP.id] || ''}" alt="${escapeHtml(sP.name)}"/><div class="island-res-info">🎯 小型獵物：${escapeHtml(sP.name)}<small>${heroPredActive ? '受掠食壓力抑制，維持普通體型' : '已暫無天敵威脅'}</small></div></div>`
+          : '<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">未知小型獵物<small>多聽風聲或隨時間巡視草叢就會發現</small></div></div>';
+        const lKey = (modalProg >= 0.65 && SPRITES[`${lP.id}_dwarf`]) ? `${lP.id}_dwarf` : lP.id;
+        const largeRow = hi.largePreySeen
+          ? `<div class="island-res-row"><img src="${SPRITES[lKey] || ''}" alt="${escapeHtml(lP.name)}"/><div class="island-res-info">🎯 大型獵物：${escapeHtml(modalProg >= 0.65 ? lP.finalName : lP.name)}<small>體型較大，是這座孤島穩定的能量來源</small></div></div>`
+          : '<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">未知大型獵物<small>繼續巡視草坡與海風，說不定能遇見</small></div></div>';
+        islandResList.innerHTML = `
+          <div class="island-res-row"><img src="${SPRITES[ctx.resolveSpriteKey()] || ''}" alt="${escapeHtml(sp.name)}"/><div class="island-res-info">⭐ ${escapeHtml(heroLabel)}（你・掠食者）<small>目前體型 ${Math.round(state.size * 100)}%｜飽足與能量 ${state.food}%</small></div></div>
+          ${smallRow}
+          ${largeRow}
+        `;
+      } else {
+        islandResList.innerHTML = `
+          <div class="island-res-row"><img src="${SPRITES[ctx.resolveSpriteKey()] || ''}" alt="${escapeHtml(sp.name)}"/><div class="island-res-info">⭐ ${escapeHtml(heroLabel)}（你）<small>目前體型 ${Math.round(state.size * 100)}%｜自在安心度 ${state.food}%</small></div></div>
+          ${neighRow}
+          ${predRow}
+        `;
+      }
+      islandModal.classList.add('open');
+    }
+
+    function renderRecapFrame() {
+      const state = ctx.getState();
+      if (!state) return;
+      const SPRITES = getSprites();
+      const sp = specOf(state.id);
+      const list = ctx.ensureMilestones();
+      if (!list.length) return;
+      recapIdx = clamp(recapIdx, 0, list.length - 1);
+      const m = list[recapIdx];
+      recapDayPill.textContent = `第 ${m.day} 天・${Math.round(m.h)}h`;
+      recapSizePill.textContent = `體型 ${Math.round(m.size * 100)}%`;
+      recapCapTitle.textContent = m.title;
+      recapCapNote.textContent = m.note;
+      recapStage.className = 'recap-stage ' + ((m.kind === 'evolved' && m.weather !== 'dusk') ? 'final' : (m.weather === 'rain' ? 'rain' : (m.weather === 'dusk' ? 'dusk' : '')));
+      recapPet.src = SPRITES[m.spriteKey] || SPRITES[sp.id] || '';
+      const basePx = sp.role === 'pred' ? 110 : sp.role === 'large' ? 116 : 58;
+      const px = Math.round(clamp(basePx * m.size, 52, 138));
+      recapPet.style.width = `${px}px`;
+      recapPet.style.height = `${px}px`;
+      recapPet.classList.toggle('hiding', m.kind === 'pred_first' && canHideInBush(sp, m.size));
+      const isRecapBeEnd = (m.kind === 'evolved') && (
+        (state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent')) ||
+        (m.weather === 'dusk' && m.mood === 'sleep')
+      );
+      recapPet.style.opacity = isRecapBeEnd ? '0' : '1';
+      recapPet.classList.toggle('eagle-air', !isRecapBeEnd && m.spriteKey === 'eagle_hunt');
+      recapDots.innerHTML = list.map((_, i) =>
+        `<button type="button" class="recap-dot ${i === recapIdx ? 'active' : ''}" data-ri="${i}" aria-label="第 ${i + 1} 幕"></button>`
+      ).join('');
+      recapDots.querySelectorAll('.recap-dot').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          recapIdx = Number(btn.dataset.ri);
+          renderRecapFrame();
+        });
+      });
+      btnRecapPlay.textContent = recapPlaying ? '⏸ 暫停' : '▶ 播放';
+    }
+
+    function stopRecapTimer() {
+      if (recapTimer) { clearInterval(recapTimer); recapTimer = null; }
+    }
+
+    function startRecapTimer() {
+      stopRecapTimer();
+      recapTimer = setInterval(() => {
+        const state = ctx.getState();
+        if (!recapPlaying || !state) return;
+        const list = ctx.ensureMilestones();
+        if (recapIdx < list.length - 1) {
+          recapIdx += 1;
+          renderRecapFrame();
+        } else {
+          recapPlaying = false;
+          stopRecapTimer();
+          btnRecapPlay.textContent = '↻ 重播';
+        }
+      }, 2300);
+    }
+
+    function openRecapModal() {
+      const state = ctx.getState();
+      if (!state) return;
+      ctx.ensureMilestones();
+      recapIdx = 0;
+      recapPlaying = true;
+      recapModal.classList.add('open');
+      renderRecapFrame();
+      startRecapTimer();
+    }
+
+    function bindEvents() {
+      btnCloseIsland.addEventListener('click', () => islandModal.classList.remove('open'));
+      islandModal.addEventListener('click', (e) => { if (e.target === islandModal) islandModal.classList.remove('open'); });
+      btnOpenRecap.addEventListener('click', openRecapModal);
+      btnCgRecap.addEventListener('click', openRecapModal);
+      btnCloseRecap.addEventListener('click', () => { stopRecapTimer(); recapModal.classList.remove('open'); });
+      recapModal.addEventListener('click', (e) => { if (e.target === recapModal) { stopRecapTimer(); recapModal.classList.remove('open'); } });
+      btnRecapPrev.addEventListener('click', () => {
+        recapPlaying = false; stopRecapTimer();
+        recapIdx = Math.max(0, recapIdx - 1);
+        renderRecapFrame();
+      });
+      btnRecapNext.addEventListener('click', () => {
+        const list = ctx.ensureMilestones();
+        recapPlaying = false; stopRecapTimer();
+        recapIdx = Math.min(list.length - 1, recapIdx + 1);
+        renderRecapFrame();
+      });
+      btnRecapPlay.addEventListener('click', () => {
+        const list = ctx.ensureMilestones();
+        if (!recapPlaying && recapIdx >= list.length - 1) recapIdx = 0;
+        recapPlaying = !recapPlaying;
+        renderRecapFrame();
+        if (recapPlaying) startRecapTimer(); else stopRecapTimer();
+      });
+      btnCgKeep.addEventListener('click', () => {
+        cgModal.classList.remove('open');
+        showToast('已收藏到右上角 CG 相簿囉！');
+      });
+      btnCgNext.addEventListener('click', () => {
+        cgModal.classList.remove('open');
+        const state = ctx.getState();
+        if (state && state.mode) ctx.setGameMode(state.mode);
+        ctx.setSelectedId(null);
+        ctx.startPet();
+      });
+    }
+
+    return {
+      openCgModal,
+      openCoexCgModal,
+      openRealCgModal,
+      openIslandModal,
+      openRecapModal,
+      renderRecapFrame,
+      stopRecapTimer,
+      bindEvents
+    };
+  }
+
+  const exp = { createModalsController };
+  if (typeof module !== 'undefined' && module.exports) module.exports = exp;
+  if (root) {
+    root.IslandDiary = root.IslandDiary || {};
+    Object.assign(root.IslandDiary, exp);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/ui/backup-ui.js === */
+/* Album Modal + P0 Backup Code & .json File Export / Import Controller */
+(function (root) {
+  function createBackupAlbumController(ctx, modals) {
+    const D = root.IslandDiary || {};
+    const {
+      SPECIES,
+      REAL_META,
+      COEX_META,
+      specOf,
+      loadDone,
+      loadCoexDone,
+      loadRealLog,
+      loadPetState,
+      exportBackupCode,
+      exportBackupJson,
+      parseBackupCode,
+      importBackupCode,
+      escapeHtml,
+      ensureCgArtLoaded,
+      showToast
+    } = D;
+
+    const albumModal = document.getElementById('albumModal');
+    const albumGrid = document.getElementById('albumGrid');
+    const btnCloseAlbum = document.getElementById('btnCloseAlbum');
+    const soloAlbumTitle = document.getElementById('soloAlbumTitle');
+    const coexAlbumTitle = document.getElementById('coexAlbumTitle');
+    const coexAlbumGrid = document.getElementById('coexAlbumGrid');
+    const realAlbumTitle = document.getElementById('realAlbumTitle');
+    const realAlbumGrid = document.getElementById('realAlbumGrid');
+
+    const btnExportBackup = document.getElementById('btnExportBackup');
+    const btnToggleImport = document.getElementById('btnToggleImport');
+    const btnDownloadBackupJson = document.getElementById('btnDownloadBackupJson');
+    const btnUploadBackupJson = document.getElementById('btnUploadBackupJson');
+    const backupFileInput = document.getElementById('backupFileInput');
+    const exportBackupPanel = document.getElementById('exportBackupPanel');
+    const exportBackupText = document.getElementById('exportBackupText');
+    const exportBackupStatus = document.getElementById('exportBackupStatus');
+    const importBackupPanel = document.getElementById('importBackupPanel');
+    const importBackupText = document.getElementById('importBackupText');
+    const btnPreviewImport = document.getElementById('btnPreviewImport');
+    const btnCancelImport = document.getElementById('btnCancelImport');
+    const importBackupPreview = document.getElementById('importBackupPreview');
+    const btnConfirmImport = document.getElementById('btnConfirmImport');
+    const importBackupStatus = document.getElementById('importBackupStatus');
+
+    let pendingImportCode = null;
+
+    function resetBackupUi() {
+      pendingImportCode = null;
+      if (exportBackupPanel) exportBackupPanel.classList.add('hidden');
+      if (exportBackupStatus) { exportBackupStatus.classList.add('hidden'); exportBackupStatus.textContent = ''; }
+      if (importBackupPanel) importBackupPanel.classList.add('hidden');
+      if (importBackupText) importBackupText.value = '';
+      if (importBackupPreview) { importBackupPreview.classList.add('hidden'); importBackupPreview.innerHTML = ''; }
+      if (btnConfirmImport) btnConfirmImport.classList.add('hidden');
+      if (importBackupStatus) { importBackupStatus.classList.add('hidden'); importBackupStatus.textContent = ''; }
+      if (backupFileInput) backupFileInput.value = '';
+    }
+
+    function renderAlbumGrids() {
+      const ART = root.ISLAND_ART || {};
+      const CGS = ART.CGS || {};
+      const COEX_CGS = ART.COEX_CGS || {};
+      const REAL_CGS = ART.REAL_CGS || {};
+
+      const done = loadDone();
+      albumGrid.innerHTML = SPECIES.map((s) => {
+        const ok = done.includes(s.id);
+        return ok
+          ? `<div class="album-card" data-cid="${escapeHtml(s.id)}"><img src="${CGS[s.id] || ''}" alt="${escapeHtml(s.finalName)}"/><div class="album-name">${escapeHtml(s.finalName)}</div><div class="album-sub">${escapeHtml(s.cgTitle)}</div></div>`
+          : `<div class="album-card locked"><div class="album-lock">🔒</div><div class="album-name">${escapeHtml(s.name)}（未解鎖）</div><div class="album-sub">陪伴完成演化後解鎖</div></div>`;
+      }).join('');
+      albumGrid.querySelectorAll('.album-card[data-cid]').forEach((el) => {
+        el.addEventListener('click', () => {
+          albumModal.classList.remove('open');
+          modals.openCgModal(specOf(el.dataset.cid), false);
+        });
+      });
+
+      const cDone = loadCoexDone();
+      soloAlbumTitle.textContent = `✨ 單主角華麗 CG（${done.length}/8）`;
+      coexAlbumTitle.textContent = `🤝 和平共存雙人 CG（${cDone.length}/6）`;
+      coexAlbumGrid.innerHTML = Object.keys(COEX_META).map((k) => {
+        const m = COEX_META[k];
+        return cDone.includes(k)
+          ? `<div class="album-card" data-coex="${escapeHtml(k)}"><img src="${COEX_CGS[k] || ''}" alt="${escapeHtml(m.pair)}"/><div class="album-name">${escapeHtml(m.pair)}</div><div class="album-sub">${escapeHtml(m.title)}</div></div>`
+          : `<div class="album-card locked"><div class="album-lock">🤝</div><div class="album-name">${escapeHtml(m.pair)}</div><div class="album-sub">兩種小型無天敵共存解鎖</div></div>`;
+      }).join('');
+      coexAlbumGrid.querySelectorAll('.album-card[data-coex]').forEach((el) => {
+        el.addEventListener('click', () => {
+          albumModal.classList.remove('open');
+          modals.openCoexCgModal(el.dataset.coex, false);
+        });
+      });
+
+      const rLog = loadRealLog();
+      realAlbumTitle.textContent = `🦴 真實生態手記 CG（${rLog.unlocked.length}/7）`;
+      const realOrder = ['fox', 'wolf', 'eagle', 'be_large', 'be_small', 'be_pred', 'silent_island'];
+      realAlbumGrid.innerHTML = realOrder.map((k) => {
+        const m = REAL_META[k];
+        return rLog.unlocked.includes(k)
+          ? `<div class="album-card" data-real="${escapeHtml(k)}"><img src="${REAL_CGS[k] || ''}" alt="${escapeHtml(m.title)}"/><div class="album-name">${escapeHtml(m.title)}</div><div class="album-sub">${m.kind === 'pred_he' ? '奇蹟存活' : m.kind === 'silent' ? '隱藏結局' : '退場手記'}</div></div>`
+          : `<div class="album-card locked"><div class="album-lock">${m.kind === 'silent' ? '🌑' : m.kind === 'be' ? '🍃' : '🦊'}</div><div class="album-name">${escapeHtml(m.kind === 'pred_he' ? m.title.split('｜')[0] : '未解鎖')}</div><div class="album-sub">${m.kind === 'silent' ? '食物鏈崩潰隱藏結局' : m.kind === 'be' ? '真實生態退場收錄' : '真實生態存活解鎖'}</div></div>`;
+      }).join('');
+      realAlbumGrid.querySelectorAll('.album-card[data-real]').forEach((el) => {
+        el.addEventListener('click', () => {
+          albumModal.classList.remove('open');
+          modals.openRealCgModal(el.dataset.real, false);
+        });
+      });
+    }
+
+    function openAlbum() {
+      resetBackupUi();
+      renderAlbumGrids();
+      albumModal.classList.add('open');
+      ensureCgArtLoaded().then(() => {
+        if (albumModal.classList.contains('open')) renderAlbumGrids();
+      });
+    }
+
+    function previewBackupRaw(raw) {
+      const res = parseBackupCode(raw);
+      if (!res.ok) {
+        pendingImportCode = null;
+        importBackupPreview.classList.add('hidden');
+        btnConfirmImport.classList.add('hidden');
+        importBackupStatus.className = 'backup-status err';
+        importBackupStatus.textContent = `⚠️ ${res.error}`;
+        importBackupStatus.classList.remove('hidden');
+        return;
+      }
+      pendingImportCode = raw;
+      const s = res.summary;
+      const activeSp = s.hasActivePet ? specOf(s.activePetId) : null;
+      const petLine = activeSp
+        ? `進行中主角：<b>${escapeHtml(activeSp.name)}</b>（${s.activePetMode === 'real' ? '真實生態' : '童話模式'}・已陪伴 ${s.activePetHours}h）`
+        : '進行中主角：無（將回到選角頁）';
+      importBackupPreview.innerHTML = [
+        '<strong>🔎 備份驗證成功！將還原以下紀錄：</strong>',
+        `・CG 相簿：單主角 <b>${s.soloCount}/8</b>｜共存 <b>${s.coexCount}/6</b>｜真實生態 <b>${s.realCount}/7</b>（共 ${s.totalCg}/21）`,
+        `・${petLine}`,
+        `・豐年保底狀態：${s.pityActive ? '已啟動' : '未啟動'}`
+      ].join('<br/>');
+      importBackupPreview.classList.remove('hidden');
+      btnConfirmImport.classList.remove('hidden');
+      importBackupStatus.classList.add('hidden');
+    }
+
+    function bindEvents() {
+      btnCloseAlbum.addEventListener('click', () => albumModal.classList.remove('open'));
+      albumModal.addEventListener('click', (e) => { if (e.target === albumModal) albumModal.classList.remove('open'); });
+
+      if (btnExportBackup) {
+        btnExportBackup.addEventListener('click', async () => {
+          if (importBackupPanel) importBackupPanel.classList.add('hidden');
+          const { code, summary } = exportBackupCode();
+          exportBackupPanel.classList.remove('hidden');
+          exportBackupText.value = code;
+          let copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(code);
+              copied = true;
+            }
+          } catch (e) {
+            copied = false;
+          }
+          if (!copied) {
+            try {
+              exportBackupText.focus();
+              exportBackupText.select();
+              copied = document.execCommand && document.execCommand('copy');
+            } catch (e) {
+              copied = false;
+            }
+          }
+          exportBackupStatus.className = 'backup-status ok';
+          exportBackupStatus.textContent = copied
+            ? `✅ 已複製完整備份碼！（內含 ${summary.totalCg}/21 張 CG${summary.hasActivePet ? '＋進行中主角' : ''}，請貼到備忘錄妥善保存）`
+            : `📋 已產生完整備份碼（內含 ${summary.totalCg}/21 張 CG），請長按上方文字框全選複製保存！`;
+          exportBackupStatus.classList.remove('hidden');
+          showToast(copied ? '已一鍵複製存檔備份碼！' : '已產生備份碼，請複製保存');
+        });
+      }
+
+      if (btnDownloadBackupJson) {
+        btnDownloadBackupJson.addEventListener('click', () => {
+          const { filename, json, summary } = exportBackupJson();
+          const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`已下載備份檔（含 ${summary.totalCg}/21 張 CG）`);
+        });
+      }
+
+      if (btnUploadBackupJson && backupFileInput) {
+        btnUploadBackupJson.addEventListener('click', () => {
+          if (exportBackupPanel) exportBackupPanel.classList.add('hidden');
+          importBackupPanel.classList.remove('hidden');
+          backupFileInput.value = '';
+          backupFileInput.click();
+        });
+        backupFileInput.addEventListener('change', () => {
+          const file = backupFileInput.files && backupFileInput.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const text = typeof reader.result === 'string' ? reader.result : '';
+            importBackupText.value = text;
+            previewBackupRaw(text);
+          };
+          reader.onerror = () => {
+            importBackupStatus.className = 'backup-status err';
+            importBackupStatus.textContent = '⚠️ 讀取備份檔失敗，請再試一次。';
+            importBackupStatus.classList.remove('hidden');
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+
+      if (btnToggleImport) {
+        btnToggleImport.addEventListener('click', () => {
+          if (exportBackupPanel) exportBackupPanel.classList.add('hidden');
+          const willOpen = importBackupPanel.classList.contains('hidden');
+          importBackupPanel.classList.toggle('hidden', !willOpen);
+          if (willOpen) {
+            pendingImportCode = null;
+            importBackupPreview.classList.add('hidden');
+            btnConfirmImport.classList.add('hidden');
+            importBackupStatus.classList.add('hidden');
+            importBackupText.focus();
+          }
+        });
+      }
+
+      if (btnCancelImport) {
+        btnCancelImport.addEventListener('click', () => {
+          pendingImportCode = null;
+          importBackupPanel.classList.add('hidden');
+        });
+      }
+
+      if (btnPreviewImport) {
+        btnPreviewImport.addEventListener('click', () => {
+          previewBackupRaw(importBackupText.value || '');
+        });
+      }
+
+      if (btnConfirmImport) {
+        btnConfirmImport.addEventListener('click', () => {
+          if (!pendingImportCode) return;
+          const res = importBackupCode(pendingImportCode);
+          if (!res.ok) {
+            importBackupStatus.className = 'backup-status err';
+            importBackupStatus.textContent = `⚠️ ${res.error}`;
+            importBackupStatus.classList.remove('hidden');
+            return;
+          }
+          const loaded = loadPetState();
+          if (loaded && loaded.id) {
+            if (!loaded.mode) loaded.mode = 'fairy';
+            // Reset lastTickAt to now so restoring an older backup never fast-forwards elapsed offline days
+            if (!loaded.evolved) loaded.lastTickAt = Date.now();
+            ctx.setState(loaded);
+            ctx.saveState();
+            ctx.setGameMode(loaded.mode);
+            ctx.renderPet(false);
+          } else {
+            ctx.setState(null);
+            ctx.renderIntro();
+          }
+          openAlbum();
+          showToast(`✅ 存檔還原成功！共 ${res.summary.totalCg}/21 張 CG`);
+        });
+      }
+    }
+
+    return {
+      openAlbum,
+      bindEvents
+    };
+  }
+
+  const exp = { createBackupAlbumController };
+  if (typeof module !== 'undefined' && module.exports) module.exports = exp;
+  if (root) {
+    root.IslandDiary = root.IslandDiary || {};
+    Object.assign(root.IslandDiary, exp);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/ui/minigame-ui.js === */
+/* Real Ecology Optional Bonus Minigame UI Controller (hunt / hunt_power / dodge / power) */
+(function (root) {
+  const BUSH_SVG = '<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" cy="64" r="28" fill="#8fb884"/><circle cx="68" cy="48" r="34" fill="#9ec693"/><circle cx="106" cy="62" r="28" fill="#8ab37f"/><circle cx="52" cy="70" r="26" fill="#add3a3"/><circle cx="88" cy="68" r="24" fill="#b7dcad"/><circle cx="44" cy="52" r="5" fill="#fbcfe8"/><circle cx="44" cy="52" r="2" fill="#fef08a"/><circle cx="74" cy="36" r="5.5" fill="#fff7ed"/><circle cx="74" cy="36" r="2.2" fill="#f59e0b"/><circle cx="96" cy="54" r="4.8" fill="#fde68a"/><circle cx="96" cy="54" r="2" fill="#f97316"/><circle cx="62" cy="66" r="4.6" fill="#f7c6c7"/><circle cx="62" cy="66" r="1.8" fill="#fef08a"/></svg>';
+
+  function createMinigameController(ctx) {
+    const D = root.IslandDiary || {};
+    const {
+      specOf,
+      clamp,
+      clearPredScareFor,
+      addDiaryTo,
+      isCurrentPreyLargeFor,
+      getMinigameTypeForEncounter,
+      generateBushPositions,
+      getTraitMgPerks,
+      escapeHtml,
+      showToast
+    } = D;
+
+    const minigameModal = document.getElementById('minigameModal');
+    const mgTitle = document.getElementById('mgTitle');
+    const mgDesc = document.getElementById('mgDesc');
+    const mgArena = document.getElementById('mgArena');
+    const mgLeftImg = document.getElementById('mgLeftImg');
+    const mgLeftName = document.getElementById('mgLeftName');
+    const mgRightImg = document.getElementById('mgRightImg');
+    const mgRightName = document.getElementById('mgRightName');
+    const mgVs = document.getElementById('mgVs');
+    const mgTimerWrap = document.getElementById('mgTimerWrap');
+    const mgTimerBar = document.getElementById('mgTimerBar');
+    const mgBoard = document.getElementById('mgBoard');
+    const mgResult = document.getElementById('mgResult');
+    const mgSkipBtn = document.getElementById('mgSkipBtn');
+    const mgStartBtn = document.getElementById('mgStartBtn');
+    const mgDoneBtn = document.getElementById('mgDoneBtn');
+    const mgCloseBtn = document.getElementById('mgCloseBtn');
+    const cameoWrap = document.getElementById('cameoWrap');
+    const cameoImg = document.getElementById('cameoImg');
+
+    let mgRaf = null;
+    let mgTimerId = null;
+    let mgResolved = false;
+
+    function getSprites() {
+      return (root.ISLAND_ART && root.ISLAND_ART.SPRITES) || {};
+    }
+
+    function stopMinigameTimers() {
+      if (mgRaf) { cancelAnimationFrame(mgRaf); mgRaf = null; }
+      if (mgTimerId) { clearInterval(mgTimerId); mgTimerId = null; }
+    }
+
+    function settleMinigameOutcome(mgType, won) {
+      const state = ctx.getState();
+      if (mgResolved || !state || !state.encounter) return;
+      mgResolved = true;
+      stopMinigameTimers();
+      const sp = specOf(state.id);
+      const enc = state.encounter;
+      const targetName = enc.name || '對方';
+      const isHuntType = (mgType === 'hunt' || mgType === 'hunt_power');
+      let delta = 0;
+      let line = '';
+
+      const tNow = ctx.ensureTrait();
+      const perks = getTraitMgPerks(tNow, mgType);
+      const wasStorm = Boolean(state.stormActive);
+      if (won) {
+        if (isHuntType) {
+          delta = (isCurrentPreyLargeFor(state, enc) ? 22 : 16) + perks.bonusDelta;
+          state.food = clamp(state.food + delta, 8, 100);
+          line = `成功捕食「${targetName}」，暫時飽囉！（飽足與能量 +${delta}%）`;
+        } else if (mgType === 'power') {
+          delta = 15 + perks.bonusDelta;
+          state.food = clamp(state.food + delta, 10, 100);
+          clearPredScareFor(state);
+          line = `穩穩逼退「${targetName}」！呼～可以安心了！（自在安心度 +${delta}%）`;
+        } else {
+          delta = 15 + perks.bonusDelta;
+          state.food = clamp(state.food + delta, 10, 100);
+          clearPredScareFor(state);
+          line = `成功躲開「${targetName}」，呼～可以安心了！（自在安心度 +${delta}%）`;
+        }
+        state.encounter = null;
+        state.mood = 'calm';
+        if (state.crisis && state.food >= 40) state.crisis = null;
+        const stillStorm = ctx.syncStormState();
+        if (wasStorm && !stillStorm) {
+          line += ' 雨過天晴，接下來 6 小時進入喘息緩衝！';
+        }
+        if (state.listenLock) {
+          state.listenLock.summary = isHuntType
+            ? `已成功捕食「${targetName}」，暫時飽囉！`
+            : `已成功避開「${targetName}」，目前安心！`;
+        }
+        state.bubble = { icon: isHuntType ? '🍖' : '😌', text: line };
+        addDiaryTo(state, `🎯 ${line}`, 'event');
+        mgResult.className = 'mg-result win';
+        mgResult.textContent = `🎉 挑戰成功！${line}`;
+        showToast(isHuntType ? `捕獵成功 +${delta}%！` : `脫險成功 +${delta}%！`);
+      } else {
+        const fp = perks.failPenalty;
+        delta = -fp;
+        state.food = clamp(state.food + delta, sp.role === 'pred' ? 8 : 10, 100);
+        if (isHuntType) {
+          state.encounter = null;
+          state.mood = 'calm';
+          line = `「${targetName}」警覺地跑走了…這次撲空了（飽足與能量 -${fp}%），先養精蓄銳吧。`;
+        } else {
+          enc.minigameDone = true;
+          if (mgType === 'power') {
+            line = `時機差了一點，沒完全嚇退「${targetName}」（自在安心度 -${fp}%），先保持警戒吧！`;
+          } else {
+            line = `哎呀，慢了一步被「${targetName}」發現了（自在安心度 -${fp}%），幸好牠還沒靠過來！`;
+          }
+        }
+        ctx.syncStormState();
+        if (state.listenLock) {
+          state.listenLock.summary = isHuntType
+            ? `「${targetName}」警覺跑走了，這次撲空了。`
+            : `剛才被「${targetName}」發現了，先保持警戒。`;
+        }
+        state.bubble = { icon: '💦', text: line };
+        addDiaryTo(state, `💨 ${line}`, 'scare');
+        mgResult.className = 'mg-result lose';
+        mgResult.textContent = `😅 挑戰失敗：${line}`;
+        showToast(isHuntType ? `獵物跑走了 -${fp}%` : `這次差一點，維持原狀態 -${fp}%`);
+      }
+      mgResult.classList.remove('hidden');
+      mgSkipBtn.classList.add('hidden');
+      mgStartBtn.classList.add('hidden');
+      mgDoneBtn.classList.remove('hidden');
+      ctx.saveState();
+      ctx.renderPet(true);
+    }
+
+    function closeMinigameModal() {
+      stopMinigameTimers();
+      minigameModal.classList.remove('open');
+      minigameModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function startMinigameTimer(durationMs, onTimeout) {
+      const startAt = Date.now();
+      mgTimerWrap.classList.remove('hidden');
+      mgTimerBar.style.width = '100%';
+      mgTimerId = setInterval(() => {
+        const left = Math.max(0, 1 - (Date.now() - startAt) / durationMs);
+        mgTimerBar.style.width = `${Math.round(left * 100)}%`;
+        if (left <= 0) {
+          stopMinigameTimers();
+          onTimeout();
+        }
+      }, 60);
+    }
+
+    function launchMinigamePlay(mgType) {
+      const state = ctx.getState();
+      if (!state || !state.encounter) return;
+      const enc = state.encounter;
+      const isBushMode = (mgType === 'hunt' || mgType === 'dodge');
+      mgStartBtn.classList.add('hidden');
+      mgBoard.innerHTML = '';
+
+      if (isBushMode) {
+        mgArena.classList.add('hidden');
+        const perks = getTraitMgPerks(ctx.ensureTrait(), mgType);
+        const bushCount = perks.bushCount;
+        const secLabel = (perks.durationMs / 1000).toFixed(perks.durationMs % 1000 === 0 ? 0 : 1);
+        const positions = generateBushPositions(bushCount);
+        const meadow = document.createElement('div');
+        meadow.className = 'mg-meadow';
+
+        if (mgType === 'hunt') {
+          mgDesc.textContent = `快點！找出微微呼吸膨脹的草叢抓「${enc.name}」！（${secLabel} 秒內）`;
+          const targetIdx = Math.floor(Math.random() * bushCount);
+          positions.forEach((pos, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mg-bush-btn free-pos' + (i === targetIdx ? (' clue-hunt' + (perks.bigBreathe ? ' big-breathe' : '')) : '');
+            btn.style.left = `${pos.x}%`;
+            btn.style.top = `${pos.y}%`;
+            btn.innerHTML = BUSH_SVG;
+            btn.addEventListener('click', () => {
+              if (mgResolved) return;
+              btn.classList.add('picked');
+              if (i === targetIdx) {
+                btn.innerHTML = '<span class="mg-bush-outcome">🎉 抓到了！</span>';
+                settleMinigameOutcome('hunt', true);
+              } else {
+                btn.innerHTML = '<span class="mg-bush-outcome">💨 跑走了</span>';
+                settleMinigameOutcome('hunt', false);
+              }
+            });
+            meadow.appendChild(btn);
+          });
+          mgBoard.appendChild(meadow);
+          startMinigameTimer(perks.durationMs, () => settleMinigameOutcome('hunt', false));
+        } else {
+          mgDesc.textContent = `避開「👀」危險視線的草叢，快選安全的草叢躲進去！（${secLabel} 秒內）`;
+          const dangers = new Set();
+          const dangerCount = bushCount >= 6 ? 2 : 1;
+          while (dangers.size < dangerCount) dangers.add(Math.floor(Math.random() * bushCount));
+          positions.forEach((pos, i) => {
+            const isDanger = dangers.has(i);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mg-bush-btn free-pos' + (isDanger ? ' clue-danger' : '');
+            btn.style.left = `${pos.x}%`;
+            btn.style.top = `${pos.y}%`;
+            btn.innerHTML = BUSH_SVG + (isDanger ? '<span class="mg-bush-eye" aria-hidden="true">👀</span>' : '');
+            btn.addEventListener('click', () => {
+              if (mgResolved) return;
+              btn.classList.add('picked');
+              if (!isDanger) {
+                btn.innerHTML = '<span class="mg-bush-outcome">✅ 躲好了！</span>';
+                settleMinigameOutcome('dodge', true);
+              } else {
+                btn.innerHTML = '<span class="mg-bush-outcome">💦 被看見</span>';
+                settleMinigameOutcome('dodge', false);
+              }
+            });
+            meadow.appendChild(btn);
+          });
+          mgBoard.appendChild(meadow);
+          startMinigameTimer(perks.durationMs, () => settleMinigameOutcome('dodge', false));
+        }
+      } else {
+        mgArena.classList.remove('hidden');
+        mgTimerWrap.classList.add('hidden');
+        const isPredHuntLarge = (mgType === 'hunt_power');
+        mgDesc.textContent = isPredHuntLarge
+          ? `抓準指針滑進金色區間，一口氣鎖定「${enc.name}」的破綻！`
+          : `指針滑進金色區間時按下按鈕，穩穩逼退「${enc.name}」！`;
+        const perks = getTraitMgPerks(ctx.ensureTrait(), mgType);
+        const zL = perks.zoneLeft;
+        const zR = perks.zoneLeft + perks.zoneWidth;
+        const wrap = document.createElement('div');
+        wrap.className = 'mg-power-wrap';
+        wrap.innerHTML = `
+          <div class="mg-power-track">
+            <div class="mg-power-zone" style="left:${zL}%; width:${perks.zoneWidth}%;"></div>
+            <div class="mg-power-cursor" id="mgPowerCursor"></div>
+          </div>
+          <button type="button" class="mg-stop-btn" id="mgPowerStopBtn">${isPredHuntLarge ? '🔥 抓準破綻撲擊！' : '💪 穩住頂回去！'}</button>
+        `;
+        mgBoard.appendChild(wrap);
+        const cursor = wrap.querySelector('#mgPowerCursor');
+        const stopBtn = wrap.querySelector('#mgPowerStopBtn');
+        let pos = 0;
+        let dir = 1;
+        let lastT = performance.now();
+        const speed = perks.speed;
+        const step = (now) => {
+          if (mgResolved) return;
+          const dt = (now - lastT) / 1000;
+          lastT = now;
+          pos += dir * speed * dt;
+          if (pos >= 98) { pos = 98; dir = -1; }
+          if (pos <= 2) { pos = 2; dir = 1; }
+          cursor.style.left = `${pos.toFixed(1)}%`;
+          mgRaf = requestAnimationFrame(step);
+        };
+        mgRaf = requestAnimationFrame(step);
+        stopBtn.addEventListener('click', () => {
+          if (mgResolved) return;
+          const won = (pos >= zL && pos <= zR);
+          stopBtn.disabled = true;
+          settleMinigameOutcome(mgType, won);
+        });
+      }
+    }
+
+    function openMinigameModal() {
+      const state = ctx.getState();
+      const mgType = getMinigameTypeForEncounter(state);
+      if (!mgType || !state || !state.encounter) return;
+      const SPRITES = getSprites();
+      const sp = specOf(state.id);
+      const enc = state.encounter;
+      mgResolved = false;
+      stopMinigameTimers();
+      mgResult.classList.add('hidden');
+      mgTimerWrap.classList.add('hidden');
+      mgSkipBtn.classList.remove('hidden');
+      mgStartBtn.classList.remove('hidden');
+      mgDoneBtn.classList.add('hidden');
+      mgBoard.innerHTML = '';
+
+      mgArena.classList.remove('hidden');
+      mgLeftImg.src = SPRITES[ctx.resolveSpriteKey()] || SPRITES[sp.id] || '';
+      mgLeftName.textContent = sp.name;
+      mgRightImg.src = cameoImg.src || SPRITES[enc.id] || '';
+      mgRightName.textContent = enc.name || '對方';
+
+      const tGuide = ctx.ensureTrait();
+      const gp = getTraitMgPerks(tGuide, mgType);
+      const traitBadgeHtml = `<div class="mg-trait-badge" style="background:${tGuide.bg}; color:${tGuide.fg}; border:1px solid ${tGuide.bd};">${escapeHtml(gp.badgeText)}</div>`;
+      let guideHtml = '';
+      if (mgType === 'hunt') {
+        mgTitle.textContent = `🎯 草叢尋獵「${enc.name}」`;
+        mgVs.textContent = '尋獵';
+        mgDesc.textContent = '準備好再開始！倒數不會偷跑～';
+        guideHtml = `草坡上會冒出草叢，仔細找出 <strong>微微呼吸放大</strong> 的那一叢點下去！<br/>成功 <strong>+${16 + gp.bonusDelta}%</strong> 能量｜撲空獵物會跑走 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
+      } else if (mgType === 'hunt_power') {
+        mgTitle.textContent = `🔥 大型獵物對峙「${enc.name}」`;
+        mgVs.textContent = '強襲';
+        mgDesc.textContent = '大型獵物不會躲草叢，來正面抓破綻吧！';
+        guideHtml = `橫向指針會來回滑動，在指針進入 <strong>中間金色區間</strong> 時按下撲擊！<br/>成功 <strong>+${22 + gp.bonusDelta}%</strong> 能量｜失敗獵物會逃走 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
+      } else if (mgType === 'dodge') {
+        mgTitle.textContent = `🙈 草叢快閃「${enc.name}」`;
+        mgVs.textContent = '躲藏';
+        mgDesc.textContent = '準備好再開始！倒數不會偷跑～';
+        guideHtml = `避開浮著 <strong>👀</strong> 光暈的草叢，快選安全的草叢躲起來！<br/>成功 <strong>+${15 + gp.bonusDelta}%</strong> 安心並解除警戒｜失敗 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
+      } else {
+        mgTitle.textContent = `💪 穩住對峙「${enc.name}」`;
+        mgVs.textContent = '對峙';
+        mgDesc.textContent = '準備好再開始，抓準時機逼退天敵！';
+        guideHtml = `橫向指針滑進 <strong>中間金色區間</strong> 時按下按鈕，就能穩穩嚇退天敵！<br/>成功 <strong>+${15 + gp.bonusDelta}%</strong> 安心並解除警戒｜失敗 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
+      }
+
+      const guide = document.createElement('div');
+      guide.className = 'mg-guide-box';
+      guide.innerHTML = guideHtml;
+      mgBoard.appendChild(guide);
+
+      mgStartBtn.onclick = () => launchMinigamePlay(mgType);
+      minigameModal.classList.add('open');
+      minigameModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function bindEvents() {
+      cameoWrap.addEventListener('click', (e) => {
+        if (getMinigameTypeForEncounter(ctx.getState())) {
+          e.stopPropagation();
+          openMinigameModal();
+        }
+      });
+      mgSkipBtn.addEventListener('click', closeMinigameModal);
+      mgDoneBtn.addEventListener('click', closeMinigameModal);
+      mgCloseBtn.addEventListener('click', closeMinigameModal);
+    }
+
+    return {
+      openMinigameModal,
+      closeMinigameModal,
+      bindEvents
+    };
+  }
+
+  const exp = { createMinigameController };
+  if (typeof module !== 'undefined' && module.exports) module.exports = exp;
+  if (root) {
+    root.IslandDiary = root.IslandDiary || {};
+    Object.assign(root.IslandDiary, exp);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
 /* === src/ui/app.js === */
-/* UI Controller & Event Wiring for Island Diary (Silent Storybook PWA) */
+/* Main UI Orchestrator for Island Diary (Silent Storybook PWA)
+ * Delegates interactions to src/core/interact.js and modals/album/minigame to src/ui/*.js
+ */
 (function (root) {
   if (typeof document === 'undefined') return;
 
   const D = root.IslandDiary || {};
-  const ART = root.ISLAND_ART || {};
-
-  const SPRITES = ART.SPRITES || {};
-  const CGS = ART.CGS || {};
-  const COEX_CGS = ART.COEX_CGS || {};
-  const REAL_CGS = ART.REAL_CGS || {};
-  const AUTHOR_AVATAR = ART.AUTHOR_AVATAR || '';
-
   const {
     APP_VERSION,
     SPECIES,
-    PRED_SPECIES,
     REAL_META,
     COEX_META,
-    SOLO_FIELD_NOTES,
-    COEX_FIELD_NOTES,
-    REAL_FIELD_NOTES,
-    pairKey,
     allSpeciesList,
     specOf,
     ensureTraitFor,
     canHideInBush,
     getBeFarewellBubble,
-    getPredReaction,
     pickInnerThoughtFor,
     loadDone,
     saveDone,
@@ -3483,39 +4917,34 @@ body {
     loadPetState,
     savePetState,
     removePetState,
-    exportBackupCode,
-    parseBackupCode,
-    importBackupCode,
     syncStormStateFor,
     getStormNapsNeededFor,
     isStormReliefActive,
-    calmSpriteFor,
-    alertSpriteFor,
     ensureMilestonesFor,
-    addMilestoneFor,
-    isCurrentPreyLargeFor,
     getMinigameTypeForEncounter,
-    generateBushPositions,
-    getTraitMgPerks,
     clamp,
     getUncollectedEndingsFor,
     ensurePredPrey,
-    pickPredPrey,
-    buildHiddenIsland,
-    isPredEncounterActiveFor,
     clearPredScareFor,
     resolveSpriteKeyFor,
-    addDiaryTo,
     createPetState,
-    stepSimulationHours
+    stepSimulationHours,
+    applyInteraction,
+    escapeHtml,
+    scheduleCgPreload,
+    showToast,
+    createModalsController,
+    createBackupAlbumController,
+    createMinigameController
   } = D;
 
   let state = null;
   let gameMode = 'fairy'; // 'fairy' | 'real'
   let pickMode = 'random';
   let selectedId = null;
+  let diaryTab = 'all';
 
-  // DOM refs
+  // Core DOM refs
   const introScreen = document.getElementById('introScreen');
   const petScreen = document.getElementById('petScreen');
   const speciesGrid = document.getElementById('speciesGrid');
@@ -3523,15 +4952,8 @@ body {
   const btnAlbum = document.getElementById('btnAlbum');
   const btnSwitch = document.getElementById('btnSwitch');
   const btnIslandInfo = document.getElementById('btnIslandInfo');
-  const islandModal = document.getElementById('islandModal');
-  const btnCloseIsland = document.getElementById('btnCloseIsland');
-  const islandResList = document.getElementById('islandResList');
   const petWrap = document.getElementById('petWrap');
   const bushFront = document.getElementById('bushFront');
-  const soloAlbumTitle = document.getElementById('soloAlbumTitle');
-  const coexAlbumTitle = document.getElementById('coexAlbumTitle');
-  const realAlbumTitle = document.getElementById('realAlbumTitle');
-  const realAlbumGrid = document.getElementById('realAlbumGrid');
   const roleTabs = document.getElementById('roleTabs');
   const tabRolePred = document.getElementById('tabRolePred');
   const introEmoji = document.getElementById('introEmoji');
@@ -3539,7 +4961,6 @@ body {
   const introDesc = document.getElementById('introDesc');
   const pityBanner = document.getElementById('pityBanner');
   const modePill = document.getElementById('modePill');
-  const coexAlbumGrid = document.getElementById('coexAlbumGrid');
   const stagePill = document.getElementById('stagePill');
   const statePill = document.getElementById('statePill');
   const traitPill = document.getElementById('traitPill');
@@ -3568,82 +4989,32 @@ body {
   const evoElapsed = document.getElementById('evoElapsed');
   const evoRemain = document.getElementById('evoRemain');
   const diaryList = document.getElementById('diaryList');
-  const cgModal = document.getElementById('cgModal');
-  const cgBadge = document.getElementById('cgBadge');
-  const cgImg = document.getElementById('cgImg');
-  const cgTitle = document.getElementById('cgTitle');
-  const cgDesc = document.getElementById('cgDesc');
-  const cgStats = document.getElementById('cgStats');
-  const btnCgKeep = document.getElementById('btnCgKeep');
-  const btnCgNext = document.getElementById('btnCgNext');
-  const albumModal = document.getElementById('albumModal');
-  const albumGrid = document.getElementById('albumGrid');
-  const btnCloseAlbum = document.getElementById('btnCloseAlbum');
   const offlineModal = document.getElementById('offlineModal');
   const offTitle = document.getElementById('offTitle');
   const offBody = document.getElementById('offBody');
+  const offMsBox = document.getElementById('offMsBox');
   const btnCloseOffline = document.getElementById('btnCloseOffline');
   const btnHelp = document.getElementById('btnHelp');
   const helpModal = document.getElementById('helpModal');
   const btnCloseHelp = document.getElementById('btnCloseHelp');
-  const toastEl = document.getElementById('toast');
   const tabDiaryAll = document.getElementById('tabDiaryAll');
   const tabDiaryMs = document.getElementById('tabDiaryMs');
   const msPanel = document.getElementById('msPanel');
   const msList = document.getElementById('msList');
   const msCountText = document.getElementById('msCountText');
-  const btnOpenRecap = document.getElementById('btnOpenRecap');
-  const btnCgRecap = document.getElementById('btnCgRecap');
-  const offMsBox = document.getElementById('offMsBox');
-  const recapModal = document.getElementById('recapModal');
-  const btnCloseRecap = document.getElementById('btnCloseRecap');
-  const recapDots = document.getElementById('recapDots');
-  const recapStage = document.getElementById('recapStage');
-  const recapDayPill = document.getElementById('recapDayPill');
-  const recapSizePill = document.getElementById('recapSizePill');
-  const recapPet = document.getElementById('recapPet');
-  const recapCapTitle = document.getElementById('recapCapTitle');
-  const recapCapNote = document.getElementById('recapCapNote');
-  const btnRecapPrev = document.getElementById('btnRecapPrev');
-  const btnRecapPlay = document.getElementById('btnRecapPlay');
-  const btnRecapNext = document.getElementById('btnRecapNext');
 
-  // P0 Backup DOM refs
-  const btnExportBackup = document.getElementById('btnExportBackup');
-  const btnToggleImport = document.getElementById('btnToggleImport');
-  const exportBackupPanel = document.getElementById('exportBackupPanel');
-  const exportBackupText = document.getElementById('exportBackupText');
-  const exportBackupStatus = document.getElementById('exportBackupStatus');
-  const importBackupPanel = document.getElementById('importBackupPanel');
-  const importBackupText = document.getElementById('importBackupText');
-  const btnPreviewImport = document.getElementById('btnPreviewImport');
-  const btnCancelImport = document.getElementById('btnCancelImport');
-  const importBackupPreview = document.getElementById('importBackupPreview');
-  const btnConfirmImport = document.getElementById('btnConfirmImport');
-  const importBackupStatus = document.getElementById('importBackupStatus');
-  let pendingImportCode = null;
+  function getSprites() {
+    return (root.ISLAND_ART && root.ISLAND_ART.SPRITES) || {};
+  }
 
-  // Populate author avatar from external art bundle & show version badge
+  // Author avatar & visible version indicator
   const authorAvatarImg = document.getElementById('authorAvatarImg');
-  if (authorAvatarImg && AUTHOR_AVATAR) {
-    authorAvatarImg.src = AUTHOR_AVATAR;
+  if (authorAvatarImg && root.ISLAND_ART && root.ISLAND_ART.AUTHOR_AVATAR) {
+    authorAvatarImg.src = root.ISLAND_ART.AUTHOR_AVATAR;
   }
   const brandSubEl = document.querySelector('.brand small');
   if (brandSubEl && APP_VERSION) {
     brandSubEl.textContent = `陪一隻小動物，走過真實生態的演化旅程・${APP_VERSION}`;
-  }
-
-  let diaryTab = 'all';
-  let recapIdx = 0;
-  let recapPlaying = true;
-  let recapTimer = null;
-
-  function setCgFieldNote(text, label = '📖 真實生態檔案') {
-    const el = document.getElementById('cgFieldNote');
-    if (!el) return;
-    if (!text) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-    el.innerHTML = `<strong>${label}</strong>${text}`;
-    el.classList.remove('hidden');
   }
 
   function updateAlbumBadge() {
@@ -3679,13 +5050,6 @@ body {
     savePetState(state);
   }
 
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
-  }
-
   function ensureTrait() {
     return ensureTraitFor(state);
   }
@@ -3699,32 +5063,22 @@ body {
   }
 
   function resolveSpriteKey() {
-    return resolveSpriteKeyFor(state, SPRITES);
+    return resolveSpriteKeyFor(state, getSprites());
   }
 
-  function getMsDeps() {
-    return {
+  function ensureMilestones() {
+    const SPRITES = getSprites();
+    return ensureMilestonesFor(state, {
       SPRITES,
       COEX_META,
       REAL_META,
       ensurePredPrey,
       resolveSpriteKey: (st) => resolveSpriteKeyFor(st, SPRITES)
-    };
-  }
-
-  function ensureMilestones() {
-    return ensureMilestonesFor(state, getMsDeps());
-  }
-
-  function addMilestone(kind, title, note, opts = {}) {
-    return addMilestoneFor(state, kind, title, note, opts, getMsDeps());
-  }
-
-  function addDiary(text, type = 'normal') {
-    addDiaryTo(state, text, type);
+    });
   }
 
   function renderIntro() {
+    const SPRITES = getSprites();
     introScreen.classList.remove('hidden');
     petScreen.classList.add('hidden');
     btnSwitch.classList.add('hidden');
@@ -3760,11 +5114,11 @@ body {
     speciesGrid.innerHTML = pool.map((s) => {
       const isCleared = isReal
         ? (realLog.speciesHe.includes(s.id) || (s.role === 'pred' && realLog.unlocked.includes(s.id)))
-        : (getUncollectedEndingsFor(s, done, coexDone, COEX_CGS).length === 0);
+        : (getUncollectedEndingsFor(s, done, coexDone, COEX_META).length === 0);
       return `
-      <button type="button" class="sp-pick ${selectedId === s.id ? 'active' : ''} ${isCleared ? 'done' : ''}" data-sid="${s.id}">
-        <img src="${SPRITES[s.id]}" alt="${s.name}" />
-        <span>${s.name}</span>
+      <button type="button" class="sp-pick ${selectedId === s.id ? 'active' : ''} ${isCleared ? 'done' : ''}" data-sid="${escapeHtml(s.id)}">
+        <img src="${SPRITES[s.id] || ''}" alt="${escapeHtml(s.name)}" />
+        <span>${escapeHtml(s.name)}</span>
       </button>
     `;
     }).join('');
@@ -3794,11 +5148,11 @@ body {
     }
     const done = loadDone();
     const coexDone = loadCoexDone();
-    const allPending = SPECIES.filter((s) => getUncollectedEndingsFor(s, done, coexDone, COEX_CGS).length > 0);
+    const allPending = SPECIES.filter((s) => getUncollectedEndingsFor(s, done, coexDone, COEX_META).length > 0);
     let pool = allPending.filter((s) => (pickMode === 'random' ? true : s.role === pickMode));
     if (pool.length === 0) {
       if (allPending.length === 0) {
-        showToast('全部 14 張華麗 CG 都收集完囉！相簿已永久保留，歡迎自由重遊～');
+        showToast('全部 14 張童話與共存 CG 都收集完囉！相簿已永久保留，歡迎自由重遊～');
       }
       pool = SPECIES.filter((s) => (pickMode === 'random' ? true : s.role === pickMode));
     }
@@ -3815,7 +5169,7 @@ body {
       pityActive: pityNow.lastWasBe,
       done: loadDone(),
       coexDone: loadCoexDone(),
-      coexCgs: COEX_CGS
+      coexCgs: COEX_META
     });
     const bornTr = ensureTrait();
     showToast(`${isReal ? '［真實生態］' : ''}這隻「${bornTr.icon} ${bornTr.name}」的${sp.name}踏上孤島囉！`);
@@ -3823,164 +5177,9 @@ body {
     renderPet(true);
   }
 
-  function renderRecapFrame() {
-    if (!state) return;
-    const sp = specOf(state.id);
-    const list = ensureMilestones();
-    if (!list.length) return;
-    recapIdx = clamp(recapIdx, 0, list.length - 1);
-    const m = list[recapIdx];
-    recapDayPill.textContent = `第 ${m.day} 天・${Math.round(m.h)}h`;
-    recapSizePill.textContent = `體型 ${Math.round(m.size * 100)}%`;
-    recapCapTitle.textContent = m.title;
-    recapCapNote.textContent = m.note;
-    recapStage.className = 'recap-stage ' + ((m.kind === 'evolved' && m.weather !== 'dusk') ? 'final' : (m.weather === 'rain' ? 'rain' : (m.weather === 'dusk' ? 'dusk' : '')));
-    recapPet.src = SPRITES[m.spriteKey] || SPRITES[sp.id];
-    const basePx = sp.role === 'pred' ? 110 : sp.role === 'large' ? 116 : 58;
-    const px = Math.round(clamp(basePx * m.size, 52, 138));
-    recapPet.style.width = `${px}px`;
-    recapPet.style.height = `${px}px`;
-    recapPet.classList.toggle('hiding', m.kind === 'pred_first' && canHideInBush(sp, m.size));
-    const isRecapBeEnd = (m.kind === 'evolved') && (
-      (state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent')) ||
-      (m.weather === 'dusk' && m.mood === 'sleep')
-    );
-    recapPet.style.opacity = isRecapBeEnd ? '0' : '1';
-    recapPet.classList.toggle('eagle-air', !isRecapBeEnd && m.spriteKey === 'eagle_hunt');
-    recapDots.innerHTML = list.map((_, i) =>
-      `<button type="button" class="recap-dot ${i === recapIdx ? 'active' : ''}" data-ri="${i}" aria-label="第 ${i + 1} 幕"></button>`
-    ).join('');
-    recapDots.querySelectorAll('.recap-dot').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        recapIdx = Number(btn.dataset.ri);
-        renderRecapFrame();
-      });
-    });
-    btnRecapPlay.textContent = recapPlaying ? '⏸ 暫停' : '▶ 播放';
-  }
-
-  function stopRecapTimer() {
-    if (recapTimer) { clearInterval(recapTimer); recapTimer = null; }
-  }
-
-  function startRecapTimer() {
-    stopRecapTimer();
-    recapTimer = setInterval(() => {
-      if (!recapPlaying || !state) return;
-      const list = ensureMilestones();
-      if (recapIdx < list.length - 1) {
-        recapIdx += 1;
-        renderRecapFrame();
-      } else {
-        recapPlaying = false;
-        stopRecapTimer();
-        btnRecapPlay.textContent = '↻ 重播';
-      }
-    }, 2300);
-  }
-
-  function openRecapModal() {
-    if (!state) return;
-    ensureMilestones();
-    recapIdx = 0;
-    recapPlaying = true;
-    recapModal.classList.add('open');
-    renderRecapFrame();
-    startRecapTimer();
-  }
-
-  function advanceHours(dh, fromOffline = false) {
-    if (!state || dh <= 0) return;
-    const sp = specOf(state.id);
-    const res = stepSimulationHours(state, dh, {
-      SPRITES,
-      COEX_CGS,
-      COEX_META,
-      done: loadDone(),
-      coexDone: loadCoexDone()
-    });
-    if (!res || !res.progressed) return;
-
-    if (res.ending) {
-      if (res.ending.kind === 'real_be') {
-        markRealUnlocked(res.ending.key);
-        savePity(true);
-        saveState();
-        renderPet(true);
-        openRealCgModal(res.ending.key, true);
-        return;
-      }
-      if (res.ending.kind === 'real_pred_he') {
-        markRealUnlocked(res.ending.key);
-        markRealSpeciesHe(res.ending.key);
-        savePity(false);
-        saveState();
-        renderPet(true);
-        openRealCgModal(res.ending.key, true);
-        return;
-      }
-      if (res.ending.realSurvived) {
-        markRealSpeciesHe(sp.id);
-        savePity(false);
-      }
-      if (res.ending.kind === 'coex') {
-        markCoexDone(res.ending.key);
-        saveState();
-        renderPet(true);
-        openCoexCgModal(res.ending.key, true);
-        return;
-      }
-      if (res.ending.kind === 'solo_he') {
-        markDone(sp.id);
-        saveState();
-        renderPet(true);
-        openCgModal(sp, true);
-        return;
-      }
-    }
-
-    saveState();
-    if (fromOffline && res.actualDh >= 2) {
-      const hrs = Math.round(res.actualDh);
-      const allMs = ensureMilestones();
-      const newMs = allMs.slice(res.prevMsCount);
-      offTitle.textContent = `你離開了約 ${hrs} 小時`;
-      const dFood = state.food - res.prevFood;
-      const dFoodStr = dFood > 0 ? `+${dFood}%` : dFood < 0 ? `${dFood}%` : '±0%';
-      let offLead = '';
-      if (sp.role === 'pred') {
-        if (state.food >= 70) offLead = `這段時間成功守住體力！飽足與能量 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
-        else if (state.food >= 40) offLead = `又平安撐過一段時間了，飽足與能量 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
-        else offLead = `險險熬過來了…體力消耗不少，飽足與能量 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
-      } else {
-        if (state.food >= 70) offLead = `${sp.name}在孤島上自己過得還不錯！自在安心度 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
-        else if (state.food >= 40) offLead = `${sp.name}獨自度過了這段時光，自在安心度 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
-        else offLead = `${sp.name}這陣子有點緊張疲憊，自在安心度 ${res.prevFood}% → ${state.food}%（${dFoodStr}），回來陪牠休息一下吧。`;
-      }
-      offBody.textContent = `${offLead}\n體型從 ${Math.round(res.prevSize * 100)}% 變成了 ${Math.round(state.size * 100)}%。\n\n牠想跟你說：「${res.thought.text}」`;
-      offBody.style.whiteSpace = 'pre-line';
-      if (newMs.length > 0) {
-        offMsBox.classList.remove('hidden');
-        offMsBox.innerHTML = `<strong>⭐ 期間達成 ${newMs.length} 個大事紀：</strong><br/>` + newMs.map((m) => `・${m.title}`).join('<br/>');
-      } else {
-        offMsBox.classList.add('hidden');
-      }
-      offlineModal.classList.add('open');
-    }
-  }
-
-  function syncRealTime() {
-    if (!state || state.evolved) return;
-    const now = Date.now();
-    const diffH = (now - (state.lastTickAt || now)) / 3600000;
-    if (diffH >= 0.05) {
-      state.lastTickAt = now;
-      advanceHours(diffH, diffH >= 2);
-    }
-  }
-
   function renderPet(pop = false) {
     if (!state) return renderIntro();
+    const SPRITES = getSprites();
     const sp = specOf(state.id);
     introScreen.classList.add('hidden');
     petScreen.classList.remove('hidden');
@@ -4020,8 +5219,8 @@ body {
     stagePill.textContent = `第 ${dayNum} 天・${sp.name}`;
     const isStormNow = syncStormState();
     const stormNapsLeft = isStormNow ? getStormNapsNeeded() : 0;
-    const isBeEndPill = Boolean(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent'));
-    if (isBeEndPill) {
+    const isBeOrSilentEnd = Boolean(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent'));
+    if (isBeOrSilentEnd) {
       statePill.textContent = state.endOutcome.type === 'silent' ? '🌑 靜默之島' : '🍃 生態手記留白';
       statePill.className = 'pill';
     } else if (state.evolved) {
@@ -4077,7 +5276,6 @@ body {
     else if (hrNow >= 16.5 && hrNow < 18.5) clockSky = 'dusk';
     else if (hrNow >= 18.5 || hrNow < 5) clockSky = 'night';
 
-    const isBeOrSilentEnd = Boolean(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent'));
     const isRainEvent = Boolean(state.mood === 'nervous' || state.weather === 'rain' || state.crisis);
     const isAbundant = Boolean(state.pityActive && !state.crisis && !isBeOrSilentEnd);
     const isFamine = Boolean(state.crisis && !isBeOrSilentEnd);
@@ -4153,7 +5351,7 @@ body {
 
     // Hero sprite & dynamic size scale
     const spriteKey = resolveSpriteKey();
-    petImg.src = SPRITES[spriteKey] || SPRITES[sp.id];
+    petImg.src = SPRITES[spriteKey] || SPRITES[sp.id] || '';
     petImg.className = 'pet-img' + (state.mood === 'sleep' ? ' sleeping' : state.mood === 'nervous' ? ' nervous' : '');
     const lblFoodEl = document.getElementById('lblFood');
     if (lblFoodEl) lblFoodEl.textContent = sp.role === 'pred' ? '飽足與能量' : '自在安心度';
@@ -4267,883 +5465,157 @@ body {
     evoElapsed.textContent = `已陪伴 ${Math.floor(state.elapsedHours)} 小時`;
     evoRemain.textContent = state.evolved ? '點上方 CG 相簿可隨時回顧' : `約剩 ${remainH} 小時`;
 
-    // Diary list & Milestones tab
+    // Diary list & Milestones tab (escaped against XSS from tampered imports)
     const msArr = ensureMilestones();
     tabDiaryAll.classList.toggle('active', diaryTab === 'all');
     tabDiaryMs.classList.toggle('active', diaryTab === 'milestone');
     diaryList.classList.toggle('hidden', diaryTab !== 'all');
     msPanel.classList.toggle('hidden', diaryTab !== 'milestone');
-    diaryList.innerHTML = state.logs.slice(0, 10).map((l) =>
-      `<div class="diary-item ${l.type}"><small>${l.h}h</small>${l.text}</div>`
+    const safeType = (t) => (/^(normal|event|scare|eco)$/.test(String(t || '')) ? t : 'normal');
+    diaryList.innerHTML = (state.logs || []).slice(0, 10).map((l) =>
+      `<div class="diary-item ${safeType(l.type)}"><small>${Number(l.h) || 0}h</small>${escapeHtml(l.text)}</div>`
     ).join('');
     msCountText.textContent = `已記錄 ${msArr.length} 個轉折點`;
     msList.innerHTML = msArr.map((m) => `
       <div class="ms-item">
-        <img src="${SPRITES[m.spriteKey] || SPRITES[sp.id]}" alt="${m.title}" />
+        <img src="${SPRITES[m.spriteKey] || SPRITES[sp.id] || ''}" alt="${escapeHtml(m.title)}" />
         <div class="ms-body">
-          <div class="ms-head"><span>${m.title}</span><span class="ms-meta">第${m.day}天・${Math.round(m.size * 100)}%</span></div>
-          <div class="ms-note">${m.note}</div>
+          <div class="ms-head"><span>${escapeHtml(m.title)}</span><span class="ms-meta">第${Number(m.day) || 1}天・${Math.round((Number(m.size) || 1) * 100)}%</span></div>
+          <div class="ms-note">${escapeHtml(m.note)}</div>
         </div>
       </div>
     `).join('');
   }
 
-  function computeJourneyStamp(isCoex = false) {
-    if (isCoex) return '🌈 溫柔共存';
-    const avg = (state && state.foodSamples) ? (state.foodSum / state.foodSamples) : 72;
-    const scares = (state && state.scareCount) ? state.scareCount : 0;
-    if (scares >= 2 || avg < 62) return '🌧️ 勇敢小冒險家';
-    if (avg >= 78) return '☀️ 悠哉島主';
-    return '🌿 靜謐旅人';
-  }
+  // Shared UI context for sub-controllers
+  const ctx = {
+    getState: () => state,
+    setState: (s) => { state = s; },
+    getGameMode: () => gameMode,
+    setGameMode: (m) => { gameMode = m; },
+    setSelectedId: (id) => { selectedId = id; },
+    saveState,
+    ensureTrait,
+    syncStormState,
+    resolveSpriteKey,
+    ensureMilestones,
+    renderIntro,
+    renderPet,
+    startPet
+  };
 
-  function openCgModal(sp, isEnding = true) {
-    cgBadge.className = 'badge-gold';
-    cgBadge.textContent = isEnding ? '🏆 演化成就達成' : '🖼️ 珍藏演化 CG';
-    cgImg.src = CGS[sp.id];
-    cgTitle.textContent = `${sp.finalName}｜${sp.cgTitle}`;
-    cgDesc.textContent = sp.cgTitle + '——' + (sp.role === 'large' ? '在資源有限的孤島上，溫柔縮小體型成了最聰明的生存解答。' : '遠離天敵壓力後，牠終於能放鬆長大、成為這座島的守護者。');
-    setCgFieldNote(SOLO_FIELD_NOTES[sp.id] || sp.real, '📖 真實生態檔案');
-    const hrs = state && state.id === sp.id ? Math.round(state.elapsedHours) : '—';
-    const sPct = state && state.id === sp.id ? Math.round(state.size * 100) + '%' : '—';
-    cgStats.innerHTML = isEnding
-      ? `<span class="stat-pill">陪伴 ${hrs} 小時</span><span class="stat-pill">最終體型 ${sPct}</span><span class="stat-pill">${ensureTrait().icon} ${ensureTrait().name}</span><span class="stat-pill">${computeJourneyStamp(false)}</span><span class="stat-pill">成就 ${loadDone().length}/8</span>`
-      : '<span class="stat-pill">專屬華麗版 CG</span>';
-    btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
-    btnCgNext.classList.toggle('hidden', !isEnding);
-    cgModal.classList.add('open');
-  }
+  const modals = createModalsController(ctx);
+  const albumBackup = createBackupAlbumController(ctx, modals);
+  const minigameUi = createMinigameController(ctx);
 
-  function openCoexCgModal(coexKey, isEnding = true) {
-    const meta = COEX_META[coexKey];
-    if (!meta) return;
-    cgBadge.className = 'badge-gold';
-    cgBadge.textContent = isEnding ? '🤝 和平共存隱藏結局' : '🖼️ 珍藏雙人共存 CG';
-    cgImg.src = COEX_CGS[coexKey];
-    cgTitle.textContent = `${meta.pair}｜${meta.title}`;
-    cgDesc.textContent = meta.desc;
-    setCgFieldNote(COEX_FIELD_NOTES[coexKey] || '', '📖 真實生態檔案｜共生與棲位分化');
-    const hrs = state ? Math.round(state.elapsedHours) : '—';
-    const sPct = state ? Math.round(state.size * 100) + '%' : '—';
-    cgStats.innerHTML = isEnding
-      ? `<span class="stat-pill">共存 ${hrs} 小時</span><span class="stat-pill">${ensureTrait().icon} ${ensureTrait().name}</span><span class="stat-pill">${computeJourneyStamp(true)}</span><span class="stat-pill">體型 ${sPct}（溫和分享）</span><span class="stat-pill">總 CG ${loadDone().length + loadCoexDone().length}/14</span>`
-      : '<span class="stat-pill">專屬雙人共存 CG</span>';
-    btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
-    btnCgNext.classList.toggle('hidden', !isEnding);
-    cgModal.classList.add('open');
-  }
-
-  function openIslandModal() {
-    if (!state) return;
+  function advanceHours(dh, fromOffline = false) {
+    if (!state || dh <= 0) return;
     const sp = specOf(state.id);
-    const hi = state.hiddenIsland || {};
-    const nSpec = hi.neighborId ? specOf(hi.neighborId) : null;
-    const predRow = !hi.predId
-      ? '<div class="island-res-row"><div class="island-res-q">🌿</div><div class="island-res-info">沒有掠食者<small>這座島非常安靜安全</small></div></div>'
-      : hi.predExtinct
-        ? `<div class="island-res-row"><img src="${SPRITES[hi.predId]}" alt="${hi.predName}" style="opacity:0.4; filter:grayscale(1);"/><div class="island-res-info">${hi.predName}（已離開）<small>因 1/10 法則能量攝取不足而滅絕／退場</small></div></div>`
-        : hi.predSeen
-          ? `<div class="island-res-row"><img src="${SPRITES[hi.predId]}" alt="${hi.predName}"/><div class="island-res-info">⚠️ ${hi.predName}<small>${canHideInBush(sp, state.size) ? '正在島上巡邏中，遇到記得躲起來！' : '正在島上巡邏中，保持警戒拉開距離！'}</small></div></div>`
-          : '<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">未知的氣息<small>多聽風聲或隨時間經過才會發現</small></div></div>';
-    const modalProg = clamp(state.elapsedHours / Math.max(1, state.targetHours), 0, 1);
-    const heroPredActive = (sp.role === 'pred' && !(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent')));
-    const modalPredAlive = Boolean((hi.predId && !hi.predExtinct && !state.evolved) || heroPredActive);
-    let nKey = nSpec ? nSpec.id : '';
-    let nTitle = nSpec ? nSpec.name : '';
-    let nSub = '島上的另一個住民';
-    if (nSpec) {
-      if (nSpec.role === 'large') {
-        if ((modalProg >= 0.65 || state.evolved) && SPRITES[`${nSpec.id}_dwarf`]) {
-          nKey = `${nSpec.id}_dwarf`;
-          nTitle = nSpec.finalName;
-          nSub = state.evolved ? '已適應孤島、完成迷你化' : '正跟著孤島節奏悄悄縮小中';
-        }
-      } else {
-        const isDualSmall = (sp.role === 'small');
-        if (isDualSmall && (!hi.predId || hi.predExtinct)) {
-          nSub = '同為小型動物：會和平分享資源（雙人共存路線）';
-        } else if (heroPredActive) {
-          nSub = `受掠食者「${sp.name}」壓力抑制，維持普通體型`;
-        } else if (!modalPredAlive && (modalProg >= 0.55 || state.evolved) && SPRITES[`${nSpec.id}_giant`]) {
-          nKey = `${nSpec.id}_giant`;
-          nTitle = nSpec.finalName;
-          nSub = state.evolved ? '已適應孤島、完成巨型化' : '沒有天敵壓力後也開始長大了';
-        }
-      }
-    }
-    const neighRow = hi.neighborSeen && nSpec
-      ? `<div class="island-res-row"><img src="${SPRITES[nKey]}" alt="${nTitle}"/><div class="island-res-info">${nTitle}<small>${nSub}</small></div></div>`
-      : '<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">神秘鄰居<small>主角還沒親眼看過牠呢</small></div></div>';
-    if (sp.role === 'pred') {
-      ensurePredPrey(hi);
-      const sP = specOf(hi.smallPreyId);
-      const lP = specOf(hi.largePreyId);
-      const smallRow = hi.smallPreySeen
-        ? `<div class="island-res-row"><img src="${SPRITES[sP.id]}" alt="${sP.name}"/><div class="island-res-info">🎯 小型獵物：${sP.name}<small>${heroPredActive ? '受掠食壓力抑制，維持普通體型' : '已暫無天敵威脅'}</small></div></div>`
-        : '<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">未知小型獵物<small>多聽風聲或隨時間巡視草叢就會發現</small></div></div>';
-      const lKey = (modalProg >= 0.65 && SPRITES[`${lP.id}_dwarf`]) ? `${lP.id}_dwarf` : lP.id;
-      const largeRow = hi.largePreySeen
-        ? `<div class="island-res-row"><img src="${SPRITES[lKey]}" alt="${lP.name}"/><div class="island-res-info">🎯 大型獵物：${modalProg >= 0.65 ? lP.finalName : lP.name}<small>體型較大，是這座孤島穩定的能量來源</small></div></div>`
-        : '<div class="island-res-row"><div class="island-res-q">？</div><div class="island-res-info">未知大型獵物<small>繼續巡視草坡與海風，說不定能遇見</small></div></div>';
-      islandResList.innerHTML = `
-        <div class="island-res-row"><img src="${SPRITES[resolveSpriteKey()]}" alt="${sp.name}"/><div class="island-res-info">⭐ ${state.evolved ? sp.finalName : sp.name}（你・掠食者）<small>目前體型 ${Math.round(state.size * 100)}%｜飽足與能量 ${state.food}%</small></div></div>
-        ${smallRow}
-        ${largeRow}
-      `;
-    } else {
-      islandResList.innerHTML = `
-        <div class="island-res-row"><img src="${SPRITES[resolveSpriteKey()]}" alt="${sp.name}"/><div class="island-res-info">⭐ ${state.evolved ? sp.finalName : sp.name}（你）<small>目前體型 ${Math.round(state.size * 100)}%｜自在安心度 ${state.food}%</small></div></div>
-        ${neighRow}
-        ${predRow}
-      `;
-    }
-    islandModal.classList.add('open');
-  }
-
-  function openRealCgModal(key, isEnding = true) {
-    const meta = REAL_META[key];
-    if (!meta) return;
-    cgBadge.className = 'badge-gold' + (meta.kind === 'be' ? ' be' : meta.kind === 'silent' ? ' silent' : '');
-    cgBadge.textContent = meta.badge;
-    cgImg.src = REAL_CGS[key];
-    cgTitle.textContent = meta.title;
-    cgDesc.textContent = meta.desc;
-    setCgFieldNote(REAL_FIELD_NOTES[key] || '', meta.kind === 'silent' ? '📖 真實生態檔案｜滅絕瀑布效應' : meta.kind === 'be' ? '📖 真實生態檔案｜為何會退場？' : '📖 真實生態檔案｜孤島掠食者');
-    const hrs = state ? Math.round(state.elapsedHours) : '—';
-    const logCount = loadRealLog().unlocked.length;
-    cgStats.innerHTML = isEnding
-      ? `<span class="stat-pill">歷時 ${hrs} 小時</span><span class="stat-pill">${ensureTrait().icon} ${ensureTrait().name}</span><span class="stat-pill">${meta.kind === 'pred_he' ? '🏆 奇蹟存活' : meta.kind === 'silent' ? '🌑 隱藏結局' : '🍃 下輪保底啟動'}</span><span class="stat-pill">生態手記 ${logCount}/7</span>`
-      : '<span class="stat-pill">真實生態手記 CG</span>';
-    btnCgKeep.textContent = isEnding ? '💾 收錄到手記' : '關閉';
-    btnCgNext.classList.toggle('hidden', !isEnding);
-    cgModal.classList.add('open');
-  }
-
-  function resetBackupUi() {
-    pendingImportCode = null;
-    if (exportBackupPanel) exportBackupPanel.classList.add('hidden');
-    if (exportBackupStatus) { exportBackupStatus.classList.add('hidden'); exportBackupStatus.textContent = ''; }
-    if (importBackupPanel) importBackupPanel.classList.add('hidden');
-    if (importBackupText) importBackupText.value = '';
-    if (importBackupPreview) { importBackupPreview.classList.add('hidden'); importBackupPreview.innerHTML = ''; }
-    if (btnConfirmImport) btnConfirmImport.classList.add('hidden');
-    if (importBackupStatus) { importBackupStatus.classList.add('hidden'); importBackupStatus.textContent = ''; }
-  }
-
-  function openAlbum() {
-    resetBackupUi();
-    const done = loadDone();
-    albumGrid.innerHTML = SPECIES.map((s) => {
-      const ok = done.includes(s.id);
-      return ok
-        ? `<div class="album-card" data-cid="${s.id}"><img src="${CGS[s.id]}" alt="${s.finalName}"/><div class="album-name">${s.finalName}</div><div class="album-sub">${s.cgTitle}</div></div>`
-        : `<div class="album-card locked"><div class="album-lock">🔒</div><div class="album-name">${s.name}（未解鎖）</div><div class="album-sub">陪伴 3～5 天演化後解鎖</div></div>`;
-    }).join('');
-    albumGrid.querySelectorAll('.album-card[data-cid]').forEach((el) => {
-      el.addEventListener('click', () => {
-        albumModal.classList.remove('open');
-        openCgModal(specOf(el.dataset.cid), false);
-      });
+    const res = stepSimulationHours(state, dh, {
+      SPRITES: getSprites(),
+      COEX_CGS: COEX_META,
+      COEX_META,
+      done: loadDone(),
+      coexDone: loadCoexDone()
     });
-    const cDone = loadCoexDone();
-    soloAlbumTitle.textContent = `✨ 單主角華麗 CG（${done.length}/8）`;
-    coexAlbumTitle.textContent = `🤝 和平共存雙人 CG（${cDone.length}/6）`;
-    coexAlbumGrid.innerHTML = Object.keys(COEX_META).map((k) => {
-      const m = COEX_META[k];
-      return cDone.includes(k)
-        ? `<div class="album-card" data-coex="${k}"><img src="${COEX_CGS[k]}" alt="${m.pair}"/><div class="album-name">${m.pair}</div><div class="album-sub">${m.title}</div></div>`
-        : `<div class="album-card locked"><div class="album-lock">🤝</div><div class="album-name">${m.pair}</div><div class="album-sub">兩種小型無天敵共存解鎖</div></div>`;
-    }).join('');
-    coexAlbumGrid.querySelectorAll('.album-card[data-coex]').forEach((el) => {
-      el.addEventListener('click', () => {
-        albumModal.classList.remove('open');
-        openCoexCgModal(el.dataset.coex, false);
-      });
-    });
-    const rLog = loadRealLog();
-    realAlbumTitle.textContent = `🦴 真實生態手記 CG（${rLog.unlocked.length}/7）`;
-    const realOrder = ['fox', 'wolf', 'eagle', 'be_large', 'be_small', 'be_pred', 'silent_island'];
-    realAlbumGrid.innerHTML = realOrder.map((k) => {
-      const m = REAL_META[k];
-      return rLog.unlocked.includes(k)
-        ? `<div class="album-card" data-real="${k}"><img src="${REAL_CGS[k]}" alt="${m.title}"/><div class="album-name">${m.title}</div><div class="album-sub">${m.kind === 'pred_he' ? '奇蹟存活' : m.kind === 'silent' ? '隱藏結局' : '退場手記'}</div></div>`
-        : `<div class="album-card locked"><div class="album-lock">${m.kind === 'silent' ? '🌑' : m.kind === 'be' ? '🍃' : '🦊'}</div><div class="album-name">${m.kind === 'pred_he' ? m.title.split('｜')[0] : '未解鎖'}</div><div class="album-sub">${m.kind === 'silent' ? '食物鏈崩潰隱藏結局' : m.kind === 'be' ? '真實生態退場收錄' : '真實生態存活解鎖'}</div></div>`;
-    }).join('');
-    realAlbumGrid.querySelectorAll('.album-card[data-real]').forEach((el) => {
-      el.addEventListener('click', () => {
-        albumModal.classList.remove('open');
-        openRealCgModal(el.dataset.real, false);
-      });
-    });
-    albumModal.classList.add('open');
-  }
+    if (!res || !res.progressed) return;
 
-  // P0 Backup Export / Import handlers
-  if (btnExportBackup) {
-    btnExportBackup.addEventListener('click', async () => {
-      if (importBackupPanel) importBackupPanel.classList.add('hidden');
-      const { code, summary } = exportBackupCode();
-      exportBackupPanel.classList.remove('hidden');
-      exportBackupText.value = code;
-      let copied = false;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(code);
-          copied = true;
-        }
-      } catch (e) {
-        copied = false;
-      }
-      if (!copied) {
-        try {
-          exportBackupText.focus();
-          exportBackupText.select();
-          copied = document.execCommand && document.execCommand('copy');
-        } catch (e) {
-          copied = false;
-        }
-      }
-      exportBackupStatus.className = 'backup-status ok';
-      exportBackupStatus.textContent = copied
-        ? `✅ 已複製完整備份碼！（內含 ${summary.totalCg}/21 張 CG${summary.hasActivePet ? '＋進行中主角' : ''}，請貼到備忘錄妥善保存）`
-        : `📋 已產生完整備份碼（內含 ${summary.totalCg}/21 張 CG），請長按上方文字框全選複製保存！`;
-      exportBackupStatus.classList.remove('hidden');
-      showToast(copied ? '已一鍵複製存檔備份碼！' : '已產生備份碼，請複製保存');
-    });
-  }
-
-  if (btnToggleImport) {
-    btnToggleImport.addEventListener('click', () => {
-      if (exportBackupPanel) exportBackupPanel.classList.add('hidden');
-      const willOpen = importBackupPanel.classList.contains('hidden');
-      importBackupPanel.classList.toggle('hidden', !willOpen);
-      if (willOpen) {
-        pendingImportCode = null;
-        importBackupPreview.classList.add('hidden');
-        btnConfirmImport.classList.add('hidden');
-        importBackupStatus.classList.add('hidden');
-        importBackupText.focus();
-      }
-    });
-  }
-
-  if (btnCancelImport) {
-    btnCancelImport.addEventListener('click', () => {
-      pendingImportCode = null;
-      importBackupPanel.classList.add('hidden');
-    });
-  }
-
-  if (btnPreviewImport) {
-    btnPreviewImport.addEventListener('click', () => {
-      const raw = importBackupText.value || '';
-      const res = parseBackupCode(raw);
-      if (!res.ok) {
-        pendingImportCode = null;
-        importBackupPreview.classList.add('hidden');
-        btnConfirmImport.classList.add('hidden');
-        importBackupStatus.className = 'backup-status err';
-        importBackupStatus.textContent = `⚠️ ${res.error}`;
-        importBackupStatus.classList.remove('hidden');
+    if (res.ending) {
+      if (res.ending.kind === 'real_be') {
+        markRealUnlocked(res.ending.key);
+        savePity(true);
+        saveState();
+        renderPet(true);
+        modals.openRealCgModal(res.ending.key, true);
         return;
       }
-      pendingImportCode = raw;
-      const s = res.summary;
-      const activeSp = s.hasActivePet ? specOf(s.activePetId) : null;
-      const petLine = activeSp
-        ? `進行中主角：<b>${activeSp.name}</b>（${s.activePetMode === 'real' ? '真實生態' : '童話模式'}・已陪伴 ${s.activePetHours}h）`
-        : '進行中主角：無（將回到選角頁）';
-      importBackupPreview.innerHTML = [
-        '<strong>🔎 備份碼驗證成功！將還原以下紀錄：</strong>',
-        `・CG 相簿：單主角 <b>${s.soloCount}/8</b>｜共存 <b>${s.coexCount}/6</b>｜真實生態 <b>${s.realCount}/7</b>（共 ${s.totalCg}/21）`,
-        `・${petLine}`,
-        `・豐年保底狀態：${s.pityActive ? '已啟動' : '未啟動'}`
-      ].join('<br/>');
-      importBackupPreview.classList.remove('hidden');
-      btnConfirmImport.classList.remove('hidden');
-      importBackupStatus.classList.add('hidden');
-    });
-  }
-
-  if (btnConfirmImport) {
-    btnConfirmImport.addEventListener('click', () => {
-      if (!pendingImportCode) return;
-      const res = importBackupCode(pendingImportCode);
-      if (!res.ok) {
-        importBackupStatus.className = 'backup-status err';
-        importBackupStatus.textContent = `⚠️ ${res.error}`;
-        importBackupStatus.classList.remove('hidden');
+      if (res.ending.kind === 'real_pred_he') {
+        markRealUnlocked(res.ending.key);
+        markRealSpeciesHe(res.ending.key);
+        savePity(false);
+        saveState();
+        renderPet(true);
+        modals.openRealCgModal(res.ending.key, true);
         return;
       }
-      state = loadPetState();
-      if (state && state.id) {
-        if (!state.mode) state.mode = 'fairy';
-        // Reset lastTickAt to now so restoring an older backup never fast-forwards elapsed offline days!
-        if (!state.evolved) {
-          state.lastTickAt = Date.now();
-          saveState();
-        }
-        gameMode = state.mode;
-        renderPet(false);
-      } else {
-        state = null;
-        renderIntro();
+      if (res.ending.realSurvived) {
+        markRealSpeciesHe(sp.id);
+        savePity(false);
       }
-      openAlbum();
-      showToast(`✅ 存檔還原成功！共 ${res.summary.totalCg}/21 張 CG`);
-    });
+      if (res.ending.kind === 'coex') {
+        markCoexDone(res.ending.key);
+        saveState();
+        renderPet(true);
+        modals.openCoexCgModal(res.ending.key, true);
+        return;
+      }
+      if (res.ending.kind === 'solo_he') {
+        markDone(sp.id);
+        saveState();
+        renderPet(true);
+        modals.openCgModal(sp, true);
+        return;
+      }
+    }
+
+    saveState();
+    if (fromOffline && res.actualDh >= 2) {
+      const hrs = Math.round(res.actualDh);
+      const allMs = ensureMilestones();
+      const newMs = allMs.slice(res.prevMsCount);
+      offTitle.textContent = `你離開了約 ${hrs} 小時`;
+      const dFood = state.food - res.prevFood;
+      const dFoodStr = dFood > 0 ? `+${dFood}%` : dFood < 0 ? `${dFood}%` : '±0%';
+      let offLead = '';
+      if (sp.role === 'pred') {
+        if (state.food >= 70) offLead = `這段時間成功守住體力！飽足與能量 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
+        else if (state.food >= 40) offLead = `又平安撐過一段時間了，飽足與能量 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
+        else offLead = `險險熬過來了…體力消耗不少，飽足與能量 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
+      } else {
+        if (state.food >= 70) offLead = `${sp.name}在孤島上自己過得還不錯！自在安心度 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
+        else if (state.food >= 40) offLead = `${sp.name}獨自度過了這段時光，自在安心度 ${res.prevFood}% → ${state.food}%（${dFoodStr}）。`;
+        else offLead = `${sp.name}這陣子有點緊張疲憊，自在安心度 ${res.prevFood}% → ${state.food}%（${dFoodStr}），回來陪牠休息一下吧。`;
+      }
+      offBody.textContent = `${offLead}\n體型從 ${Math.round(res.prevSize * 100)}% 變成了 ${Math.round(state.size * 100)}%。\n\n牠想跟你說：「${res.thought.text}」`;
+      offBody.style.whiteSpace = 'pre-line';
+      if (newMs.length > 0) {
+        offMsBox.classList.remove('hidden');
+        offMsBox.innerHTML = `<strong>⭐ 期間達成 ${newMs.length} 個大事紀：</strong><br/>` + newMs.map((m) => `・${escapeHtml(m.title)}`).join('<br/>');
+      } else {
+        offMsBox.classList.add('hidden');
+      }
+      offlineModal.classList.add('open');
+    }
+  }
+
+  function syncRealTime() {
+    if (!state || state.evolved) return;
+    const now = Date.now();
+    const diffH = (now - (state.lastTickAt || now)) / 3600000;
+    if (diffH >= 0.05) {
+      state.lastTickAt = now;
+      advanceHours(diffH, diffH >= 2);
+    }
   }
 
   function interact(kind) {
     if (!state) return;
-    const isBeOrSilentEnd = Boolean(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent'));
-    if (isBeOrSilentEnd) {
-      showToast('這趟孤島手記已畫下句點，可點相簿回顧或換角展開新旅程');
-      renderPet(false);
-      return;
-    }
-    const sp = specOf(state.id);
-    let msg = '';
-    if (kind === 'sun') {
-      const t = pickInnerThoughtFor(state, sp, state.size, state.elapsedHours / state.targetHours);
-      msg = t.text;
-      const sunSlot = Math.floor(state.elapsedHours / 3);
-      if (state.sunLockSlot === sunSlot) {
-        state.bubble = { icon: '👀', text: msg };
-        saveState();
-        renderPet(true);
-        return;
-      }
-      state.sunLockSlot = sunSlot;
-    } else if (kind === 'feed') {
-      const slotSizeH = 3;
-      const curSlot = state.evolved ? 'evolved_done' : Math.floor(state.elapsedHours / slotSizeH);
-      if (state.diaryLockSlot === curSlot) {
-        if (state.evolved) {
-          msg = `這趟演化旅程的紀念日記已經寫好囉，可以點相簿回顧或展開新島旅程！`;
-          state.bubble = { icon: '📔', text: msg };
-          showToast('這趟旅程的紀念日記已經寫好囉');
-        } else {
-          const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
-          const remainStr = remainH >= 1 ? `${Math.ceil(remainH)} 小時` : `${Math.max(1, Math.round(remainH * 60))} 分鐘`;
-          msg = `這個時段的小日記已經寫好囉，等約 ${remainStr} 後有新變化再來記吧！`;
-          state.bubble = { icon: '📔', text: msg };
-          showToast(`本時段已記過日記，約 ${remainStr} 後再寫`);
-        }
-        saveState();
-        renderPet(false);
-        return;
-      }
-      state.diaryLockSlot = curSlot;
-      const sizePct = Math.round(state.size * 100);
-      msg = state.evolved
-        ? `日記本寫著：今天的我已經是「${sp.finalName}」（體型 ${sizePct}%），真喜歡現在的自己！`
-        : `日記本寫著：陪著${sp.name}度過第 ${Math.floor(state.elapsedHours / 24) + 1} 天，目前體型 ${sizePct}%，靜靜看牠自己適應孤島。`;
-      showToast('已記下一筆孤島日記');
-    } else if (kind === 'rest') {
-      const predNear = isPredEncounterActiveFor(state);
-      const isStormRescue = syncStormState();
-      const isPredHunting = (sp.role === 'pred' && !state.evolved && state.encounter && state.encounter.type === 'other');
-      const predMercyNap = isPredHunting && state.food >= 70;
-      if (isStormRescue && sp.role === 'pred') {
-        const hiS = ensurePredPrey(state.hiddenIsland || {});
-        state.hiddenIsland = hiS;
-        const prey = pickPredPrey(hiS, true);
-        state.encounter = { type: 'other', id: prey.id, name: prey.name, hoursLeft: 4 };
-        state.mood = 'calm';
-        state.food = clamp(state.food + 10, 10, 100);
-        addMilestone(prey.tier === 'large' ? 'prey_large_first' : 'prey_small_first', `鎖定${prey.tier === 'large' ? '大型' : '小型'}獵物「${prey.name}」`, '在雷雨中奮力鎖定獵物，替自己拚出一線生機！', { spriteKey: SPRITES[`${sp.id}_hunt`] ? `${sp.id}_hunt` : sp.id, weather: 'rain', mood: 'calm' });
-        const stillStorm = syncStormState();
-        const leftN = getStormNapsNeeded();
-        if (!stillStorm) {
-          // Prey already caught to escape storm -> clear encounter so it cannot be double-hunted
-          state.encounter = null;
-          if (state.crisis && state.food >= 40) state.crisis = null;
-          msg = `🌧️ 趁雨成功捕獲「${prey.name}」（能量 +10%）！雨勢漸漸停了，${sp.name}終於脫離瀕危，接下來 6 小時進入雨過喘息期！`;
-          showToast('撐過雷雨了！啟動 6 小時喘息緩衝');
-        } else {
-          msg = `⛈️ 暴雨中鎖定「${prey.name}」！${sp.name}振作起來撲擊進食（能量 +10%），再出擊 ${leftN} 次就能穩住了！`;
-          showToast(`趁雨出擊 +10%｜再出擊 ${leftN} 次穩住`);
-        }
-      } else if (isStormRescue) {
-        state.mood = predNear ? 'nervous' : 'sleep';
-        state.food = clamp(state.food + 10, 10, 100);
-        const stillStorm = syncStormState();
-        const leftN = getStormNapsNeeded();
-        if (!stillStorm) {
-          if (state.crisis && state.food >= 40) state.crisis = null;
-          msg = `🌧️ 雨勢漸漸小了…${sp.name}靠著你的陪伴撐過了這場雷雨（+10%），接下來 6 小時可以安心喘口氣囉！`;
-          showToast('撐過雷雨了！啟動 6 小時喘息緩衝');
-        } else {
-          msg = `⛈️ 雷雨交加…${sp.name}緊緊貼著你取暖休息（安心度 +10%），再陪睡 ${leftN} 次就能撐過這場風暴！`;
-          showToast(`雷雨急救 +10%｜再陪睡 ${leftN} 次穩住`);
-        }
-      } else if (isPredHunting && !predMercyNap) {
-        const preyName = state.encounter.name || '獵物';
-        msg = state.food < 40
-          ? `肚子早就餓扁了，哪有空睡覺！先把眼前的「${preyName}」飽餐一頓再來睡吧。`
-          : `肚子還在抗議呢，先飽餐一頓「${preyName}」再來睡吧！`;
-        state.bubble = { icon: '💤', text: msg };
-        showToast('能量未滿 70%，先填飽肚子再打盹喔');
-        saveState();
-        renderPet(true);
-        return;
-      } else if (predNear) {
-        state.mood = 'nervous';
-        const pn = state.scarePred || (state.encounter && state.encounter.name) || '掠食者';
-        msg = `外面還有「${pn}」在附近巡邏，現在神經緊繃睡不著啦…等安全一點再打盹吧！`;
-        state.bubble = { icon: '💤', text: msg };
-        showToast('天敵在附近，暫時沒辦法睡覺喔');
-        saveState();
-        renderPet(true);
-        return;
-      } else {
-        const slotSizeH = 3;
-        const curSlot = Math.floor(state.elapsedHours / slotSizeH);
-        state.mood = 'sleep';
-        state.weather = 'dusk';
-        const statName = sp.role === 'pred' ? '體力能量' : '自在安心度';
-        if (state.restLockSlot === curSlot) {
-          const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
-          const remainStr = remainH >= 1 ? `${Math.ceil(remainH)} 小時` : `${Math.max(1, Math.round(remainH * 60))} 分鐘`;
-          msg = sp.role === 'pred'
-            ? `牠正蜷著省電保溫 zZ，先別吵醒牠囉（剩餘約 ${Math.ceil(state.conserveHours || 0)} 小時耗能減半）`
-            : `牠正蜷著睡得香甜 zZ，先別吵醒牠囉（約 ${remainStr} 後再來安撫）`;
-          state.bubble = { icon: '💤', text: msg };
-          showToast(sp.role === 'pred' ? '本時段已啟動省電保溫' : `本時段已打盹過，約 ${remainStr} 後可再 +5%`);
-          saveState();
-          renderPet(false);
-          return;
-        } else {
-          state.restLockSlot = curSlot;
-          if (sp.role === 'pred') {
-            state.conserveHours = 4;
-            msg = predMercyNap
-              ? `肚子還挺飽的，今天就放「${state.encounter.name || '獵物'}」一馬，先瞇一下省電保溫吧 zZ（4 小時耗能減半）`
-              : '輕輕蜷成一團進入省電模式 zZ（接下來 4 小時耗能減半，想補充能量記得去聽風聲找獵物！）';
-            showToast('省電保溫啟動：4 小時內耗能減半');
-          } else {
-            const boost = state.crisis ? 10 : 5;
-            state.food = clamp(state.food + boost, 10, 100);
-            if (state.crisis && state.food >= 52) {
-              state.crisis = null;
-              msg = '安靜休息一下、緊繃終於緩解了！危機暫時解除囉 zZ（安心度 +10%）';
-            } else {
-              msg = `輕輕打個哈欠、把身體蜷起來…陪牠一起安靜打個盹吧 zZ（${statName} +${boost}%）`;
-            }
-          }
-        }
-      }
-    } else if (kind === 'listen') {
-      if (state.evolved) {
-        state.encounter = { type: 'kin', id: sp.id, name: sp.name, hoursLeft: 10 };
-        state.mood = 'final';
-        msg = `風吹過開滿花的草坡，遠方傳來同類「${sp.name}」的呼喚聲，現在這裡好熱鬧呀！`;
-        if (state.listenLock && state.listenLock.slot === 'evolved_kin') {
-          state.bubble = { icon: '👂', text: msg };
-          saveState();
-          renderPet(true);
-          return;
-        }
-        state.listenLock = { slot: 'evolved_kin', type: 'kin', summary: `同類「${sp.name}」也在草坡上熱鬧陪伴` };
-      } else {
-        const slotSizeH = state.mode === 'real' ? 6 : 3;
-        const curSlot = Math.floor(state.elapsedHours / slotSizeH);
-        if (state.listenLock && state.listenLock.slot === curSlot) {
-          const remainH = Math.max(0.1, (curSlot + 1) * slotSizeH - state.elapsedHours);
-          const remainStr = remainH >= 1 ? `${Math.ceil(remainH)} 小時` : `${Math.max(1, Math.round(remainH * 60))} 分鐘`;
-          msg = `這個時段剛剛才聽過風聲：${state.listenLock.summary}（約 ${remainStr} 後再來聽吧）`;
-          state.bubble = { icon: '👂', text: msg };
-          showToast(`本時段已觀察，約 ${remainStr} 後更新`);
-          saveState();
-          renderPet(false);
-          return;
-        }
-        if (!state.hiddenIsland) state.hiddenIsland = buildHiddenIsland(sp.id, loadDone(), loadCoexDone(), COEX_CGS);
-        const hi = state.hiddenIsland;
-        const prog = state.elapsedHours / state.targetHours;
-        const r = Math.random();
-        let lockType = 'other';
-        let lockSummary = '';
-        if (prog >= 0.48 && r < 0.55) {
-          clearPredScareFor(state);
-          state.encounter = { type: 'kin', id: sp.id, name: sp.name, hoursLeft: 8 };
-          state.food = clamp(state.food + 10, 15, 100);
-          state.mood = 'calm';
-          state.weather = 'sun';
-          lockType = 'kin';
-          lockSummary = `附近是同類「${sp.name}」`;
-          msg = `仔細一聽…草坡另一頭傳來好熟悉的腳步聲！原來是同類「${sp.name}」夥伴耶！`;
-        } else if (hi.predId && !hi.predExtinct && r < 0.72) {
-          hi.predSeen = true;
-          state.encounter = { type: 'pred', id: hi.predId, name: hi.predName, hoursLeft: 3 };
-          state.scarePred = hi.predName;
-          state.scareLeftHours = 3;
-          state.food = clamp(state.food - Math.max(5, 12 + (ensureTrait().scareDelta || 0)), 15, 100);
-          syncStormState();
-          state.scareCount = (state.scareCount || 0) + 1;
-          state.mood = 'nervous';
-          state.weather = 'rain';
-          const rxL = getPredReaction(sp, state.size, hi.predName, 'first');
-          lockType = 'pred';
-          lockSummary = rxL.lock;
-          msg = rxL.text;
-        } else {
-          clearPredScareFor(state);
-          if (sp.role === 'pred') {
-            const prey = pickPredPrey(hi, true);
-            state.encounter = { type: 'other', id: prey.id, name: prey.name, hoursLeft: 6 };
-            state.mood = 'calm';
-            state.weather = 'sun';
-            lockType = 'other';
-            lockSummary = `鎖定獵物「${prey.name}」出沒，準備捕獵！`;
-            msg = `風裡傳來「${prey.name}」的氣味！${sp.name}瞬間豎耳壓低身體——生存有保障囉！`;
-          } else {
-            hi.neighborSeen = true;
-            state.encounter = { type: 'other', id: hi.neighborId, name: hi.neighborName, hoursLeft: 6 };
-            state.mood = 'calm';
-            state.weather = 'sun';
-            lockType = 'other';
-            lockSummary = `遠處只有「${hi.neighborName}」安靜活動`;
-            msg = `撥開草葉偷看了一下，遠處好像有一隻「${hi.neighborName}」也在安靜生活呢。`;
-          }
-        }
-        state.listenLock = { slot: curSlot, type: lockType, summary: lockSummary };
-        if (lockType === 'pred') addMilestone('pred_first', `初遇天敵「${hi.predName}」`, msg, { spriteKey: alertSpriteFor(sp, SPRITES), weather: 'rain', mood: 'nervous' });
-        else if (lockType === 'other') {
-          if (sp.role === 'pred') {
-            const pId = (state.encounter && state.encounter.id) || hi.neighborId;
-            const pName = (state.encounter && state.encounter.name) || hi.neighborName;
-            const pTier = (pId === hi.largePreyId || specOf(pId).role === 'large') ? 'large' : 'small';
-            addMilestone(pTier === 'large' ? 'prey_large_first' : 'prey_small_first', `鎖定${pTier === 'large' ? '大型' : '小型'}獵物「${pName}」`, msg, { spriteKey: SPRITES[`${sp.id}_hunt`] ? `${sp.id}_hunt` : sp.id, weather: 'sun', mood: 'calm' });
-          } else {
-            addMilestone('neighbor_first', `發現鄰居「${hi.neighborName}」`, msg, { spriteKey: calmSpriteFor(sp, state.size, SPRITES), weather: 'sun', mood: 'calm' });
-          }
-        } else if (lockType === 'kin') {
-          addMilestone('kin_first', `遇見同類「${sp.name}」`, msg, { spriteKey: calmSpriteFor(sp, state.size, SPRITES), weather: 'dusk', mood: 'calm' });
-        }
-      }
-    }
-    state.bubble = { icon: kind === 'sun' ? '👀' : kind === 'feed' ? '📔' : kind === 'rest' ? '💤' : '👂', text: msg };
-    addDiary(msg, state.mood === 'nervous' ? 'scare' : 'normal');
-    saveState();
-    renderPet(true);
+    const res = applyInteraction(state, kind, {
+      SPRITES: getSprites(),
+      COEX_META,
+      done: loadDone(),
+      coexDone: loadCoexDone()
+    });
+    if (!res || !res.handled) return;
+    if (res.toast) showToast(res.toast);
+    if (res.save) saveState();
+    renderPet(Boolean(res.pop));
   }
 
-  // Real Ecology Optional Bonus Minigame (hunt / hunt_power / dodge / power)
-  const minigameModal = document.getElementById('minigameModal');
-  const mgTitle = document.getElementById('mgTitle');
-  const mgDesc = document.getElementById('mgDesc');
-  const mgArena = document.getElementById('mgArena');
-  const mgLeftImg = document.getElementById('mgLeftImg');
-  const mgLeftName = document.getElementById('mgLeftName');
-  const mgRightImg = document.getElementById('mgRightImg');
-  const mgRightName = document.getElementById('mgRightName');
-  const mgVs = document.getElementById('mgVs');
-  const mgTimerWrap = document.getElementById('mgTimerWrap');
-  const mgTimerBar = document.getElementById('mgTimerBar');
-  const mgBoard = document.getElementById('mgBoard');
-  const mgResult = document.getElementById('mgResult');
-  const mgSkipBtn = document.getElementById('mgSkipBtn');
-  const mgStartBtn = document.getElementById('mgStartBtn');
-  const mgDoneBtn = document.getElementById('mgDoneBtn');
-  const mgCloseBtn = document.getElementById('mgCloseBtn');
-  let mgRaf = null;
-  let mgTimerId = null;
-  let mgResolved = false;
-
-  const BUSH_SVG = '<svg viewBox="0 0 146 96" aria-hidden="true"><circle cx="32" cy="64" r="28" fill="#8fb884"/><circle cx="68" cy="48" r="34" fill="#9ec693"/><circle cx="106" cy="62" r="28" fill="#8ab37f"/><circle cx="52" cy="70" r="26" fill="#add3a3"/><circle cx="88" cy="68" r="24" fill="#b7dcad"/><circle cx="44" cy="52" r="5" fill="#fbcfe8"/><circle cx="44" cy="52" r="2" fill="#fef08a"/><circle cx="74" cy="36" r="5.5" fill="#fff7ed"/><circle cx="74" cy="36" r="2.2" fill="#f59e0b"/><circle cx="96" cy="54" r="4.8" fill="#fde68a"/><circle cx="96" cy="54" r="2" fill="#f97316"/><circle cx="62" cy="66" r="4.6" fill="#f7c6c7"/><circle cx="62" cy="66" r="1.8" fill="#fef08a"/></svg>';
-
-  function stopMinigameTimers() {
-    if (mgRaf) { cancelAnimationFrame(mgRaf); mgRaf = null; }
-    if (mgTimerId) { clearInterval(mgTimerId); mgTimerId = null; }
-  }
-
-  function settleMinigameOutcome(mgType, won) {
-    if (mgResolved || !state || !state.encounter) return;
-    mgResolved = true;
-    stopMinigameTimers();
-    const sp = specOf(state.id);
-    const enc = state.encounter;
-    const targetName = enc.name || '對方';
-    const isHuntType = (mgType === 'hunt' || mgType === 'hunt_power');
-    let delta = 0;
-    let line = '';
-
-    const tNow = ensureTrait();
-    const perks = getTraitMgPerks(tNow, mgType);
-    const wasStorm = Boolean(state.stormActive);
-    if (won) {
-      if (isHuntType) {
-        delta = (isCurrentPreyLargeFor(state, enc) ? 22 : 16) + perks.bonusDelta;
-        state.food = clamp(state.food + delta, 8, 100);
-        line = `成功捕食「${targetName}」，暫時飽囉！（飽足與能量 +${delta}%）`;
-      } else if (mgType === 'power') {
-        delta = 15 + perks.bonusDelta;
-        state.food = clamp(state.food + delta, 10, 100);
-        clearPredScareFor(state);
-        line = `穩穩逼退「${targetName}」！呼～可以安心了！（自在安心度 +${delta}%）`;
-      } else {
-        delta = 15 + perks.bonusDelta;
-        state.food = clamp(state.food + delta, 10, 100);
-        clearPredScareFor(state);
-        line = `成功躲開「${targetName}」，呼～可以安心了！（自在安心度 +${delta}%）`;
-      }
-      state.encounter = null;
-      state.mood = 'calm';
-      if (state.crisis && state.food >= 40) state.crisis = null;
-      const stillStorm = syncStormState();
-      if (wasStorm && !stillStorm) {
-        line += ' 雨過天晴，接下來 6 小時進入喘息緩衝！';
-      }
-      if (state.listenLock) {
-        state.listenLock.summary = isHuntType
-          ? `已成功捕食「${targetName}」，暫時飽囉！`
-          : `已成功避開「${targetName}」，目前安心！`;
-      }
-      state.bubble = { icon: isHuntType ? '🍖' : '😌', text: line };
-      addDiary(`🎯 ${line}`, 'event');
-      mgResult.className = 'mg-result win';
-      mgResult.textContent = `🎉 挑戰成功！${line}`;
-      showToast(isHuntType ? `捕獵成功 +${delta}%！` : `脫險成功 +${delta}%！`);
-    } else {
-      const fp = perks.failPenalty;
-      delta = -fp;
-      state.food = clamp(state.food + delta, sp.role === 'pred' ? 8 : 10, 100);
-      if (isHuntType) {
-        state.encounter = null;
-        state.mood = 'calm';
-        line = `「${targetName}」警覺地跑走了…這次撲空了（飽足與能量 -${fp}%），先養精蓄銳吧。`;
-      } else {
-        enc.minigameDone = true;
-        if (mgType === 'power') {
-          line = `時機差了一點，沒完全嚇退「${targetName}」（自在安心度 -${fp}%），先保持警戒吧！`;
-        } else {
-          line = `哎呀，慢了一步被「${targetName}」發現了（自在安心度 -${fp}%），幸好牠還沒靠過來！`;
-        }
-      }
-      syncStormState();
-      if (state.listenLock) {
-        state.listenLock.summary = isHuntType
-          ? `「${targetName}」警覺跑走了，這次撲空了。`
-          : `剛才被「${targetName}」發現了，先保持警戒。`;
-      }
-      state.bubble = { icon: '💦', text: line };
-      addDiary(`💨 ${line}`, 'scare');
-      mgResult.className = 'mg-result lose';
-      mgResult.textContent = `😅 挑戰失敗：${line}`;
-      showToast(isHuntType ? `獵物跑走了 -${fp}%` : `這次差一點，維持原狀態 -${fp}%`);
-    }
-    mgResult.classList.remove('hidden');
-    mgSkipBtn.classList.add('hidden');
-    mgStartBtn.classList.add('hidden');
-    mgDoneBtn.classList.remove('hidden');
-    saveState();
-    renderPet(true);
-  }
-
-  function closeMinigameModal() {
-    stopMinigameTimers();
-    minigameModal.classList.remove('open');
-    minigameModal.setAttribute('aria-hidden', 'true');
-  }
-
-  function startMinigameTimer(durationMs, onTimeout) {
-    const startAt = Date.now();
-    mgTimerWrap.classList.remove('hidden');
-    mgTimerBar.style.width = '100%';
-    mgTimerId = setInterval(() => {
-      const left = Math.max(0, 1 - (Date.now() - startAt) / durationMs);
-      mgTimerBar.style.width = `${Math.round(left * 100)}%`;
-      if (left <= 0) {
-        stopMinigameTimers();
-        onTimeout();
-      }
-    }, 60);
-  }
-
-  function launchMinigamePlay(mgType) {
-    if (!state || !state.encounter) return;
-    const enc = state.encounter;
-    const isBushMode = (mgType === 'hunt' || mgType === 'dodge');
-    mgStartBtn.classList.add('hidden');
-    mgBoard.innerHTML = '';
-
-    if (isBushMode) {
-      mgArena.classList.add('hidden');
-      const perks = getTraitMgPerks(ensureTrait(), mgType);
-      const bushCount = perks.bushCount;
-      const secLabel = (perks.durationMs / 1000).toFixed(perks.durationMs % 1000 === 0 ? 0 : 1);
-      const positions = generateBushPositions(bushCount);
-      const meadow = document.createElement('div');
-      meadow.className = 'mg-meadow';
-
-      if (mgType === 'hunt') {
-        mgDesc.textContent = `快點！找出微微呼吸膨脹的草叢抓「${enc.name}」！（${secLabel} 秒內）`;
-        const targetIdx = Math.floor(Math.random() * bushCount);
-        positions.forEach((pos, i) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'mg-bush-btn free-pos' + (i === targetIdx ? (' clue-hunt' + (perks.bigBreathe ? ' big-breathe' : '')) : '');
-          btn.style.left = `${pos.x}%`;
-          btn.style.top = `${pos.y}%`;
-          btn.innerHTML = BUSH_SVG;
-          btn.addEventListener('click', () => {
-            if (mgResolved) return;
-            btn.classList.add('picked');
-            if (i === targetIdx) {
-              btn.innerHTML = '<span class="mg-bush-outcome">🎉 抓到了！</span>';
-              settleMinigameOutcome('hunt', true);
-            } else {
-              btn.innerHTML = '<span class="mg-bush-outcome">💨 跑走了</span>';
-              settleMinigameOutcome('hunt', false);
-            }
-          });
-          meadow.appendChild(btn);
-        });
-        mgBoard.appendChild(meadow);
-        startMinigameTimer(perks.durationMs, () => settleMinigameOutcome('hunt', false));
-      } else {
-        mgDesc.textContent = `避開「👀」危險視線的草叢，快選安全的草叢躲進去！（${secLabel} 秒內）`;
-        const dangers = new Set();
-        const dangerCount = bushCount >= 6 ? 2 : 1;
-        while (dangers.size < dangerCount) dangers.add(Math.floor(Math.random() * bushCount));
-        positions.forEach((pos, i) => {
-          const isDanger = dangers.has(i);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'mg-bush-btn free-pos' + (isDanger ? ' clue-danger' : '');
-          btn.style.left = `${pos.x}%`;
-          btn.style.top = `${pos.y}%`;
-          btn.innerHTML = BUSH_SVG + (isDanger ? '<span class="mg-bush-eye" aria-hidden="true">👀</span>' : '');
-          btn.addEventListener('click', () => {
-            if (mgResolved) return;
-            btn.classList.add('picked');
-            if (!isDanger) {
-              btn.innerHTML = '<span class="mg-bush-outcome">✅ 躲好了！</span>';
-              settleMinigameOutcome('dodge', true);
-            } else {
-              btn.innerHTML = '<span class="mg-bush-outcome">💦 被看見</span>';
-              settleMinigameOutcome('dodge', false);
-            }
-          });
-          meadow.appendChild(btn);
-        });
-        mgBoard.appendChild(meadow);
-        startMinigameTimer(perks.durationMs, () => settleMinigameOutcome('dodge', false));
-      }
-    } else {
-      mgArena.classList.remove('hidden');
-      mgTimerWrap.classList.add('hidden');
-      const isPredHuntLarge = (mgType === 'hunt_power');
-      mgDesc.textContent = isPredHuntLarge
-        ? `抓準指針滑進金色區間，一口氣鎖定「${enc.name}」的破綻！`
-        : `指針滑進金色區間時按下按鈕，穩穩逼退「${enc.name}」！`;
-      const perks = getTraitMgPerks(ensureTrait(), mgType);
-      const zL = perks.zoneLeft;
-      const zR = perks.zoneLeft + perks.zoneWidth;
-      const wrap = document.createElement('div');
-      wrap.className = 'mg-power-wrap';
-      wrap.innerHTML = `
-        <div class="mg-power-track">
-          <div class="mg-power-zone" style="left:${zL}%; width:${perks.zoneWidth}%;"></div>
-          <div class="mg-power-cursor" id="mgPowerCursor"></div>
-        </div>
-        <button type="button" class="mg-stop-btn" id="mgPowerStopBtn">${isPredHuntLarge ? '🔥 抓準破綻撲擊！' : '💪 穩住頂回去！'}</button>
-      `;
-      mgBoard.appendChild(wrap);
-      const cursor = wrap.querySelector('#mgPowerCursor');
-      const stopBtn = wrap.querySelector('#mgPowerStopBtn');
-      let pos = 0;
-      let dir = 1;
-      let lastT = performance.now();
-      const speed = perks.speed;
-      const step = (now) => {
-        if (mgResolved) return;
-        const dt = (now - lastT) / 1000;
-        lastT = now;
-        pos += dir * speed * dt;
-        if (pos >= 98) { pos = 98; dir = -1; }
-        if (pos <= 2) { pos = 2; dir = 1; }
-        cursor.style.left = `${pos.toFixed(1)}%`;
-        mgRaf = requestAnimationFrame(step);
-      };
-      mgRaf = requestAnimationFrame(step);
-      stopBtn.addEventListener('click', () => {
-        if (mgResolved) return;
-        const won = (pos >= zL && pos <= zR);
-        stopBtn.disabled = true;
-        settleMinigameOutcome(mgType, won);
-      });
-    }
-  }
-
-  function openMinigameModal() {
-    const mgType = getMinigameTypeForEncounter(state);
-    if (!mgType || !state || !state.encounter) return;
-    const sp = specOf(state.id);
-    const enc = state.encounter;
-    mgResolved = false;
-    stopMinigameTimers();
-    mgResult.classList.add('hidden');
-    mgTimerWrap.classList.add('hidden');
-    mgSkipBtn.classList.remove('hidden');
-    mgStartBtn.classList.remove('hidden');
-    mgDoneBtn.classList.add('hidden');
-    mgBoard.innerHTML = '';
-
-    mgArena.classList.remove('hidden');
-    mgLeftImg.src = SPRITES[resolveSpriteKey()] || SPRITES[sp.id] || '';
-    mgLeftName.textContent = sp.name;
-    mgRightImg.src = cameoImg.src || SPRITES[enc.id] || '';
-    mgRightName.textContent = enc.name || '對方';
-
-    const tGuide = ensureTrait();
-    const gp = getTraitMgPerks(tGuide, mgType);
-    const traitBadgeHtml = `<div class="mg-trait-badge" style="background:${tGuide.bg}; color:${tGuide.fg}; border:1px solid ${tGuide.bd};">${gp.badgeText}</div>`;
-    let guideHtml = '';
-    if (mgType === 'hunt') {
-      mgTitle.textContent = `🎯 草叢尋獵「${enc.name}」`;
-      mgVs.textContent = '尋獵';
-      mgDesc.textContent = '準備好再開始！倒數不會偷跑～';
-      guideHtml = `草坡上會冒出草叢，仔細找出 <strong>微微呼吸放大</strong> 的那一叢點下去！<br/>成功 <strong>+${16 + gp.bonusDelta}%</strong> 能量｜撲空獵物會跑走 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
-    } else if (mgType === 'hunt_power') {
-      mgTitle.textContent = `🔥 大型獵物對峙「${enc.name}」`;
-      mgVs.textContent = '強襲';
-      mgDesc.textContent = '大型獵物不會躲草叢，來正面抓破綻吧！';
-      guideHtml = `橫向指針會來回滑動，在指針進入 <strong>中間金色區間</strong> 時按下撲擊！<br/>成功 <strong>+${22 + gp.bonusDelta}%</strong> 能量｜失敗獵物會逃走 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
-    } else if (mgType === 'dodge') {
-      mgTitle.textContent = `🙈 草叢快閃「${enc.name}」`;
-      mgVs.textContent = '躲藏';
-      mgDesc.textContent = '準備好再開始！倒數不會偷跑～';
-      guideHtml = `避開浮著 <strong>👀</strong> 光暈的草叢，快選安全的草叢躲起來！<br/>成功 <strong>+${15 + gp.bonusDelta}%</strong> 安心並解除警戒｜失敗 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
-    } else {
-      mgTitle.textContent = `💪 穩住對峙「${enc.name}」`;
-      mgVs.textContent = '對峙';
-      mgDesc.textContent = '準備好再開始，抓準時機逼退天敵！';
-      guideHtml = `橫向指針滑進 <strong>中間金色區間</strong> 時按下按鈕，就能穩穩嚇退天敵！<br/>成功 <strong>+${15 + gp.bonusDelta}%</strong> 安心並解除警戒｜失敗 <strong>-${gp.failPenalty}%</strong>｜不玩 <strong>零懲罰</strong><br/>${traitBadgeHtml}`;
-    }
-
-    const guide = document.createElement('div');
-    guide.className = 'mg-guide-box';
-    guide.innerHTML = guideHtml;
-    mgBoard.appendChild(guide);
-
-    mgStartBtn.onclick = () => launchMinigamePlay(mgType);
-    minigameModal.classList.add('open');
-    minigameModal.setAttribute('aria-hidden', 'false');
-  }
-
-  // Event bindings
-  cameoWrap.addEventListener('click', (e) => {
-    if (getMinigameTypeForEncounter(state)) {
-      e.stopPropagation();
-      openMinigameModal();
-    }
-  });
-  mgSkipBtn.addEventListener('click', closeMinigameModal);
-  mgDoneBtn.addEventListener('click', closeMinigameModal);
-  mgCloseBtn.addEventListener('click', closeMinigameModal);
+  // Bind sub-controllers & core events
+  modals.bindEvents();
+  albumBackup.bindEvents();
+  minigameUi.bindEvents();
 
   document.querySelectorAll('.mode-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -5170,6 +5642,8 @@ body {
   });
   stageScene.addEventListener('click', () => {
     if (!state) return;
+    const isBeEnd = Boolean(state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent'));
+    if (isBeEnd) return;
     const sp = specOf(state.id);
     state.bubble = pickInnerThoughtFor(state, sp, state.size, state.elapsedHours / state.targetHours);
     renderPet(true);
@@ -5193,13 +5667,14 @@ body {
     renderPet(true);
   });
 
-  btnIslandInfo.addEventListener('click', openIslandModal);
-  btnCloseIsland.addEventListener('click', () => islandModal.classList.remove('open'));
-  islandModal.addEventListener('click', (e) => { if (e.target === islandModal) islandModal.classList.remove('open'); });
-  btnAlbum.addEventListener('click', openAlbum);
-  btnCloseAlbum.addEventListener('click', () => albumModal.classList.remove('open'));
-  albumModal.addEventListener('click', (e) => { if (e.target === albumModal) albumModal.classList.remove('open'); });
+  btnIslandInfo.addEventListener('click', modals.openIslandModal);
+  btnAlbum.addEventListener('click', albumBackup.openAlbum);
   btnCloseOffline.addEventListener('click', () => offlineModal.classList.remove('open'));
+  btnHelp.addEventListener('click', () => helpModal.classList.add('open'));
+  btnCloseHelp.addEventListener('click', () => helpModal.classList.remove('open'));
+  helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.remove('open'); });
+  tabDiaryAll.addEventListener('click', () => { diaryTab = 'all'; renderPet(false); });
+  tabDiaryMs.addEventListener('click', () => { diaryTab = 'milestone'; renderPet(false); });
 
   // Secret dev toggle: tap "孤島日記" title 5 times to show/hide fast-forward buttons
   const brandTitle = document.getElementById('brandTitle');
@@ -5219,42 +5694,17 @@ body {
     });
   }
 
-  btnHelp.addEventListener('click', () => helpModal.classList.add('open'));
-  btnCloseHelp.addEventListener('click', () => helpModal.classList.remove('open'));
-  helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.remove('open'); });
-  tabDiaryAll.addEventListener('click', () => { diaryTab = 'all'; renderPet(false); });
-  tabDiaryMs.addEventListener('click', () => { diaryTab = 'milestone'; renderPet(false); });
-  btnOpenRecap.addEventListener('click', openRecapModal);
-  btnCgRecap.addEventListener('click', openRecapModal);
-  btnCloseRecap.addEventListener('click', () => { stopRecapTimer(); recapModal.classList.remove('open'); });
-  recapModal.addEventListener('click', (e) => { if (e.target === recapModal) { stopRecapTimer(); recapModal.classList.remove('open'); } });
-  btnRecapPrev.addEventListener('click', () => {
-    recapPlaying = false; stopRecapTimer();
-    recapIdx = Math.max(0, recapIdx - 1);
-    renderRecapFrame();
+  // Instant foreground sync when returning to mobile PWA / background browser tab
+  function onForegroundResume() {
+    if (!state) return;
+    if (!state.evolved) syncRealTime();
+    renderPet(false);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') onForegroundResume();
   });
-  btnRecapNext.addEventListener('click', () => {
-    const list = ensureMilestones();
-    recapPlaying = false; stopRecapTimer();
-    recapIdx = Math.min(list.length - 1, recapIdx + 1);
-    renderRecapFrame();
-  });
-  btnRecapPlay.addEventListener('click', () => {
-    const list = ensureMilestones();
-    if (!recapPlaying && recapIdx >= list.length - 1) recapIdx = 0;
-    recapPlaying = !recapPlaying;
-    renderRecapFrame();
-    if (recapPlaying) startRecapTimer(); else stopRecapTimer();
-  });
-  btnCgKeep.addEventListener('click', () => {
-    cgModal.classList.remove('open');
-    showToast('已收藏到右上角 CG 相簿囉！');
-  });
-  btnCgNext.addEventListener('click', () => {
-    cgModal.classList.remove('open');
-    if (state && state.mode) gameMode = state.mode;
-    selectedId = null;
-    startPet();
+  window.addEventListener('pageshow', (e) => {
+    if (e && e.persisted) onForegroundResume();
   });
 
   // Register PWA service worker safely on HTTP/HTTPS origins with immediate update checks
@@ -5271,7 +5721,7 @@ body {
       .catch(() => {});
   }
 
-  // Boot: resume real-time pet or open intro
+  // Boot: resume real-time pet or open intro, then idle-preload CG bundle
   state = loadPetState();
   if (state && state.id) {
     if (!state.mode) state.mode = 'fairy';
@@ -5281,6 +5731,7 @@ body {
   } else {
     renderIntro();
   }
+  scheduleCgPreload();
 
   // Check real-time clock every minute while open
   setInterval(() => {

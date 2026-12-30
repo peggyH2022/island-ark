@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Zero-dependency static PWA builder for Island Diary
- * Outputs complete deployable static site to dist/ AND syncs root GitHub Pages files.
+ * Outputs complete deployable static site to dist/, syncs root GitHub Pages files,
+ * and keeps package.json version aligned with src/config.js APP_VERSION.
  */
 'use strict';
 
@@ -24,7 +25,17 @@ const JS_BUNDLE_ORDER = [
   'src/core/milestones.js',
   'src/core/minigame.js',
   'src/core/simulation.js',
+  'src/core/interact.js',
+  'src/ui/dom-utils.js',
+  'src/ui/modals.js',
+  'src/ui/backup-ui.js',
+  'src/ui/minigame-ui.js',
   'src/ui/app.js'
+];
+
+const ART_FILES = [
+  'sprites-data.js',
+  'cgs-data.js'
 ];
 
 function readUtf8(relPath) {
@@ -33,6 +44,19 @@ function readUtf8(relPath) {
 
 function checkSyntax(code, filename) {
   new vm.Script(code, { filename });
+}
+
+function syncPackageVersion() {
+  const pkgPath = path.join(ROOT, 'package.json');
+  if (!fs.existsSync(pkgPath)) return;
+  const verMatch = String(config.APP_VERSION || '').match(/^v(\d+)$/);
+  if (!verMatch) return;
+  const semver = `${verMatch[1]}.0.0`;
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  if (pkg.version !== semver) {
+    pkg.version = semver;
+    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+  }
 }
 
 function build() {
@@ -68,21 +92,26 @@ function build() {
       fs.copyFileSync(srcFile, path.join(DIST, file));
     }
   });
-  fs.copyFileSync(
-    path.join(ROOT, 'assets', 'art-data.js'),
-    path.join(DIST, 'assets', 'art-data.js')
-  );
+  // Clean stale legacy art-data.js in dist/assets if present
+  const oldDistArt = path.join(DIST, 'assets', 'art-data.js');
+  if (fs.existsSync(oldDistArt)) fs.unlinkSync(oldDistArt);
+
+  ART_FILES.forEach((f) => {
+    fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(DIST, 'assets', f));
+  });
 
   // Sync deployable index.html and sw.js to root for GitHub Pages (main / root)
   fs.writeFileSync(path.join(ROOT, 'index.html'), finalHtml, 'utf8');
   fs.writeFileSync(path.join(ROOT, 'sw.js'), swCode, 'utf8');
+  syncPackageVersion();
 
   const htmlKb = (Buffer.byteLength(finalHtml, 'utf8') / 1024).toFixed(1);
-  const artKb = (fs.statSync(path.join(DIST, 'assets', 'art-data.js')).size / 1024).toFixed(1);
+  const sprKb = (fs.statSync(path.join(DIST, 'assets', 'sprites-data.js')).size / 1024).toFixed(1);
+  const cgKb = (fs.statSync(path.join(DIST, 'assets', 'cgs-data.js')).size / 1024).toFixed(1);
   console.log(`[build] Success! Version=${config.APP_VERSION} Tier=${config.APP_TIER}`);
-  console.log(`[build] dist/index.html (${htmlKb} KB) + dist/assets/art-data.js (${artKb} KB)`);
+  console.log(`[build] dist/index.html (${htmlKb} KB) + sprites-data.js (${sprKb} KB) + lazy cgs-data.js (${cgKb} KB)`);
   console.log(`[build] sw.js CACHE_NAME=island-pet-pwa-${config.APP_VERSION}, ART_CACHE_NAME=island-pet-art-${config.ART_CACHE_VERSION}`);
-  console.log('[build] Root index.html & sw.js synced for GitHub Pages.');
+  console.log('[build] Root index.html, sw.js & package.json synced.');
 }
 
 build();

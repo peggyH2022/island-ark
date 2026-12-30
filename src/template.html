@@ -323,7 +323,7 @@
         <h3 style="margin:0; font-size:17px;">🖼️ 華麗演化 CG 相簿</h3>
         <button type="button" class="chip-btn" id="btnCloseAlbum">關閉</button>
       </div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">每陪伴一隻主角完成 3～5 天演化，就會解鎖牠專屬的繪本 CG。</p>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">陪伴主角完成孤島旅程，即可解鎖共 21 張繪本演化與真實生態手記 CG。</p>
       <div class="album-sec-title" id="soloAlbumTitle">✨ 單主角華麗 CG（0/8）</div>
       <div class="album-grid" id="albumGrid"></div>
       <div class="album-sec-title" id="coexAlbumTitle">🤝 和平共存雙人 CG（0/6）</div>
@@ -339,6 +339,11 @@
         <div class="backup-actions">
           <button type="button" class="backup-btn primary" id="btnExportBackup">📤 匯出備份碼（一鍵複製）</button>
           <button type="button" class="backup-btn" id="btnToggleImport">📥 匯入備份碼（貼上還原）</button>
+        </div>
+        <div class="backup-file-row">
+          <button type="button" class="backup-btn" id="btnDownloadBackupJson">💾 下載 .json 備份檔</button>
+          <button type="button" class="backup-btn" id="btnUploadBackupJson">📂 選擇 .json 檔還原</button>
+          <input type="file" id="backupFileInput" accept=".json,application/json,text/plain" class="hidden" aria-label="選擇存檔備份檔" />
         </div>
 
         <div class="backup-panel hidden" id="exportBackupPanel">
@@ -474,14 +479,14 @@
         </div>
         <div class="island-res-row" style="align-items:flex-start;">
           <div class="island-res-q" style="font-size:18px;">🦊</div>
-          <div class="island-res-info">1/10 法則與和平共存結局<small>掠食者可能因能量傳遞損耗退出孤島，日記會附上生態註記。若兩隻小型動物共享同一座島，雙方都會停在適中體型並解鎖專屬雙人 CG（共 14 張可收集）。</small></div>
+          <div class="island-res-info">1/10 法則、和平共存與真實生態手記<small>掠食者可能因能量傳遞損耗退出孤島，日記會附上生態註記；兩隻小型動物共享孤島可解鎖雙人共存 CG，切換「真實生態模式」更能挑戰掠食者與生態手記（共 21 張 CG 可收集）。</small></div>
         </div>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="./assets/art-data.js"></script>
+  <script src="./assets/sprites-data.js"></script>
   <script>
 /* __INLINE_JS__ */
   </script>

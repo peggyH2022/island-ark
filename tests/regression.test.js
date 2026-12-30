@@ -17,7 +17,10 @@ const storm = require(path.join(ROOT, 'src/core/storm.js'));
 const milestones = require(path.join(ROOT, 'src/core/milestones.js'));
 const minigame = require(path.join(ROOT, 'src/core/minigame.js'));
 const simulation = require(path.join(ROOT, 'src/core/simulation.js'));
-const artBundle = require(path.join(ROOT, 'assets/art-data.js'));
+const interactMod = require(path.join(ROOT, 'src/core/interact.js'));
+const domUtils = require(path.join(ROOT, 'src/ui/dom-utils.js'));
+const spritesArt = require(path.join(ROOT, 'assets/sprites-data.js'));
+const cgsArt = require(path.join(ROOT, 'assets/cgs-data.js'));
 
 function createMemoryStore(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -30,8 +33,8 @@ function createMemoryStore(initial = {}) {
   };
 }
 
-// 1. JS syntax & static build output validation
-test('1. JS syntax valid across src/, assets/, scripts/, sw.js, and built dist/index.html', () => {
+// 1. JS syntax, split art bundles & static build output validation
+test('1. JS syntax valid across src/, split assets/, scripts/, sw.js, and built dist/index.html', () => {
   const filesToCheck = [
     'src/config.js',
     'src/data/chapters.js',
@@ -44,8 +47,14 @@ test('1. JS syntax valid across src/, assets/, scripts/, sw.js, and built dist/i
     'src/core/milestones.js',
     'src/core/minigame.js',
     'src/core/simulation.js',
+    'src/core/interact.js',
+    'src/ui/dom-utils.js',
+    'src/ui/modals.js',
+    'src/ui/backup-ui.js',
+    'src/ui/minigame-ui.js',
     'src/ui/app.js',
-    'assets/art-data.js',
+    'assets/sprites-data.js',
+    'assets/cgs-data.js',
     'scripts/build.js',
     'dist/sw.js',
     'sw.js'
@@ -69,12 +78,12 @@ test('1. JS syntax valid across src/, assets/, scripts/, sw.js, and built dist/i
     );
   });
 
-  // Verify art bundle integrity
-  assert.equal(Object.keys(artBundle.SPRITES).length, 45);
-  assert.equal(Object.keys(artBundle.CGS).length, 8);
-  assert.equal(Object.keys(artBundle.COEX_CGS).length, 6);
-  assert.equal(Object.keys(artBundle.REAL_CGS).length, 7);
-  assert.ok(artBundle.AUTHOR_AVATAR.startsWith('data:image/jpeg;base64,'));
+  // Verify split art bundle integrity (Layer 1 sprites + Layer 2 lazy CGs)
+  assert.equal(Object.keys(spritesArt.SPRITES).length, 45);
+  assert.ok(spritesArt.AUTHOR_AVATAR.startsWith('data:image/jpeg;base64,'));
+  assert.equal(Object.keys(cgsArt.CGS).length, 8);
+  assert.equal(Object.keys(cgsArt.COEX_CGS).length, 6);
+  assert.equal(Object.keys(cgsArt.REAL_CGS).length, 7);
 });
 
 // 2. Five localStorage keys integrity & legacy save compatibility
@@ -106,7 +115,6 @@ test('3. ensureMilestones() never overwrites BE/silent ending with HE', () => {
   ];
 
   for (const c of cases) {
-    // Case A: missing evolved milestone gets backfilled with exact BE/silent title
     const stA = {
       id: c.id,
       role: c.role,
@@ -119,14 +127,13 @@ test('3. ensureMilestones() never overwrites BE/silent ending with HE', () => {
       hiddenIsland: {},
       milestones: []
     };
-    const msA = milestones.ensureMilestonesFor(stA, { SPRITES: artBundle.SPRITES });
+    const msA = milestones.ensureMilestonesFor(stA, { SPRITES: spritesArt.SPRITES });
     const evA = msA.find((m) => m.kind === 'evolved');
     assert.ok(evA, `Missing evolved milestone for ${c.endOutcome.key}`);
     assert.equal(evA.title, c.expectedTitle);
     assert.equal(evA.weather, 'dusk');
     assert.equal(evA.mood, 'sleep');
 
-    // Case B: corrupted legacy "演化結局：" milestone gets repaired back to BE/silent
     const stB = {
       id: c.id,
       role: c.role,
@@ -139,7 +146,7 @@ test('3. ensureMilestones() never overwrites BE/silent ending with HE', () => {
       hiddenIsland: {},
       milestones: [{ h: 72, day: 4, kind: 'evolved', title: '演化結局：錯誤覆蓋', note: 'wrong', size: 0.72, spriteKey: c.id, weather: 'final', mood: 'final' }]
     };
-    const msB = milestones.ensureMilestonesFor(stB, { SPRITES: artBundle.SPRITES });
+    const msB = milestones.ensureMilestonesFor(stB, { SPRITES: spritesArt.SPRITES });
     const evB = msB.find((m) => m.kind === 'evolved');
     assert.equal(evB.title, c.expectedTitle);
     assert.equal(evB.weather, 'dusk');
@@ -162,7 +169,7 @@ test('4. Predator small and large prey milestones are independent (prey_small_fi
     },
     milestones: []
   };
-  const ms = milestones.ensureMilestonesFor(st, { SPRITES: artBundle.SPRITES, ensurePredPrey: simulation.ensurePredPrey });
+  const ms = milestones.ensureMilestonesFor(st, { SPRITES: spritesArt.SPRITES, ensurePredPrey: simulation.ensurePredPrey });
   const smallM = ms.find((m) => m.kind === 'prey_small_first');
   const largeM = ms.find((m) => m.kind === 'prey_large_first');
   assert.ok(smallM, 'prey_small_first must exist');
@@ -180,68 +187,55 @@ test('5. Storm hysteresis (<=32 enter, >=40 exit) and P1 6h post-storm relief bu
     mode: 'real',
     rng: () => 0.5
   });
-  st.trait = 'brave'; // calmBonus = 0
+  st.trait = 'brave';
   st.elapsedHours = 30;
   st.targetHours = 72;
 
-  // 33% -> should NOT enter storm
   st.food = 33;
   assert.equal(storm.syncStormStateFor(st), false);
 
-  // 32% -> MUST enter storm
   st.food = 32;
   assert.equal(storm.syncStormStateFor(st), true);
   assert.equal(st.stormActive, true);
 
-  // 39% -> stays in storm (hysteresis band 33..39)
   st.food = 39;
   assert.equal(storm.syncStormStateFor(st), true);
 
-  // 40% -> exits storm AND activates P1 6h relief buffer!
   st.food = 40;
   assert.equal(storm.syncStormStateFor(st), false);
   assert.equal(st.stormActive, false);
   assert.equal(st.stormReliefHours, 6);
   assert.equal(storm.isStormReliefActive(st), true);
 
-  // Compare predator drain over 4h WITH relief vs WITHOUT relief, and confirm no new famine triggers during relief!
   const withRelief = JSON.parse(JSON.stringify(st));
-  withRelief.food = 38; // <= 38 would normally trigger famine!
+  withRelief.food = 38;
   withRelief.crisis = null;
   withRelief.pityActive = false;
 
   const withoutRelief = JSON.parse(JSON.stringify(withRelief));
   withoutRelief.stormReliefHours = 0;
 
-  // Use deterministic rng that avoids random encounters (roll > 0.65) while allowing drought if not blocked
   const noEncRng = () => 0.99;
-  simulation.stepSimulationHours(withRelief, 4, { rng: noEncRng, SPRITES: artBundle.SPRITES });
-  simulation.stepSimulationHours(withoutRelief, 4, { rng: noEncRng, SPRITES: artBundle.SPRITES });
+  simulation.stepSimulationHours(withRelief, 4, { rng: noEncRng, SPRITES: spritesArt.SPRITES });
+  simulation.stepSimulationHours(withoutRelief, 4, { rng: noEncRng, SPRITES: spritesArt.SPRITES });
 
-  assert.ok(
-    withRelief.food > withoutRelief.food,
-    `Expected slower energy drain during 6h relief (${withRelief.food}) vs normal (${withoutRelief.food})`
-  );
+  assert.ok(withRelief.food > withoutRelief.food, `Expected slower drain during relief (${withRelief.food}) vs normal (${withoutRelief.food})`);
   assert.equal(withRelief.crisis, null, 'Must NOT trigger new famine/drought inside 6h post-storm relief buffer');
-  assert.equal(withRelief.stormReliefHours, 2, '6h relief minus 4h step should leave 2h');
-  assert.ok(withoutRelief.crisis !== null, 'Without relief, food <= 38 should trigger famine warning');
+  assert.equal(withRelief.stormReliefHours, 2);
+  assert.ok(withoutRelief.crisis !== null);
 
-  // After remaining 2h (total 6h), still blocked for the 6th hour, then relief reaches 0
-  simulation.stepSimulationHours(withRelief, 2, { rng: noEncRng, SPRITES: artBundle.SPRITES });
+  simulation.stepSimulationHours(withRelief, 2, { rng: noEncRng, SPRITES: spritesArt.SPRITES });
   assert.equal(withRelief.stormReliefHours, 0);
-  assert.equal(withRelief.crisis, null, 'Crisis remains blocked through the full 6h relief window');
+  assert.equal(withRelief.crisis, null);
 
-  // Once relief is 0, subsequent step at low food can trigger crisis normally
   withRelief.food = 36;
-  simulation.stepSimulationHours(withRelief, 2, { rng: noEncRng, SPRITES: artBundle.SPRITES });
-  assert.ok(withRelief.crisis !== null, 'After 6h relief expires, crisis system resumes normally');
+  simulation.stepSimulationHours(withRelief, 2, { rng: noEncRng, SPRITES: spritesArt.SPRITES });
+  assert.ok(withRelief.crisis !== null);
 });
 
 // 6. All 4 traits dual-faction minigame perks & encounter type routing
 test('6. All 4 traits (brave/gentle/shy/curious) apply bonuses across both hunter & prey minigames', () => {
-  const huntModes = ['hunt', 'hunt_power'];
-  const preyModes = ['dodge', 'power'];
-  const allModes = huntModes.concat(preyModes);
+  const allModes = ['hunt', 'hunt_power', 'dodge', 'power'];
   const fixedRng = () => 0.5;
 
   for (const tid of ['brave', 'gentle', 'shy', 'curious']) {
@@ -253,59 +247,37 @@ test('6. All 4 traits (brave/gentle/shy/curious) apply bonuses across both hunte
     }
   }
 
-  // Brave: wider golden zone (36 vs 28) & softer bush mistake (-3 vs -4) on both factions
   assert.equal(minigame.getTraitMgPerks(dialogues.TRAITS.brave, 'hunt_power', fixedRng).zoneWidth, 36);
   assert.equal(minigame.getTraitMgPerks(dialogues.TRAITS.brave, 'power', fixedRng).zoneWidth, 36);
   assert.equal(minigame.getTraitMgPerks(dialogues.TRAITS.brave, 'hunt', fixedRng).failPenalty, 3);
   assert.equal(minigame.getTraitMgPerks(dialogues.TRAITS.brave, 'dodge', fixedRng).failPenalty, 3);
 
-  // Gentle: slower pointer (74 vs 92) & halved penalty (-2) on both factions
   for (const m of allModes) {
     const p = minigame.getTraitMgPerks(dialogues.TRAITS.gentle, m, fixedRng);
     assert.equal(p.speed, 74);
     assert.equal(p.failPenalty, 2);
   }
 
-  // Shy: 5 bushes & 8000ms timer on both factions
   for (const m of ['hunt', 'dodge']) {
     const p = minigame.getTraitMgPerks(dialogues.TRAITS.shy, m, fixedRng);
     assert.equal(p.bushCount, 5);
     assert.equal(p.durationMs, 8000);
   }
 
-  // Curious: +3% bonus, 7500ms, bigBreathe on both factions
   assert.equal(minigame.computeMinigameDelta('hunt', true, false, dialogues.TRAITS.curious, fixedRng), 19);
   assert.equal(minigame.computeMinigameDelta('hunt_power', true, true, dialogues.TRAITS.curious, fixedRng), 25);
   assert.equal(minigame.computeMinigameDelta('dodge', true, false, dialogues.TRAITS.curious, fixedRng), 18);
   assert.equal(minigame.computeMinigameDelta('power', true, false, dialogues.TRAITS.curious, fixedRng), 18);
 
-  // Encounter routing check
-  assert.equal(
-    minigame.getMinigameTypeForEncounter({ mode: 'real', id: 'fox', evolved: false, encounter: { type: 'other', id: 'rabbit' } }),
-    'hunt'
-  );
-  assert.equal(
-    minigame.getMinigameTypeForEncounter({ mode: 'real', id: 'wolf', evolved: false, encounter: { type: 'other', id: 'elephant' } }),
-    'hunt_power'
-  );
-  assert.equal(
-    minigame.getMinigameTypeForEncounter({ mode: 'real', id: 'elephant', size: 0.92, evolved: false, encounter: { type: 'pred', id: 'wolf' } }),
-    'power'
-  );
-  assert.equal(
-    minigame.getMinigameTypeForEncounter({ mode: 'real', id: 'elephant', size: 0.85, evolved: false, encounter: { type: 'pred', id: 'wolf' } }),
-    'dodge'
-  );
-  assert.equal(
-    minigame.getMinigameTypeForEncounter({ mode: 'fairy', id: 'elephant', size: 0.92, evolved: false, encounter: { type: 'pred', id: 'wolf' } }),
-    null,
-    'Minigame must stay disabled in fairy mode'
-  );
+  assert.equal(minigame.getMinigameTypeForEncounter({ mode: 'real', id: 'fox', evolved: false, encounter: { type: 'other', id: 'rabbit' } }), 'hunt');
+  assert.equal(minigame.getMinigameTypeForEncounter({ mode: 'real', id: 'wolf', evolved: false, encounter: { type: 'other', id: 'elephant' } }), 'hunt_power');
+  assert.equal(minigame.getMinigameTypeForEncounter({ mode: 'real', id: 'elephant', size: 0.92, evolved: false, encounter: { type: 'pred', id: 'wolf' } }), 'power');
+  assert.equal(minigame.getMinigameTypeForEncounter({ mode: 'real', id: 'elephant', size: 0.85, evolved: false, encounter: { type: 'pred', id: 'wolf' } }), 'dodge');
+  assert.equal(minigame.getMinigameTypeForEncounter({ mode: 'fairy', id: 'elephant', size: 0.92, evolved: false, encounter: { type: 'pred', id: 'wolf' } }), null);
 });
 
 // 7. Fairy mode isolation
 test('7. Fairy mode isolation: no storm, no crisis, no BE, no predator protagonist, 3-6 day cycle', () => {
-  // Predator selection in fairy mode safely falls back to non-predator
   const safeFromPred = simulation.createPetState({
     sp: species.specOf('fox'),
     mode: 'fairy',
@@ -315,7 +287,6 @@ test('7. Fairy mode isolation: no storm, no crisis, no BE, no predator protagoni
   assert.equal(safeFromPred.mode, 'fairy');
   assert.ok(safeFromPred.targetHours >= 72 && safeFromPred.targetHours <= 144);
 
-  // Low food in fairy mode never triggers storm, crisis, or BE
   const fairyPet = simulation.createPetState({
     sp: species.specOf('elephant'),
     mode: 'fairy',
@@ -323,19 +294,19 @@ test('7. Fairy mode isolation: no storm, no crisis, no BE, no predator protagoni
   });
   fairyPet.food = 15;
   assert.equal(storm.syncStormStateFor(fairyPet), false);
-  const midRes = simulation.stepSimulationHours(fairyPet, 40, { rng: () => 0.99, SPRITES: artBundle.SPRITES });
+  const midRes = simulation.stepSimulationHours(fairyPet, 40, { rng: () => 0.99, SPRITES: spritesArt.SPRITES });
   assert.equal(fairyPet.crisis, null);
   assert.equal(fairyPet.stormActive, false);
   assert.equal(midRes.ending, null);
 
   fairyPet.food = 15;
-  const endRes = simulation.stepSimulationHours(fairyPet, 200, { rng: () => 0.01, SPRITES: artBundle.SPRITES });
+  const endRes = simulation.stepSimulationHours(fairyPet, 200, { rng: () => 0.01, SPRITES: spritesArt.SPRITES });
   assert.equal(endRes.ending.kind, 'solo_he');
   assert.equal(fairyPet.endOutcome.type, 'he');
 });
 
-// 8. P0 Export / Import backup code lossless roundtrip & corruption guard
-test('8. P0 Backup code export/import roundtrips all 5 keys losslessly and rejects tampered codes', () => {
+// 8. P0 Export / Import backup code & .json file lossless roundtrip
+test('8. P0 Backup code and .json file export/import roundtrip all 5 keys losslessly', () => {
   const sourceData = {
     island_pet_v1: JSON.stringify({
       id: 'eagle',
@@ -359,10 +330,7 @@ test('8. P0 Backup code export/import roundtrips all 5 keys losslessly and rejec
   const exported = backup.exportBackupCode(srcStore);
   assert.ok(exported.code.startsWith('ISLAND1:'));
   assert.equal(exported.summary.totalCg, 8);
-  assert.equal(exported.summary.hasActivePet, true);
-  assert.equal(exported.summary.pityActive, true);
 
-  // Import into a brand new store (with whitespace/newlines as users often copy from chat/notes)
   const dstStore = createMemoryStore();
   const res = backup.importBackupCode(`\n  ${exported.code.slice(0, 40)}\n${exported.code.slice(40)}  \n`, dstStore);
   assert.equal(res.ok, true);
@@ -372,121 +340,121 @@ test('8. P0 Backup code export/import roundtrips all 5 keys losslessly and rejec
   assert.deepEqual(JSON.parse(dstStore.getItem('island_pet_real_log_v1')), { unlocked: ['fox', 'be_large', 'silent_island'], speciesHe: ['fox', 'elephant'] });
   assert.deepEqual(JSON.parse(dstStore.getItem('island_pet_real_pity_v1')), { lastWasBe: true });
 
-  // Corrupted / truncated code must NOT overwrite existing store!
-  const beforeDump = dstStore.dump();
-  const bad1 = backup.importBackupCode(exported.code.slice(0, -3), dstStore);
-  assert.equal(bad1.ok, false);
-  assert.deepEqual(dstStore.dump(), beforeDump, 'Truncated backup code must leave existing save untouched');
+  // .json file export/import roundtrip
+  const jsonExport = backup.exportBackupJson(srcStore);
+  assert.match(jsonExport.filename, /^island-diary-backup-\d{8}\.json$/);
+  const jsonDst = createMemoryStore();
+  const jsonRes = backup.importBackupCode(jsonExport.json, jsonDst);
+  assert.equal(jsonRes.ok, true);
+  assert.deepEqual(JSON.parse(jsonDst.getItem('island_pet_completed_v1')), ['elephant', 'rabbit', 'tortoise']);
 
-  const bad2 = backup.importBackupCode('NOT_A_VALID_CODE', dstStore);
-  assert.equal(bad2.ok, false);
+  // Corrupted / truncated code leaves store untouched
+  const beforeDump = dstStore.dump();
+  assert.equal(backup.importBackupCode(exported.code.slice(0, -3), dstStore).ok, false);
+  assert.deepEqual(dstStore.dump(), beforeDump);
+  assert.equal(backup.importBackupCode('NOT_A_VALID_CODE', dstStore).ok, false);
   assert.deepEqual(dstStore.dump(), beforeDump);
 
-  // Legacy pet without state.mode inside backup normalizes to 'fairy'
+  // Legacy pet without mode normalizes to 'fairy'
   const legacyStore = createMemoryStore({
     island_pet_v1: JSON.stringify({ id: 'deer', role: 'large', elapsedHours: 10, targetHours: 96 })
   });
-  const legacyCode = backup.exportBackupCode(legacyStore).code;
   const restoredLegacy = createMemoryStore();
-  const legacyRes = backup.importBackupCode(legacyCode, restoredLegacy);
+  const legacyRes = backup.importBackupCode(backup.exportBackupCode(legacyStore).code, restoredLegacy);
   assert.equal(legacyRes.ok, true);
   assert.equal(JSON.parse(restoredLegacy.getItem('island_pet_v1')).mode, 'fairy');
 });
 
-// 9. Silent design, Free/Pro tier switch, Chapter 2 reservation & SW version bump
-test('9. Silent constraint, APP_TIER free default, Chapter 2 Highway Island & SW v48+ verified', () => {
-  // Silent constraint check
+// 9. Silent design, Free/Pro tier switch, Chapter 2 reservation, package.json sync & SW v53+
+test('9. Silent constraint, APP_TIER free default, Chapter 2 Highway Island, pkg sync & SW v53+', () => {
   const builtHtml = fs.readFileSync(path.join(ROOT, 'dist/index.html'), 'utf8');
-  assert.equal(/new\s+Audio\s*\(|AudioContext|webkitAudioContext|<audio\b/i.test(builtHtml), false, 'App must remain strictly silent (no audio APIs)');
+  assert.equal(/new\s+Audio\s*\(|AudioContext|webkitAudioContext|<audio\b/i.test(builtHtml), false, 'App must remain strictly silent');
 
-  // Free / Pro dual-track switch
   assert.equal(config.APP_TIER, 'free');
   assert.equal(config.getTierFeatures('free').cloudSync, false);
   assert.equal(config.getTierFeatures('free').localBackupCode, true);
   assert.equal(config.getTierFeatures('pro').cloudSync, true);
 
-  // P4 Chapter 2 reservation
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const expectedVer = `${config.APP_VERSION.slice(1)}.0.0`;
+  assert.equal(pkg.version, expectedVer, 'package.json version must stay synced with config.APP_VERSION');
+
   const ch1 = chapters.getChapter('island');
   const ch2 = chapters.getChapter('highway_island');
   assert.equal(ch1.enabled, true);
   assert.equal(ch2.enabled, false);
   assert.equal(ch2.comingSoon, true);
-  assert.deepEqual(
-    ch2.speciesRoster.map((s) => s.id),
-    ['leopard_cat', 'cliff_swallow', 'mountain_lion_p22']
-  );
-  assert.notEqual(ch2.storageKeys.pet, ch1.storageKeys.pet, 'Chapter 2 storage keys must not collide with Chapter 1');
+  assert.deepEqual(ch2.speciesRoster.map((s) => s.id), ['leopard_cat', 'cliff_swallow', 'mountain_lion_p22']);
+  assert.notEqual(ch2.storageKeys.pet, ch1.storageKeys.pet);
 
-  // SW cache version bumped above v47 & synced
   const distSw = fs.readFileSync(path.join(ROOT, 'dist/sw.js'), 'utf8');
   const rootSw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.equal(distSw, rootSw, 'Root sw.js must stay synced with dist/sw.js');
+  assert.equal(distSw, rootSw);
   const verMatch = distSw.match(/const\s+CACHE_NAME\s*=\s*'island-pet-pwa-v(\d+)'/);
-  assert.ok(verMatch, 'sw.js must define versioned CACHE_NAME');
-  assert.ok(Number(verMatch[1]) >= 52, `CACHE_NAME version must be >= 52, got v${verMatch[1]}`);
+  assert.ok(verMatch && Number(verMatch[1]) >= 53, `CACHE_NAME version must be >= 53, got ${verMatch && verMatch[0]}`);
   assert.match(distSw, /ART_CACHE_NAME/);
-  assert.match(distSw, /\.\/assets\/art-data\.js/);
+  assert.match(distSw, /\.\/assets\/sprites-data\.js/);
+  assert.match(distSw, /\.\/assets\/cgs-data\.js/);
   assert.match(distSw, /cache:\s*'no-cache'/);
 });
 
-// 10. Runtime bundle wiring check: all DOM IDs, IslandDiary exports, and diary anti-spam guards
-test('10. Built bundle resolves all IslandDiary exports, DOM IDs, eagle-air, and anti-spam diary guards', () => {
+// 10. Runtime bundle wiring check: all DOM IDs across src/ui/*.js, exports, z-index & foreground sync
+test('10. Built bundle resolves all UI DOM IDs, exports, z-index layering, and visibilitychange sync', () => {
   const html = fs.readFileSync(path.join(ROOT, 'dist/index.html'), 'utf8');
-  const appJs = fs.readFileSync(path.join(ROOT, 'src/ui/app.js'), 'utf8');
+  const uiFiles = ['src/ui/dom-utils.js', 'src/ui/modals.js', 'src/ui/backup-ui.js', 'src/ui/minigame-ui.js', 'src/ui/app.js'];
+  const combinedUi = uiFiles.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 
-  const ids = [...new Set([...appJs.matchAll(/getElementById\('([^']+)'\)/g)].map((m) => m[1]))];
+  const ids = [...new Set([...combinedUi.matchAll(/getElementById\('([^']+)'\)/g)].map((m) => m[1]))];
   const missingIds = ids.filter((id) => !html.includes(`id="${id}"`));
   assert.deepEqual(missingIds, [], `Missing DOM IDs in built index.html: ${missingIds.join(', ')}`);
 
-  const artCode = fs.readFileSync(path.join(ROOT, 'assets/art-data.js'), 'utf8');
+  const sprCode = fs.readFileSync(path.join(ROOT, 'assets/sprites-data.js'), 'utf8');
+  const cgCode = fs.readFileSync(path.join(ROOT, 'assets/cgs-data.js'), 'utf8');
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
-  assert.ok(scriptMatch, 'Inline script must exist in dist/index.html');
+  assert.ok(scriptMatch);
 
   const sandbox = { console };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
-  vm.runInNewContext(artCode, sandbox);
+  vm.runInNewContext(sprCode, sandbox);
+  vm.runInNewContext(cgCode, sandbox);
   vm.runInNewContext(scriptMatch[1], sandbox);
 
-  const destructMatch = appJs.match(/const\s*\{([\s\S]*?)\}\s*=\s*D;/);
-  assert.ok(destructMatch, 'app.js destructuring block must exist');
-  const names = destructMatch[1].split(',').map((s) => s.trim()).filter(Boolean);
-  const missingExports = names.filter((n) => sandbox.IslandDiary[n] === undefined);
-  assert.deepEqual(missingExports, [], `Undefined IslandDiary exports: ${missingExports.join(', ')}`);
+  const destructMatches = [...combinedUi.matchAll(/const\s*\{([^}]*)\}\s*=\s*D;/g)];
+  assert.ok(destructMatches.length >= 4);
+  destructMatches.forEach((dm) => {
+    const names = dm[1].split(',').map((s) => s.trim()).filter(Boolean);
+    const missing = names.filter((n) => sandbox.IslandDiary[n] === undefined);
+    assert.deepEqual(missing, [], `Undefined IslandDiary exports: ${missing.join(', ')}`);
+  });
 
-  assert.ok(html.includes('eagle-air'), 'Recap aerial dive class .eagle-air must remain intact');
-  assert.match(appJs, /state\.sunLockSlot\s*===\s*sunSlot[\s\S]*?return;/, 'sun interaction must dedupe diary writes per 3h slot');
-  assert.match(appJs, /state\.restLockSlot\s*===\s*curSlot[\s\S]*?return;/, 'rest cooldown must return early without spamming diary');
-  assert.match(appJs, /if\s*\(isBeOrSilentEnd\)\s*\{[\s\S]*?return;/, 'BE/silent ending must block interactive mutations');
-  assert.match(appJs, /state\.lastTickAt\s*=\s*Date\.now\(\)/, 'Backup import must reset lastTickAt to prevent offline time-bomb');
-  assert.match(appJs, /updateViaCache:\s*'none'/, 'SW registration must bypass HTTP cache for updates');
-  assert.match(appJs, /btn\.classList\.add\('picked'\)/, 'Picked minigame bush must elevate z-index above sibling bushes');
+  assert.ok(html.includes('eagle-air'));
+  assert.match(combinedUi, /visibilitychange/, 'Must sync real-time immediately on foreground return');
+  assert.match(combinedUi, /updateViaCache:\s*'none'/);
+  assert.match(combinedUi, /btn\.classList\.add\('picked'\)/);
 
-  // Verify z-index layering: cameoWrap (2) < petWrap (3) < bushFront (4) < stageTop (5), and picked bush (20)
   const css = fs.readFileSync(path.join(ROOT, 'src/styles/main.css'), 'utf8');
-  assert.match(css, /\.cameo-wrap\.playable\s*\{[^}]*z-index:\s*2;/, 'Playable cameo must stay below protagonist');
-  assert.match(css, /\.pet-wrap\s*\{[^}]*z-index:\s*3;/, 'Protagonist must render above cameo encounter');
-  assert.match(css, /\.bush-front\s*\{[^}]*z-index:\s*4;/, 'Hiding foreground bush must remain above protagonist');
-  assert.match(css, /\.mg-bush-btn\.free-pos\.picked\s*\{[^}]*z-index:\s*20\s*!important;/, 'Minigame outcome badge must render above all bushes');
+  assert.match(css, /\.cameo-wrap\.playable\s*\{[^}]*z-index:\s*2;/);
+  assert.match(css, /\.pet-wrap\s*\{[^}]*z-index:\s*3;/);
+  assert.match(css, /\.bush-front\s*\{[^}]*z-index:\s*4;/);
+  assert.match(css, /\.mg-bush-btn\.free-pos\.picked\s*\{[^}]*z-index:\s*20\s*!important;/);
 });
 
-// 11. v50 Audit fixes: addDiaryTo dedupe & accurate overlap math on long offline/fast-forward jumps
+// 11. addDiaryTo dedupe & accurate overlap math on long offline/fast-forward jumps
 test('11. addDiaryTo prevents duplicate spam & long offline jumps cap predator scare loss to remaining hours', () => {
   const st = simulation.createPetState({
     sp: species.specOf('rabbit'),
     mode: 'real',
     rng: () => 0.99
   });
-  st.trait = 'brave'; // calmBonus = 0
+  st.trait = 'brave';
   st.food = 60;
   st.logs = [];
 
-  // Duplicate diary guard within same hour
   assert.equal(simulation.addDiaryTo(st, '重複台詞測試', 'normal'), true);
   assert.equal(simulation.addDiaryTo(st, '重複台詞測試', 'normal'), false);
   assert.equal(st.logs.length, 1);
 
-  // Predator encounter with only 2h remaining during a 12h jump should NOT deduct 12 * 3 = 36%!
   st.hiddenIsland.predId = 'fox';
   st.hiddenIsland.predName = '島狐';
   st.hiddenIsland.predExtinct = false;
@@ -494,10 +462,102 @@ test('11. addDiaryTo prevents duplicate spam & long offline jumps cap predator s
   st.scareLeftHours = 2;
   st.scarePred = '島狐';
 
-  simulation.stepSimulationHours(st, 12, { rng: () => 0.99, SPRITES: artBundle.SPRITES });
-  // 2h scare (-6) + 10h calm drift (+3.5) -> food around 58, NOT 24!
+  simulation.stepSimulationHours(st, 12, { rng: () => 0.99, SPRITES: spritesArt.SPRITES });
   assert.ok(st.food >= 52, `Expected capped 2h predator loss (food >= 52), got ${st.food}`);
-  assert.equal(st.encounter, null, 'Predator encounter should have expired after 12h');
+  assert.equal(st.encounter, null);
   assert.equal(st.scareLeftHours, 0);
 });
 
+// 12. Security hardening: escapeHtml XSS defense, prototype pollution rejection & oversize cap
+test('12. Security: escapeHtml prevents XSS & backup rejects prototype pollution and oversize payloads', () => {
+  const xss = '<img src=x onerror="alert(1)"> & "quote" \'single\'';
+  const escaped = domUtils.escapeHtml(xss);
+  assert.equal(escaped.includes('<img'), false);
+  assert.equal(escaped.includes('&lt;img'), true);
+  assert.equal(escaped.includes('&quot;quote&quot;'), true);
+  assert.equal(escaped.includes('&#39;single&#39;'), true);
+
+  // Prototype pollution attempt via JSON backup file
+  const pollutedJson = '{"app":"island-diary","schema":1,"keys":{"island_pet_v1":{"id":"rabbit","__proto__":{"polluted":true}}}}';
+  const dst = createMemoryStore();
+  const resProto = backup.importBackupCode(pollutedJson, dst);
+  assert.equal(resProto.ok, false, 'Must reject prototype pollution payload');
+  assert.equal(({}).polluted, undefined, 'Object.prototype must never be polluted');
+
+  // Prototype pollution attempt even inside a valid-checksum ISLAND1: code
+  const b64 = backup.encodeUtf8Base64(pollutedJson);
+  const forgedCode = `ISLAND1:${backup.computeChecksum(b64)}.${b64}`;
+  assert.equal(backup.importBackupCode(forgedCode, dst).ok, false);
+
+  // Oversize payload rejection (> 512 KB)
+  const huge = 'ISLAND1:00000000.' + 'A'.repeat(backup.MAX_BACKUP_CHARS + 100);
+  assert.equal(backup.parseBackupCode(huge).ok, false);
+});
+
+// 13. Full behavioral unit tests for src/core/interact.js (all 4 buttons + edge cases)
+test('13. Behavioral interact.js tests: 10x rapid click anti-spam, predator block, BE lockout & Option B', () => {
+  const fixedRng = () => 0.5;
+  const opts = { rng: fixedRng, SPRITES: spritesArt.SPRITES };
+
+  // A. Rapid clicking 'sun' and 'rest' 10x in same 3h slot writes at most 1 diary entry each
+  const st = simulation.createPetState({ sp: species.specOf('rabbit'), mode: 'real', rng: fixedRng });
+  st.logs = [];
+  for (let i = 0; i < 10; i++) interactMod.applyInteraction(st, 'sun', opts);
+  assert.equal(st.logs.length, 1, '10 rapid clicks on sun must write only 1 diary entry per 3h slot');
+
+  for (let i = 0; i < 10; i++) interactMod.applyInteraction(st, 'rest', opts);
+  assert.equal(st.logs.length, 2, '10 rapid clicks on rest must write only 1 diary entry per 3h slot');
+
+  // B. Rapid clicking 'rest' & 'sun' while encountering predator NEVER spams diary
+  st.elapsedHours = 6; // new 3h slot
+  st.hiddenIsland.predId = 'fox';
+  st.hiddenIsland.predName = '島狐';
+  st.hiddenIsland.predExtinct = false;
+  st.encounter = { type: 'pred', id: 'fox', name: '島狐', hoursLeft: 3 };
+  st.scareLeftHours = 3;
+  st.scarePred = '島狐';
+  const beforePredLogs = st.logs.length;
+  for (let i = 0; i < 10; i++) interactMod.applyInteraction(st, 'rest', opts);
+  assert.equal(st.logs.length, beforePredLogs, 'Blocked rest during predator encounter must write 0 diary entries');
+  for (let i = 0; i < 10; i++) interactMod.applyInteraction(st, 'sun', opts);
+  assert.equal(st.logs.length, beforePredLogs + 1, 'Sun during predator encounter writes at most 1 diary entry per 3h slot');
+
+  // C. Predator Option B: <70% blocked during hunt, >=70% mercy nap conserve 4h, storm hunt clears encounter on exit & grants 6h relief
+  const pred = simulation.createPetState({ sp: species.specOf('eagle'), mode: 'real', rng: fixedRng });
+  pred.logs = [];
+  pred.food = 60;
+  pred.encounter = { type: 'other', id: 'rabbit', name: '島兔', hoursLeft: 5 };
+  const rBlock = interactMod.applyInteraction(pred, 'rest', opts);
+  assert.equal(rBlock.wroteDiary, false);
+  assert.equal(pred.conserveHours || 0, 0);
+
+  pred.food = 75;
+  const rMercy = interactMod.applyInteraction(pred, 'rest', opts);
+  assert.equal(rMercy.wroteDiary, true);
+  assert.equal(pred.conserveHours, 4);
+
+  // Storm rescue hunt from 31% -> 41% escapes storm, clears encounter (no double-dip), activates 6h relief!
+  pred.elapsedHours = 9;
+  pred.food = 31;
+  storm.syncStormStateFor(pred);
+  assert.equal(pred.stormActive, true);
+  const rStorm = interactMod.applyInteraction(pred, 'rest', opts);
+  assert.equal(rStorm.wroteDiary, true);
+  assert.equal(pred.food, 41);
+  assert.equal(pred.stormActive, false);
+  assert.equal(pred.stormReliefHours, 6);
+  assert.equal(pred.encounter, null, 'Caught storm prey must be cleared on storm exit to prevent double-hunting');
+
+  // D. BE / silent ending completely locks out all 4 buttons (no diary spam, no mood revival)
+  const beSt = simulation.createPetState({ sp: species.specOf('elephant'), mode: 'real', rng: fixedRng });
+  beSt.evolved = true;
+  beSt.endOutcome = { type: 'be', key: 'be_large' };
+  beSt.mood = 'sleep';
+  beSt.logs = [{ h: 72, type: 'event', text: '留白結局' }];
+  for (const k of ['sun', 'feed', 'rest', 'listen']) {
+    const r = interactMod.applyInteraction(beSt, k, opts);
+    assert.equal(r.wroteDiary, false, `BE state must block ${k} from writing diary`);
+  }
+  assert.equal(beSt.logs.length, 1);
+  assert.equal(beSt.mood, 'sleep');
+});

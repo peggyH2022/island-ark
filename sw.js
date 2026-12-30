@@ -1,5 +1,5 @@
-const CACHE_NAME = 'island-pet-pwa-v52';
-const ART_CACHE_NAME = 'island-pet-art-v1';
+const CACHE_NAME = 'island-pet-pwa-v53';
+const ART_CACHE_NAME = 'island-pet-art-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,8 @@ const ASSETS = [
   './icon-512.png'
 ];
 const ART_ASSETS = [
-  './assets/art-data.js'
+  './assets/sprites-data.js',
+  './assets/cgs-data.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -41,7 +42,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const req = e.request;
   const url = new URL(req.url);
-  const isArt = url.pathname.endsWith('/assets/art-data.js');
+  const isArt = url.pathname.endsWith('/assets/sprites-data.js') || url.pathname.endsWith('/assets/cgs-data.js');
   const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
 
   if (isArt) {

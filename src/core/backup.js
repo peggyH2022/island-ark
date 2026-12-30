@@ -1,5 +1,6 @@
-/* P0: Cross-Origin Safe Save Export / Import Backup Code
- * Packs all 5 localStorage keys with checksum & schema validation.
+/* P0: Cross-Origin Safe Save Export / Import Backup Code & .json File
+ * Packs all 5 localStorage keys with FNV-1a checksum, schema validation,
+ * prototype-pollution sanitization, and max payload size protection.
  * Zero external dependencies — works identically in Browser & Node.js.
  */
 (function (root) {
@@ -25,6 +26,38 @@
   const BACKUP_PREFIX = 'ISLAND1:';
   const BACKUP_APP = 'island-diary';
   const BACKUP_SCHEMA = 1;
+  const MAX_BACKUP_CHARS = 512 * 1024; // 512 KB cap to prevent localStorage/memory DoS
+  const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+  function hasForbiddenKeyDeep(val, depth = 0) {
+    if (depth > 16 || val === null || typeof val !== 'object') return false;
+    if (Array.isArray(val)) {
+      return val.some((item) => hasForbiddenKeyDeep(item, depth + 1));
+    }
+    const keys = Object.keys(val);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (FORBIDDEN_KEYS.has(k)) return true;
+      if (hasForbiddenKeyDeep(val[k], depth + 1)) return true;
+    }
+    return false;
+  }
+
+  function sanitizeDeep(val, depth = 0) {
+    if (depth > 16) return null;
+    if (val === null || typeof val !== 'object') return val;
+    if (Array.isArray(val)) {
+      return val.map((item) => sanitizeDeep(item, depth + 1));
+    }
+    const out = {};
+    const keys = Object.keys(val);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (FORBIDDEN_KEYS.has(k)) continue;
+      out[k] = sanitizeDeep(val[k], depth + 1);
+    }
+    return out;
+  }
 
   function computeChecksum(str) {
     let h = 0x811c9dc5;
@@ -96,6 +129,93 @@
     };
   }
 
+  function validatePayload(payload) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return { ok: false, error: '備份內容格式異常，未更動你目前的存檔。' };
+    }
+    if (hasForbiddenKeyDeep(payload)) {
+      return { ok: false, error: '偵測到不安全的資料欄位，已拒絕匯入以保護存檔。' };
+    }
+    if (payload.app !== BACKUP_APP || payload.schema !== BACKUP_SCHEMA) {
+      return { ok: false, error: '備份版本不相容，未更動你目前的存檔。' };
+    }
+    if (!payload.keys || typeof payload.keys !== 'object' || Array.isArray(payload.keys)) {
+      return { ok: false, error: '備份缺少存檔資料欄位，未更動你目前的存檔。' };
+    }
+
+    const cleanKeys = {};
+    const petRaw = payload.keys[PET_KEY];
+    if (petRaw != null) {
+      if (typeof petRaw !== 'object' || Array.isArray(petRaw) || typeof petRaw.id !== 'string' || !petRaw.id) {
+        return { ok: false, error: '備份中的主角存檔格式異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[PET_KEY] = normalizePetState(sanitizeDeep(petRaw));
+    } else {
+      cleanKeys[PET_KEY] = null;
+    }
+
+    const doneRaw = payload.keys[DONE_KEY];
+    if (doneRaw != null) {
+      if (!Array.isArray(doneRaw) || !doneRaw.every((x) => typeof x === 'string')) {
+        return { ok: false, error: '備份中的單主角 CG 清單異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[DONE_KEY] = doneRaw.slice();
+    } else {
+      cleanKeys[DONE_KEY] = null;
+    }
+
+    const coexRaw = payload.keys[COEX_DONE_KEY];
+    if (coexRaw != null) {
+      if (!Array.isArray(coexRaw) || !coexRaw.every((x) => typeof x === 'string')) {
+        return { ok: false, error: '備份中的共存 CG 清單異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[COEX_DONE_KEY] = coexRaw.slice();
+    } else {
+      cleanKeys[COEX_DONE_KEY] = null;
+    }
+
+    const realRaw = payload.keys[REAL_LOG_KEY];
+    if (realRaw != null) {
+      if (typeof realRaw !== 'object' || Array.isArray(realRaw)) {
+        return { ok: false, error: '備份中的真實生態紀錄格式異常，未更動你目前的存檔。' };
+      }
+      if (realRaw.unlocked != null && (!Array.isArray(realRaw.unlocked) || !realRaw.unlocked.every((x) => typeof x === 'string'))) {
+        return { ok: false, error: '備份中的真實生態 CG 清單異常，未更動你目前的存檔。' };
+      }
+      if (realRaw.speciesHe != null && (!Array.isArray(realRaw.speciesHe) || !realRaw.speciesHe.every((x) => typeof x === 'string'))) {
+        return { ok: false, error: '備份中的物種通關清單異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[REAL_LOG_KEY] = {
+        unlocked: Array.isArray(realRaw.unlocked) ? realRaw.unlocked.slice() : [],
+        speciesHe: Array.isArray(realRaw.speciesHe) ? realRaw.speciesHe.slice() : []
+      };
+    } else {
+      cleanKeys[REAL_LOG_KEY] = null;
+    }
+
+    const pityRaw = payload.keys[REAL_PITY_KEY];
+    if (pityRaw != null) {
+      if (typeof pityRaw !== 'object' || Array.isArray(pityRaw)) {
+        return { ok: false, error: '備份中的保底紀錄格式異常，未更動你目前的存檔。' };
+      }
+      cleanKeys[REAL_PITY_KEY] = { lastWasBe: Boolean(pityRaw.lastWasBe) };
+    } else {
+      cleanKeys[REAL_PITY_KEY] = null;
+    }
+
+    const cleanPayload = {
+      app: payload.app,
+      schema: payload.schema,
+      exportedAt: typeof payload.exportedAt === 'string' ? payload.exportedAt : null,
+      keys: cleanKeys
+    };
+    return {
+      ok: true,
+      payload: cleanPayload,
+      summary: summarizeKeys(cleanKeys)
+    };
+  }
+
   function exportBackupCode(store) {
     const st = getStore(store);
     const keys = {};
@@ -111,7 +231,7 @@
       } else {
         try {
           const parsed = JSON.parse(raw);
-          keys[k] = (k === PET_KEY && parsed) ? normalizePetState(parsed) : parsed;
+          keys[k] = (k === PET_KEY && parsed) ? normalizePetState(sanitizeDeep(parsed)) : sanitizeDeep(parsed);
         } catch (e) {
           keys[k] = null;
         }
@@ -135,13 +255,62 @@
     };
   }
 
+  function exportBackupJson(store) {
+    const exported = exportBackupCode(store);
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    const fileObj = {
+      app: BACKUP_APP,
+      schema: BACKUP_SCHEMA,
+      exportedAt: exported.payload.exportedAt,
+      code: exported.code,
+      keys: exported.payload.keys
+    };
+    return {
+      filename: `island-diary-backup-${stamp}.json`,
+      json: JSON.stringify(fileObj, null, 2),
+      code: exported.code,
+      payload: exported.payload,
+      summary: exported.summary
+    };
+  }
+
   function parseBackupCode(rawInput) {
     if (typeof rawInput !== 'string') {
       return { ok: false, error: '備份碼格式不正確，請重新複製完整備份碼。' };
     }
-    const trimmed = rawInput.replace(/\s+/g, '');
+    if (rawInput.length > MAX_BACKUP_CHARS) {
+      return { ok: false, error: '備份內容超過安全大小上限，未更動你目前的存檔。' };
+    }
+    const stripped = rawInput.trim();
+    if (!stripped) {
+      return { ok: false, error: '請先貼上備份碼或選擇 .json 備份檔。' };
+    }
+
+    // Seamlessly support .json backup files as well as ISLAND1: text codes
+    if (stripped.startsWith('{')) {
+      let fileObj;
+      try {
+        fileObj = JSON.parse(stripped);
+      } catch (e) {
+        return { ok: false, error: 'JSON 備份檔解析失敗，檔案可能已損毀，未更動你目前的存檔。' };
+      }
+      if (!fileObj || typeof fileObj !== 'object' || Array.isArray(fileObj)) {
+        return { ok: false, error: 'JSON 備份檔結構異常，未更動你目前的存檔。' };
+      }
+      if (hasForbiddenKeyDeep(fileObj)) {
+        return { ok: false, error: '偵測到不安全的資料欄位，已拒絕匯入以保護存檔。' };
+      }
+      if (typeof fileObj.code === 'string' && fileObj.code.trim().startsWith(BACKUP_PREFIX)) {
+        return parseBackupCode(fileObj.code);
+      }
+      return validatePayload(fileObj);
+    }
+
+    const trimmed = stripped.replace(/\s+/g, '');
     if (!trimmed.startsWith(BACKUP_PREFIX)) {
-      return { ok: false, error: '這不是《孤島日記》的備份碼（需以 ISLAND1: 開頭）。' };
+      return { ok: false, error: '這不是《孤島日記》的備份碼（需以 ISLAND1: 開頭，或匯入 .json 備份檔）。' };
     }
     const body = trimmed.slice(BACKUP_PREFIX.length);
     const dotIdx = body.indexOf('.');
@@ -165,86 +334,7 @@
     } catch (e) {
       return { ok: false, error: '備份碼解碼失敗，內容已損毀，未更動你目前的存檔。' };
     }
-
-    if (!payload || typeof payload !== 'object' || payload.app !== BACKUP_APP || payload.schema !== BACKUP_SCHEMA) {
-      return { ok: false, error: '備份碼版本不相容，未更動你目前的存檔。' };
-    }
-    if (!payload.keys || typeof payload.keys !== 'object' || Array.isArray(payload.keys)) {
-      return { ok: false, error: '備份碼缺少存檔資料欄位，未更動你目前的存檔。' };
-    }
-
-    const cleanKeys = {};
-    // Validate every key strictly before allowing any write
-    const petRaw = payload.keys[PET_KEY];
-    if (petRaw != null) {
-      if (typeof petRaw !== 'object' || Array.isArray(petRaw) || typeof petRaw.id !== 'string' || !petRaw.id) {
-        return { ok: false, error: '備份碼中的主角存檔格式異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[PET_KEY] = normalizePetState(JSON.parse(JSON.stringify(petRaw)));
-    } else {
-      cleanKeys[PET_KEY] = null;
-    }
-
-    const doneRaw = payload.keys[DONE_KEY];
-    if (doneRaw != null) {
-      if (!Array.isArray(doneRaw) || !doneRaw.every((x) => typeof x === 'string')) {
-        return { ok: false, error: '備份碼中的單主角 CG 清單異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[DONE_KEY] = doneRaw.slice();
-    } else {
-      cleanKeys[DONE_KEY] = null;
-    }
-
-    const coexRaw = payload.keys[COEX_DONE_KEY];
-    if (coexRaw != null) {
-      if (!Array.isArray(coexRaw) || !coexRaw.every((x) => typeof x === 'string')) {
-        return { ok: false, error: '備份碼中的共存 CG 清單異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[COEX_DONE_KEY] = coexRaw.slice();
-    } else {
-      cleanKeys[COEX_DONE_KEY] = null;
-    }
-
-    const realRaw = payload.keys[REAL_LOG_KEY];
-    if (realRaw != null) {
-      if (typeof realRaw !== 'object' || Array.isArray(realRaw)) {
-        return { ok: false, error: '備份碼中的真實生態紀錄格式異常，未更動你目前的存檔。' };
-      }
-      if (realRaw.unlocked != null && (!Array.isArray(realRaw.unlocked) || !realRaw.unlocked.every((x) => typeof x === 'string'))) {
-        return { ok: false, error: '備份碼中的真實生態 CG 清單異常，未更動你目前的存檔。' };
-      }
-      if (realRaw.speciesHe != null && (!Array.isArray(realRaw.speciesHe) || !realRaw.speciesHe.every((x) => typeof x === 'string'))) {
-        return { ok: false, error: '備份碼中的物種通關清單異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[REAL_LOG_KEY] = {
-        unlocked: Array.isArray(realRaw.unlocked) ? realRaw.unlocked.slice() : [],
-        speciesHe: Array.isArray(realRaw.speciesHe) ? realRaw.speciesHe.slice() : []
-      };
-    } else {
-      cleanKeys[REAL_LOG_KEY] = null;
-    }
-
-    const pityRaw = payload.keys[REAL_PITY_KEY];
-    if (pityRaw != null) {
-      if (typeof pityRaw !== 'object' || Array.isArray(pityRaw)) {
-        return { ok: false, error: '備份碼中的保底紀錄格式異常，未更動你目前的存檔。' };
-      }
-      cleanKeys[REAL_PITY_KEY] = { lastWasBe: Boolean(pityRaw.lastWasBe) };
-    } else {
-      cleanKeys[REAL_PITY_KEY] = null;
-    }
-
-    const cleanPayload = {
-      app: payload.app,
-      schema: payload.schema,
-      exportedAt: payload.exportedAt || null,
-      keys: cleanKeys
-    };
-    return {
-      ok: true,
-      payload: cleanPayload,
-      summary: summarizeKeys(cleanKeys)
-    };
+    return validatePayload(payload);
   }
 
   function importBackupCode(rawInput, store) {
@@ -273,10 +363,14 @@
     BACKUP_PREFIX,
     BACKUP_APP,
     BACKUP_SCHEMA,
+    MAX_BACKUP_CHARS,
     computeChecksum,
     encodeUtf8Base64,
     decodeUtf8Base64,
+    hasForbiddenKeyDeep,
+    sanitizeDeep,
     exportBackupCode,
+    exportBackupJson,
     parseBackupCode,
     importBackupCode
   };
