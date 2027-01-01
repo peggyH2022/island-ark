@@ -731,6 +731,17 @@ body {
   margin-bottom: 4px;
   letter-spacing: 0.02em;
 }
+.cg-recap-missing {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #f5efe3;
+  border: 1px dashed #dcd1be;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
 
 /* v48 P0: Cross-Origin Safe Backup Export / Import Panel (Pastel Storybook Style) */
 .backup-card {

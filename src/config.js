@@ -3,7 +3,7 @@
  * permanently deployable to GitHub Pages with no subscription required.
  */
 (function (root) {
-  const APP_VERSION = 'v54';
+  const APP_VERSION = 'v55';
   const ART_CACHE_VERSION = 'v3';
 
   // One-click tier switch: 'free' (default, zero-server static) | 'pro' (future optional extensions)

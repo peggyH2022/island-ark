@@ -27,6 +27,8 @@
     loadPetState,
     savePetState,
     removePetState,
+    makeCgRecapKey,
+    saveCgRecapEntry,
     syncStormStateFor,
     getStormNapsNeededFor,
     isStormReliefActive,
@@ -184,6 +186,19 @@
       REAL_META,
       ensurePredPrey,
       resolveSpriteKey: (st) => resolveSpriteKeyFor(st, SPRITES)
+    });
+  }
+
+  function saveEndingRecap(kind, key) {
+    if (!state) return;
+    const recapKey = makeCgRecapKey(kind, key);
+    if (!recapKey) return;
+    const list = ensureMilestones();
+    saveCgRecapEntry(recapKey, {
+      speciesId: state.id,
+      endOutcome: state.endOutcome || null,
+      milestones: list,
+      savedAt: Date.now()
     });
   }
 
@@ -633,6 +648,7 @@
     if (res.ending) {
       if (res.ending.kind === 'real_be') {
         markRealUnlocked(res.ending.key);
+        saveEndingRecap('real', res.ending.key);
         savePity(true);
         saveState();
         renderPet(true);
@@ -642,6 +658,7 @@
       if (res.ending.kind === 'real_pred_he') {
         markRealUnlocked(res.ending.key);
         markRealSpeciesHe(res.ending.key);
+        saveEndingRecap('real', res.ending.key);
         savePity(false);
         saveState();
         renderPet(true);
@@ -654,6 +671,7 @@
       }
       if (res.ending.kind === 'coex') {
         markCoexDone(res.ending.key);
+        saveEndingRecap('coex', res.ending.key);
         saveState();
         renderPet(true);
         modals.openCoexCgModal(res.ending.key, true);
@@ -661,6 +679,7 @@
       }
       if (res.ending.kind === 'solo_he') {
         markDone(sp.id);
+        saveEndingRecap('solo', sp.id);
         saveState();
         renderPet(true);
         modals.openCgModal(sp, true);

@@ -606,3 +606,163 @@ test('14. All 11 species have _sleep sprites and resolveSpriteKeyFor resolves sl
   assert.ok(swCode.includes(`island-pet-pwa-${config.APP_VERSION}`));
   assert.ok(swCode.includes(`island-pet-art-${config.ART_CACHE_VERSION}`));
 });
+
+// 15. Per-CG recap snapshots: storage, backup compatibility, security & modal playback isolation
+test('15. Per-CG recap snapshots persist, survive backup/restore, block invalid payloads, and isolate album replay from active pet', () => {
+  // A. Storage save/load & sanitization
+  const store = createMemoryStore();
+  assert.equal(storage.CG_RECAPS_KEY, 'island_pet_cg_recaps_v1');
+  assert.equal(storage.makeCgRecapKey('solo', 'elephant'), 'solo:elephant');
+  assert.equal(storage.makeCgRecapKey('invalid', 'elephant'), null);
+
+  const sampleElephantSnap = {
+    speciesId: 'elephant',
+    endOutcome: { type: 'he', key: 'elephant' },
+    milestones: [
+      { h: 0, day: 1, kind: 'born', title: '踏上孤島', note: '古象初到', size: 1.0, spriteKey: 'elephant', weather: 'sun', mood: 'calm' },
+      { h: 96, day: 5, kind: 'evolved', title: '演化結局：西西里侏儒象', note: '完成迷你演化', size: 0.58, spriteKey: 'elephant_dwarf', weather: 'final', mood: 'final' }
+    ],
+    savedAt: 1700000000000
+  };
+  assert.equal(storage.saveCgRecapEntry('solo:elephant', sampleElephantSnap, store), true);
+  assert.equal(storage.saveCgRecapEntry('bad:key', sampleElephantSnap, store), false);
+  const loadedRecaps = storage.loadCgRecaps(store);
+  assert.equal(loadedRecaps['solo:elephant'].speciesId, 'elephant');
+  assert.equal(loadedRecaps['solo:elephant'].milestones.length, 2);
+
+  // Sanitizer clamps weather/mood/spriteKey and caps milestones at 20
+  const noisy = storage.sanitizeCgRecapSnapshot({
+    speciesId: 'fox',
+    milestones: Array.from({ length: 25 }, (_, i) => ({
+      h: i, day: 1, kind: 'born', title: `m${i}`, note: 'n', size: 1,
+      spriteKey: 'javascript:alert(1)', weather: 'evil-class', mood: 'weird'
+    }))
+  });
+  assert.equal(noisy.milestones.length, 20);
+  assert.equal(noisy.milestones[0].spriteKey, 'fox');
+  assert.equal(noisy.milestones[0].weather, 'sun');
+  assert.equal(noisy.milestones[0].mood, 'calm');
+
+  // B. Backup roundtrip includes CG_RECAPS_KEY & legacy 5-key backup clears stale recaps
+  store.setItem('island_pet_completed_v1', JSON.stringify(['elephant']));
+  const exported = backup.exportBackupCode(store);
+  assert.equal(exported.summary.recapCount, 1);
+
+  const dstStore = createMemoryStore();
+  const impRes = backup.importBackupCode(exported.code, dstStore);
+  assert.equal(impRes.ok, true);
+  assert.equal(storage.loadCgRecaps(dstStore)['solo:elephant'].speciesId, 'elephant');
+
+  // Restoring a legacy 5-key backup (without island_pet_cg_recaps_v1) succeeds and clears stale recaps
+  const legacyStore = createMemoryStore({
+    island_pet_completed_v1: JSON.stringify(['deer'])
+  });
+  const legacyCode = backup.exportBackupCode(legacyStore).code;
+  const legacyImp = backup.importBackupCode(legacyCode, dstStore);
+  assert.equal(legacyImp.ok, true);
+  assert.deepEqual(storage.loadCgRecaps(dstStore), {});
+
+  // Malformed CG recap map in backup is rejected without touching existing store
+  const badRecapJson = JSON.stringify({
+    app: 'island-diary',
+    schema: 1,
+    keys: {
+      island_pet_cg_recaps_v1: { 'bad_key': { speciesId: 'elephant', milestones: [{ h: 0 }] } }
+    }
+  });
+  assert.equal(backup.importBackupCode(badRecapJson, dstStore).ok, false);
+
+  // C. Modal behavioral check: album CG replays its own snapshot, missing snapshot hides button & shows B1 notice
+  function makeMockEl() {
+    const classes = new Set();
+    const listeners = {};
+    return {
+      textContent: '',
+      innerHTML: '',
+      src: '',
+      style: {},
+      className: '',
+      dataset: {},
+      classList: {
+        add(c) { classes.add(c); },
+        remove(c) { classes.delete(c); },
+        toggle(c, force) {
+          if (force === undefined) { if (classes.has(c)) classes.delete(c); else classes.add(c); }
+          else if (force) classes.add(c); else classes.delete(c);
+        },
+        contains(c) { return classes.has(c); }
+      },
+      addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
+      click() { (listeners.click || []).forEach((fn) => fn({ target: this })); },
+      querySelectorAll() { return []; }
+    };
+  }
+
+  const domIds = [
+    'cgModal', 'cgBadge', 'cgImg', 'cgTitle', 'cgDesc', 'cgStats', 'btnCgKeep', 'btnCgNext',
+    'islandModal', 'btnCloseIsland', 'islandResList',
+    'recapModal', 'btnCloseRecap', 'recapDots', 'recapStage', 'recapDayPill', 'recapSizePill',
+    'recapPet', 'recapCapTitle', 'recapCapNote', 'btnRecapPrev', 'btnRecapPlay', 'btnRecapNext',
+    'btnOpenRecap', 'btnCgRecap', 'cgRecapMissing'
+  ];
+  const mockDom = Object.fromEntries(domIds.map((id) => [id, makeMockEl()]));
+  const modalSandbox = {
+    console,
+    setInterval: () => 1,
+    clearInterval: () => {},
+    document: { getElementById: (id) => mockDom[id] || null },
+    ISLAND_ART: { SPRITES: spritesArt.SPRITES, CGS: cgsArt.CGS, COEX_CGS: cgsArt.COEX_CGS, REAL_CGS: cgsArt.REAL_CGS },
+    IslandDiary: Object.assign({}, species, dialogues, storage, {
+      COEX_META: require(path.join(ROOT, 'src/data/field-notes.js')).COEX_META,
+      SOLO_FIELD_NOTES: require(path.join(ROOT, 'src/data/field-notes.js')).SOLO_FIELD_NOTES,
+      COEX_FIELD_NOTES: require(path.join(ROOT, 'src/data/field-notes.js')).COEX_FIELD_NOTES,
+      REAL_FIELD_NOTES: require(path.join(ROOT, 'src/data/field-notes.js')).REAL_FIELD_NOTES,
+      clamp: simulation.clamp,
+      ensurePredPrey: simulation.ensurePredPrey,
+      escapeHtml: domUtils.escapeHtml,
+      ensureCgArtLoaded: () => Promise.resolve(null),
+      setCgFieldNote: () => {},
+      showToast: () => {},
+      loadDone: () => ['elephant', 'deer'],
+      loadCoexDone: () => [],
+      loadRealLog: () => ({ unlocked: [], speciesHe: [] }),
+      loadCgRecaps: () => ({ 'solo:elephant': sampleElephantSnap }),
+      saveCgRecapEntry: () => true
+    })
+  };
+  modalSandbox.window = modalSandbox;
+  modalSandbox.globalThis = modalSandbox;
+  const modalsCode = fs.readFileSync(path.join(ROOT, 'src/ui/modals.js'), 'utf8');
+  vm.runInNewContext(modalsCode, modalSandbox);
+
+  // Current active island pet is a Day-1 rabbit (in progress)
+  const activeRabbit = simulation.createPetState({ sp: species.specOf('rabbit'), mode: 'fairy', rng: () => 0.5 });
+  const modalsCtrl = modalSandbox.IslandDiary.createModalsController({
+    getState: () => activeRabbit,
+    ensureTrait: () => dialogues.TRAITS.gentle,
+    ensureMilestones: () => activeRabbit.milestones,
+    resolveSpriteKey: () => 'rabbit',
+    setGameMode: () => {},
+    setSelectedId: () => {},
+    startPet: () => {}
+  });
+  modalsCtrl.bindEvents();
+
+  // 1) Open elephant CG from album (has saved snapshot) -> button shown, missing notice hidden, replays elephant!
+  modalsCtrl.openCgModal(species.specOf('elephant'), false);
+  assert.equal(mockDom.btnCgRecap.classList.contains('hidden'), false);
+  assert.equal(mockDom.cgRecapMissing.classList.contains('hidden'), true);
+  mockDom.btnCgRecap.click();
+  assert.equal(mockDom.recapCapNote.textContent, '古象初到', 'Album CG recap must replay elephant snapshot, not active rabbit');
+  mockDom.btnCloseRecap.click();
+
+  // 2) Open deer CG from album (no saved snapshot) -> button hidden, B1 missing notice shown!
+  modalsCtrl.openCgModal(species.specOf('deer'), false);
+  assert.equal(mockDom.btnCgRecap.classList.contains('hidden'), true);
+  assert.equal(mockDom.cgRecapMissing.classList.contains('hidden'), false);
+
+  // 3) Main-screen recap button still replays active rabbit!
+  mockDom.btnOpenRecap.click();
+  assert.equal(mockDom.recapCapNote.textContent, species.specOf('rabbit').startMsg);
+  mockDom.btnCloseRecap.click();
+});

@@ -1,10 +1,10 @@
 # 《孤島日記 — 佩姬的孤島手記》開發待辦清單 (TODO)
 
-目前版本：**v54**（免費零伺服器靜態 PWA，`APP_TIER = 'free'`，`CACHE_NAME = 'island-pet-pwa-v54'`，`ART_CACHE_NAME = 'island-pet-art-v3'`）
+目前版本：**v55**（免費零伺服器靜態 PWA，`APP_TIER = 'free'`，`CACHE_NAME = 'island-pet-pwa-v55'`，`ART_CACHE_NAME = 'island-pet-art-v3'`）
 
 ---
 
-## ✅ 已完成事項（v48 ～ v54）
+## ✅ 已完成事項（v48 ～ v55）
 
 ### 核心功能與架構升級
 - [x] **P0｜跨網域防誤刪存檔備份碼**（`src/core/backup.js`、`#albumModal` 底部）
@@ -18,11 +18,12 @@
   - 抽離圖資為兩層獨立快取：`assets/sprites-data.js`（首屏立繪 52 張、2.17 MB）＋ `assets/cgs-data.js`（21 張 CG、1.79 MB 背景預載／按需補載）；`index.html` 維持輕量 ~270 KB，改版更新更快速且支援零伺服器離線 PWA。
   - 建立純 Node.js 零外部套件建置腳本 `scripts/build.js`，同步輸出 `dist/`、根目錄 GitHub Pages 部署檔並自動同步 `package.json` 版本號。
 - [x] **P3｜自動化回歸測試套件**（`tests/regression.test.js`）
-  - 以 Node 內建 `node:test` 實作 **14 項回歸測試**（含安全防護 XSS／原型鏈驗證、`src/core/interact.js` 行為測試與全 11 種動物睡眠圖資／優先序驗證），全數通過。
+  - 以 Node 內建 `node:test` 實作 **15 項回歸測試**（含安全防護 XSS／原型鏈驗證、`src/core/interact.js` 行為測試、全 11 種動物睡眠圖資／優先序驗證，以及每張 CG 獨立演化回顧快照隔離與備份相容驗證），全數通過。
 - [x] **P4｜第二章「公路孤島」底層架構預留**（`src/data/chapters.js`）
   - 預留 `highway_island` 章節結構（石虎、崖燕、山獅 P-22，棲地破碎化與獨立存檔命名空間）；首頁預告區塊依需求先隱藏維持簡潔版面。
 
-### 體驗與 Bug 修復（v49 ～ v54）
+### 體驗與 Bug 修復（v49 ～ v55）
+- [x] **v55 結局 CG 獨立演化回顧快照**：新增 `island_pet_cg_recaps_v1` 為每張已解鎖的結局 CG（單主角／雙人共存／真實生態）各自保存當次旅程的 `speciesId`、`endOutcome` 與 `milestones` 快照並納入備份碼／`.json` 雙向相容（向下相容舊 5-key 備份）；修正從 CG 相簿點開演化回顧會誤播目前孤島主角進度的問題，無歷史快照的舊版收藏 CG 改為隱藏回顧按鈕並顯示「📜 此為舊版收藏紀錄，未留存當時的演化進程」提示，同步遞增 `APP_VERSION` 至 `v55`。
 - [x] **v54 全角色睡眠圖資補齊**：匯入 7 張去背 `164×164` 睡姿 PNG（小兔、岩鼠、陸龜、石龍子、島狐、孤狼、島雕），全 11 種動物皆具備完整 `_sleep` 圖資（總立繪 45 → 52 張）；串接 `resolveSpriteKeyFor()` 支援小型動物與掠食者打盹／省電保溫／放獵物一馬打盹顯示睡姿（虛弱仍優先 `_weak`），統一 `isSleeping` 縮放與陰影判斷，同步遞增 `ART_CACHE_VERSION`（`v3`）與 `.gitignore` 排除原始素材包。
 - [x] **v53 體質全面升級**：新增全站 `escapeHtml()` 防 DOM XSS、備份碼原型鏈污染與容量上限防護、`.json` 備份檔下載／選檔還原、立繪與 CG 分層延遲載入、`visibilitychange`/`pageshow` 手機 PWA 切回即時同步、抽離 `src/core/interact.js` 並將 UI 拆分為 `dom-utils`/`modals`/`backup-ui`/`minigame-ui`/`app`，同步校準 21 張 CG 文案與清除廢棄 CSS。
 - [x] 修正主畫面圖層順序（主角 `.pet-wrap` 蓋過發現物 `.cameo-wrap`，島雕翅膀不再被獵物遮住，且保留躲藏前景花叢蓋過主角與可點擊進入小遊戲）。
@@ -39,7 +40,7 @@
 ## 📋 下一步待辦
 
 - [ ] **GitHub Pages 上線實機驗證**
-  - 確認 `https://peggyH2022.github.io/island-ark/` 已更新至 `v54`，並於手機驗證全 11 種動物睡姿切換、分層圖資載入、背景切回即時同步、以及 `ISLAND1:`／`.json` 備份還原正常。
+  - 確認 `https://peggyH2022.github.io/island-ark/` 已更新至 `v55`，並於手機驗證相簿 CG 獨立演化回顧（含舊版無快照提示）、全 11 種動物睡姿切換、分層圖資載入、背景切回即時同步、以及 `ISLAND1:`／`.json` 備份還原正常。
 - [ ] **第二章《公路孤島》正式企劃與實作（P4 延伸）**
   - 繪製石虎、崖燕、山獅 P-22 粉彩繪本風立繪與專屬 CG。
   - 設計棲地破碎化環境事件、車流時段與野生動物生態廊道互動機制。

@@ -13,6 +13,10 @@
       loadDone,
       loadCoexDone,
       loadRealLog,
+      makeCgRecapKey,
+      sanitizeCgRecapSnapshot,
+      loadCgRecaps,
+      saveCgRecapEntry,
       clamp,
       ensurePredPrey,
       escapeHtml,
@@ -48,10 +52,13 @@
     const btnRecapNext = document.getElementById('btnRecapNext');
     const btnOpenRecap = document.getElementById('btnOpenRecap');
     const btnCgRecap = document.getElementById('btnCgRecap');
+    const cgRecapMissing = document.getElementById('cgRecapMissing');
 
     let recapIdx = 0;
     let recapPlaying = true;
     let recapTimer = null;
+    let activeCgRecap = null;
+    let currentRecapSource = null;
 
     function getSprites() {
       return (root.ISLAND_ART && root.ISLAND_ART.SPRITES) || {};
@@ -65,6 +72,70 @@
       if (scares >= 2 || avg < 62) return '🌧️ 勇敢小冒險家';
       if (avg >= 78) return '☀️ 悠哉島主';
       return '🌿 靜謐旅人';
+    }
+
+    function matchesCurrentEnding(state, kind, key) {
+      if (!state || !state.evolved || !state.endOutcome) return false;
+      const eo = state.endOutcome;
+      if (kind === 'solo') return eo.type === 'he' && state.id === key && eo.key === key;
+      if (kind === 'coex') return eo.type === 'coex' && eo.key === key;
+      if (kind === 'real') {
+        const isPredHe = (eo.type === 'he' && state.role === 'pred');
+        return (eo.type === 'be' || eo.type === 'silent' || isPredHe) && eo.key === key;
+      }
+      return false;
+    }
+
+    function buildLiveRecapSnapshot(state) {
+      if (!state) return null;
+      return sanitizeCgRecapSnapshot({
+        speciesId: state.id,
+        endOutcome: state.endOutcome || null,
+        milestones: ctx.ensureMilestones(),
+        savedAt: Date.now()
+      });
+    }
+
+    function resolveCgRecapSnapshot(kind, key, isEnding) {
+      const state = ctx.getState();
+      const recapKey = makeCgRecapKey(kind, key);
+      if (isEnding && state) {
+        return buildLiveRecapSnapshot(state);
+      }
+      const map = loadCgRecaps();
+      if (recapKey && map[recapKey]) {
+        return map[recapKey];
+      }
+      if (matchesCurrentEnding(state, kind, key)) {
+        const snap = buildLiveRecapSnapshot(state);
+        if (recapKey && snap) saveCgRecapEntry(recapKey, snap);
+        return snap;
+      }
+      return null;
+    }
+
+    function applyCgRecapState(snapshot) {
+      activeCgRecap = snapshot || null;
+      const hasRecap = Boolean(activeCgRecap && Array.isArray(activeCgRecap.milestones) && activeCgRecap.milestones.length > 0);
+      btnCgRecap.classList.toggle('hidden', !hasRecap);
+      if (cgRecapMissing) cgRecapMissing.classList.toggle('hidden', hasRecap);
+    }
+
+    function getActiveRecapContext() {
+      if (currentRecapSource && Array.isArray(currentRecapSource.milestones) && currentRecapSource.milestones.length > 0) {
+        return {
+          sp: specOf(currentRecapSource.speciesId),
+          endOutcome: currentRecapSource.endOutcome || null,
+          list: currentRecapSource.milestones
+        };
+      }
+      const state = ctx.getState();
+      if (!state) return null;
+      return {
+        sp: specOf(state.id),
+        endOutcome: state.endOutcome || null,
+        list: ctx.ensureMilestones()
+      };
     }
 
     function openCgModal(sp, isEnding = true) {
@@ -83,6 +154,7 @@
       cgStats.innerHTML = isEnding
         ? `<span class="stat-pill">陪伴 ${hrs} 小時</span><span class="stat-pill">最終體型 ${sPct}</span><span class="stat-pill">${escapeHtml(tr.icon)} ${escapeHtml(tr.name)}</span><span class="stat-pill">${escapeHtml(computeJourneyStamp(false))}</span><span class="stat-pill">成就 ${loadDone().length}/8</span>`
         : '<span class="stat-pill">專屬華麗版 CG</span>';
+      applyCgRecapState(resolveCgRecapSnapshot('solo', sp.id, isEnding));
       btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
       btnCgNext.classList.toggle('hidden', !isEnding);
       cgModal.classList.add('open');
@@ -107,6 +179,7 @@
       cgStats.innerHTML = isEnding
         ? `<span class="stat-pill">共存 ${hrs} 小時</span><span class="stat-pill">${escapeHtml(tr.icon)} ${escapeHtml(tr.name)}</span><span class="stat-pill">${escapeHtml(computeJourneyStamp(true))}</span><span class="stat-pill">體型 ${sPct}（溫和分享）</span><span class="stat-pill">總 CG ${loadDone().length + loadCoexDone().length}/14</span>`
         : '<span class="stat-pill">專屬雙人共存 CG</span>';
+      applyCgRecapState(resolveCgRecapSnapshot('coex', coexKey, isEnding));
       btnCgKeep.textContent = isEnding ? '💾 收藏這張 CG 結束' : '關閉';
       btnCgNext.classList.toggle('hidden', !isEnding);
       cgModal.classList.add('open');
@@ -138,6 +211,7 @@
       cgStats.innerHTML = isEnding
         ? `<span class="stat-pill">歷時 ${hrs} 小時</span><span class="stat-pill">${escapeHtml(tr.icon)} ${escapeHtml(tr.name)}</span><span class="stat-pill">${meta.kind === 'pred_he' ? '🏆 奇蹟存活' : meta.kind === 'silent' ? '🌑 隱藏結局' : '🍃 下輪保底啟動'}</span><span class="stat-pill">生態手記 ${logCount}/7</span>`
         : '<span class="stat-pill">真實生態手記 CG</span>';
+      applyCgRecapState(resolveCgRecapSnapshot('real', key, isEnding));
       btnCgKeep.textContent = isEnding ? '💾 收錄到手記' : '關閉';
       btnCgNext.classList.toggle('hidden', !isEnding);
       cgModal.classList.add('open');
@@ -224,12 +298,10 @@
     }
 
     function renderRecapFrame() {
-      const state = ctx.getState();
-      if (!state) return;
+      const rctx = getActiveRecapContext();
+      if (!rctx || !rctx.list.length) return;
       const SPRITES = getSprites();
-      const sp = specOf(state.id);
-      const list = ctx.ensureMilestones();
-      if (!list.length) return;
+      const { sp, endOutcome, list } = rctx;
       recapIdx = clamp(recapIdx, 0, list.length - 1);
       const m = list[recapIdx];
       recapDayPill.textContent = `第 ${m.day} 天・${Math.round(m.h)}h`;
@@ -244,7 +316,7 @@
       recapPet.style.height = `${px}px`;
       recapPet.classList.toggle('hiding', m.kind === 'pred_first' && canHideInBush(sp, m.size));
       const isRecapBeEnd = (m.kind === 'evolved') && (
-        (state.endOutcome && (state.endOutcome.type === 'be' || state.endOutcome.type === 'silent')) ||
+        (endOutcome && (endOutcome.type === 'be' || endOutcome.type === 'silent')) ||
         (m.weather === 'dusk' && m.mood === 'sleep')
       );
       recapPet.style.opacity = isRecapBeEnd ? '0' : '1';
@@ -268,9 +340,9 @@
     function startRecapTimer() {
       stopRecapTimer();
       recapTimer = setInterval(() => {
-        const state = ctx.getState();
-        if (!recapPlaying || !state) return;
-        const list = ctx.ensureMilestones();
+        const rctx = getActiveRecapContext();
+        if (!recapPlaying || !rctx || !rctx.list.length) return;
+        const { list } = rctx;
         if (recapIdx < list.length - 1) {
           recapIdx += 1;
           renderRecapFrame();
@@ -282,10 +354,12 @@
       }, 2300);
     }
 
-    function openRecapModal() {
-      const state = ctx.getState();
-      if (!state) return;
-      ctx.ensureMilestones();
+    function openRecapModal(snapshot = null) {
+      currentRecapSource = (snapshot && Array.isArray(snapshot.milestones) && snapshot.milestones.length > 0)
+        ? snapshot
+        : null;
+      const rctx = getActiveRecapContext();
+      if (!rctx || !rctx.list.length) return;
       recapIdx = 0;
       recapPlaying = true;
       recapModal.classList.add('open');
@@ -296,24 +370,28 @@
     function bindEvents() {
       btnCloseIsland.addEventListener('click', () => islandModal.classList.remove('open'));
       islandModal.addEventListener('click', (e) => { if (e.target === islandModal) islandModal.classList.remove('open'); });
-      btnOpenRecap.addEventListener('click', openRecapModal);
-      btnCgRecap.addEventListener('click', openRecapModal);
-      btnCloseRecap.addEventListener('click', () => { stopRecapTimer(); recapModal.classList.remove('open'); });
-      recapModal.addEventListener('click', (e) => { if (e.target === recapModal) { stopRecapTimer(); recapModal.classList.remove('open'); } });
+      btnOpenRecap.addEventListener('click', () => openRecapModal(null));
+      btnCgRecap.addEventListener('click', () => {
+        if (activeCgRecap) openRecapModal(activeCgRecap);
+      });
+      btnCloseRecap.addEventListener('click', () => { stopRecapTimer(); currentRecapSource = null; recapModal.classList.remove('open'); });
+      recapModal.addEventListener('click', (e) => { if (e.target === recapModal) { stopRecapTimer(); currentRecapSource = null; recapModal.classList.remove('open'); } });
       btnRecapPrev.addEventListener('click', () => {
         recapPlaying = false; stopRecapTimer();
         recapIdx = Math.max(0, recapIdx - 1);
         renderRecapFrame();
       });
       btnRecapNext.addEventListener('click', () => {
-        const list = ctx.ensureMilestones();
+        const rctx = getActiveRecapContext();
+        if (!rctx || !rctx.list.length) return;
         recapPlaying = false; stopRecapTimer();
-        recapIdx = Math.min(list.length - 1, recapIdx + 1);
+        recapIdx = Math.min(rctx.list.length - 1, recapIdx + 1);
         renderRecapFrame();
       });
       btnRecapPlay.addEventListener('click', () => {
-        const list = ctx.ensureMilestones();
-        if (!recapPlaying && recapIdx >= list.length - 1) recapIdx = 0;
+        const rctx = getActiveRecapContext();
+        if (!rctx || !rctx.list.length) return;
+        if (!recapPlaying && recapIdx >= rctx.list.length - 1) recapIdx = 0;
         recapPlaying = !recapPlaying;
         renderRecapFrame();
         if (recapPlaying) startRecapTimer(); else stopRecapTimer();

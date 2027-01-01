@@ -13,9 +13,15 @@
   const COEX_DONE_KEY = storageMod.COEX_DONE_KEY || 'island_pet_coex_v1';
   const REAL_LOG_KEY = storageMod.REAL_LOG_KEY || 'island_pet_real_log_v1';
   const REAL_PITY_KEY = storageMod.REAL_PITY_KEY || 'island_pet_real_pity_v1';
+  const CG_RECAPS_KEY = storageMod.CG_RECAPS_KEY || 'island_pet_cg_recaps_v1';
   const STORAGE_KEYS = storageMod.STORAGE_KEYS || [
     PET_KEY, DONE_KEY, COEX_DONE_KEY, REAL_LOG_KEY, REAL_PITY_KEY
   ];
+  const ALL_BACKUP_KEYS = storageMod.ALL_BACKUP_KEYS || STORAGE_KEYS.concat([CG_RECAPS_KEY]);
+  const VALID_CG_RECAP_KEY_RE = storageMod.VALID_CG_RECAP_KEY_RE || /^(solo|coex|real):[a-z0-9_]+$/;
+  const MAX_CG_RECAPS = storageMod.MAX_CG_RECAPS || 21;
+  const MAX_RECAP_MILESTONES = storageMod.MAX_RECAP_MILESTONES || 20;
+  const sanitizeCgRecapSnapshot = storageMod.sanitizeCgRecapSnapshot || ((v) => v);
   const normalizePetState = storageMod.normalizePetState || ((r) => {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
     if (!r.mode) r.mode = 'fairy';
@@ -115,11 +121,15 @@
     const pity = (keysObj[REAL_PITY_KEY] && typeof keysObj[REAL_PITY_KEY] === 'object')
       ? Boolean(keysObj[REAL_PITY_KEY].lastWasBe)
       : false;
+    const recaps = (keysObj[CG_RECAPS_KEY] && typeof keysObj[CG_RECAPS_KEY] === 'object' && !Array.isArray(keysObj[CG_RECAPS_KEY]))
+      ? keysObj[CG_RECAPS_KEY]
+      : null;
     return {
       soloCount: done.length,
       coexCount: coex.length,
       realCount: realUnlocked.length,
       totalCg: done.length + coex.length + realUnlocked.length,
+      recapCount: recaps ? Object.keys(recaps).length : 0,
       speciesHeCount: speciesHe.length,
       hasActivePet: Boolean(pet && pet.id),
       activePetId: pet && pet.id ? pet.id : null,
@@ -203,6 +213,33 @@
       cleanKeys[REAL_PITY_KEY] = null;
     }
 
+    const recapsRaw = payload.keys[CG_RECAPS_KEY];
+    if (recapsRaw != null) {
+      if (typeof recapsRaw !== 'object' || Array.isArray(recapsRaw)) {
+        return { ok: false, error: '備份中的 CG 演化回顧紀錄格式異常，未更動你目前的存檔。' };
+      }
+      const rKeys = Object.keys(recapsRaw);
+      if (rKeys.length > MAX_CG_RECAPS) {
+        return { ok: false, error: '備份中的 CG 演化回顧筆數超出上限，未更動你目前的存檔。' };
+      }
+      const cleanRecaps = {};
+      for (let i = 0; i < rKeys.length; i++) {
+        const rk = rKeys[i];
+        const rv = recapsRaw[rk];
+        if (!VALID_CG_RECAP_KEY_RE.test(rk) || !rv || typeof rv !== 'object' || Array.isArray(rv) || !Array.isArray(rv.milestones) || rv.milestones.length === 0 || rv.milestones.length > MAX_RECAP_MILESTONES) {
+          return { ok: false, error: '備份中的 CG 演化回顧紀錄格式異常，未更動你目前的存檔。' };
+        }
+        const snap = sanitizeCgRecapSnapshot(sanitizeDeep(rv));
+        if (!snap) {
+          return { ok: false, error: '備份中的 CG 演化回顧紀錄格式異常，未更動你目前的存檔。' };
+        }
+        cleanRecaps[rk] = snap;
+      }
+      cleanKeys[CG_RECAPS_KEY] = cleanRecaps;
+    } else {
+      cleanKeys[CG_RECAPS_KEY] = null;
+    }
+
     const cleanPayload = {
       app: payload.app,
       schema: payload.schema,
@@ -219,7 +256,7 @@
   function exportBackupCode(store) {
     const st = getStore(store);
     const keys = {};
-    STORAGE_KEYS.forEach((k) => {
+    ALL_BACKUP_KEYS.forEach((k) => {
       let raw = null;
       try {
         raw = st ? st.getItem(k) : null;
@@ -343,7 +380,7 @@
     const st = getStore(store);
     if (!st) return { ok: false, error: '目前環境無法存取瀏覽器存檔空間。' };
 
-    STORAGE_KEYS.forEach((k) => {
+    ALL_BACKUP_KEYS.forEach((k) => {
       const val = parsed.payload.keys[k];
       if (val == null) {
         st.removeItem(k);
